@@ -1,0 +1,7 @@
+export const game = {
+  canvas: document.getElementById('game'),
+  ctx: document.getElementById('game').getContext('2d'),
+  W: 960, H: 540, GROUND: 447,
+  keys: new Set(), player: null, cpu: null, particles: [],
+  state: 'playing', clock: 90, last: 0, aiTimer: 0, shake: 0
+};

@@ -1,0 +1,54 @@
+import { game } from './state.js';
+import { fighter, updateF } from './player.js';
+import { hit, moveData } from './combat.js';
+import { updateEnemyAI } from './enemy.js';
+import { draw } from './animation.js';
+import { setupInput } from './input.js';
+
+export function reset(){
+  game.player=fighter(235,'#35d9f3','#c8fbff',false);
+  game.cpu=fighter(725,'#ff547b','#ffd2df',true);
+  game.particles=[];game.state='playing';game.clock=90;
+  game.aiTimer=0;game.shake=0;game.keys.clear();
+  game.last=performance.now();game.canvas.focus();
+}
+
+export function update(dt){
+  if(game.state!=='playing')return;
+  game.clock=Math.max(0,game.clock-dt);
+  if(game.clock===0){
+    game.state=game.player.hp===game.cpu.hp?'draw':game.player.hp>game.cpu.hp?'win':'lose';
+    return;
+  }
+  const p=game.player,c=game.cpu;
+  p.face=c.x>=p.x?1:-1;c.face=-p.face;
+  p.guard=game.keys.has('KeyL')&&p.y===game.GROUND&&p.hitStun<=0&&p.actionTime<=0;
+  if(p.hitStun<=0&&!p.guard&&p.actionTime<=0){
+    const axis=Number(game.keys.has('KeyD'))-Number(game.keys.has('KeyA'));
+    if(axis)p.vx=axis*270;
+    if(game.keys.has('KeyW')&&p.y>=game.GROUND)p.vy=-635;
+  }
+  updateEnemyAI(dt);
+  updateF(p,dt);updateF(c,dt);
+  const minDist=48;
+  if(Math.abs(p.x-c.x)<minDist){
+    const mid=(p.x+c.x)/2,dir=p.x<=c.x?1:-1;
+    p.x=Math.max(38,Math.min(game.W-38,mid-dir*minDist/2));
+    c.x=Math.max(38,Math.min(game.W-38,mid+dir*minDist/2));
+  }
+  for(const f of [p,c]){
+    const move=moveData(f.action);
+    if(move&&f.actionTime>0&&!f.attackDone&&f.actionTime<move.active){
+      hit(f,f===p?c:p);
+    }
+  }
+  game.particles=game.particles.filter(part=>part.life>0);
+  for(const part of game.particles){part.x+=part.vx*dt;part.y+=part.vy*dt;part.life-=dt;}
+  game.shake=Math.max(0,game.shake-30*dt);
+}
+
+export function loop(t){
+  const dt=Math.max(0,Math.min((t-game.last)/1000,.04));
+  game.last=t;update(dt);draw();requestAnimationFrame(loop);
+}
+setupInput(reset);reset();requestAnimationFrame(loop);
