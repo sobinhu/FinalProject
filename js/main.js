@@ -44,8 +44,7 @@ export function update(dt){
   }
   const p=game.player,c=game.cpu;
   p.face=c.x>=p.x?1:-1;c.face=-p.face;
-  p.guard=game.keys.has('KeyL')&&p.y===game.GROUND&&p.hitStun<=0&&p.actionTime<=0;
-  if(p.hitStun<=0&&!p.guard&&p.actionTime<=0){
+  if(p.hitStun<=0&&p.actionTime<=0){
     const axis=Number(game.keys.has('KeyD'))-Number(game.keys.has('KeyA'));
     if(axis)p.vx=axis*270;
     if(game.keys.has('KeyW')&&p.y>=game.GROUND)p.vy=-635;
@@ -83,6 +82,7 @@ setupInput(reset);
 document.querySelectorAll('[data-character]').forEach(card=>card.addEventListener('click',()=>chooseCharacter(card.dataset.character)));
 document.getElementById('start-practice').addEventListener('click',startPractice);
 returnButton.addEventListener('click',returnToMenu);
+document.querySelector('.footer > div').innerHTML='移動 <kbd>A</kbd><kbd>D</kbd>　跳躍 <kbd>W</kbd>　普通攻擊 <kbd>K</kbd>　大招 <kbd>U</kbd>　暫停 <kbd>P</kbd>';
 // The picker is ready for more fighters; arrows remain inactive while only Stickman is available.
 document.getElementById('previous-character').disabled=true;
 document.getElementById('next-character').disabled=true;
