@@ -10,7 +10,29 @@ export function reset(){
   game.cpu=fighter(725,'#ff547b','#ffd2df',true);
   game.particles=[];game.state='playing';game.clock=90;
   game.aiTimer=0;game.shake=0;game.keys.clear();
+  returnButton.hidden=true;
   game.last=performance.now();game.canvas.focus();
+}
+
+function chooseCharacter(character){
+  game.selectedCharacter=character;
+  document.querySelectorAll('[data-character]').forEach(card=>{
+    const selected=card.dataset.character===character;
+    card.classList.toggle('is-selected',selected);
+    card.setAttribute('aria-pressed',String(selected));
+  });
+}
+
+function startPractice(){
+  document.getElementById('main-menu').classList.add('is-hidden');
+  reset();
+}
+
+function returnToMenu(){
+  game.keys.clear();
+  game.player=null;game.cpu=null;game.particles=[];game.state='menu';
+  returnButton.hidden=true;
+  document.getElementById('main-menu').classList.remove('is-hidden');
 }
 
 export function update(dt){
@@ -49,6 +71,19 @@ export function update(dt){
 
 export function loop(t){
   const dt=Math.max(0,Math.min((t-game.last)/1000,.04));
-  game.last=t;update(dt);draw();requestAnimationFrame(loop);
+  game.last=t;update(dt);draw();
+  returnButton.hidden=!['win','lose','draw'].includes(game.state);
+  requestAnimationFrame(loop);
 }
-setupInput(reset);reset();requestAnimationFrame(loop);
+const returnButton=document.createElement('button');
+returnButton.id='return-to-menu';returnButton.type='button';returnButton.textContent='回到主畫面';returnButton.hidden=true;
+Object.assign(returnButton.style,{position:'absolute',left:'50%',top:'62%',zIndex:'2',transform:'translateX(-50%)',border:'1px solid #ffe099',borderRadius:'9px',background:'#f0b64c',color:'#152035',padding:'13px 23px',fontWeight:'900',fontSize:'16px',cursor:'pointer',boxShadow:'0 8px 22px #0008'});
+game.canvas.after(returnButton);
+setupInput(reset);
+document.querySelectorAll('[data-character]').forEach(card=>card.addEventListener('click',()=>chooseCharacter(card.dataset.character)));
+document.getElementById('start-practice').addEventListener('click',startPractice);
+returnButton.addEventListener('click',returnToMenu);
+// The picker is ready for more fighters; arrows remain inactive while only Stickman is available.
+document.getElementById('previous-character').disabled=true;
+document.getElementById('next-character').disabled=true;
+requestAnimationFrame(loop);
