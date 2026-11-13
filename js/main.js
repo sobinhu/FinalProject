@@ -21,6 +21,9 @@ function chooseCharacter(character){
     card.classList.toggle('is-selected',selected);
     card.setAttribute('aria-pressed',String(selected));
   });
+  const cards=[...document.querySelectorAll('[data-character]')];
+  const index=cards.findIndex(card=>card.dataset.character===character);
+  document.getElementById('character-track').style.transform=`translateX(-${index*100}%)`;
 }
 
 function startPractice(){
@@ -80,10 +83,14 @@ Object.assign(returnButton.style,{position:'absolute',left:'50%',top:'62%',zInde
 game.canvas.after(returnButton);
 setupInput(reset);
 document.querySelectorAll('[data-character]').forEach(card=>card.addEventListener('click',()=>chooseCharacter(card.dataset.character)));
+const characters=[...document.querySelectorAll('[data-character]')];
+function shiftCharacter(direction){
+  const current=characters.findIndex(card=>card.dataset.character===game.selectedCharacter);
+  chooseCharacter(characters[(current+direction+characters.length)%characters.length].dataset.character);
+}
+document.getElementById('previous-character').addEventListener('click',()=>shiftCharacter(-1));
+document.getElementById('next-character').addEventListener('click',()=>shiftCharacter(1));
 document.getElementById('start-practice').addEventListener('click',startPractice);
 returnButton.addEventListener('click',returnToMenu);
 document.querySelector('.footer > div').innerHTML='移動 <kbd>A</kbd><kbd>D</kbd>　跳躍 <kbd>W</kbd>　普通攻擊 <kbd>K</kbd>　大招 <kbd>U</kbd>　暫停 <kbd>P</kbd>';
-// The picker is ready for more fighters; arrows remain inactive while only Stickman is available.
-document.getElementById('previous-character').disabled=true;
-document.getElementById('next-character').disabled=true;
 requestAnimationFrame(loop);
