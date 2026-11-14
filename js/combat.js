@@ -1,8 +1,8 @@
 import { game } from './state.js';
 
 const MOVES={
-  kick:{duration:.36,cooldown:.68,reach:112,damage:15,active:.21,knockback:310},
-  special:{duration:.52,cooldown:1.05,reach:155,damage:25,active:.29,knockback:440}
+  kick:{duration:.36,cooldown:.68,reach:112,damage:1,active:.21,knockback:310},
+  special:{duration:.52,cooldown:1.05,reach:155,damage:5,active:.29,knockback:440}
 };
 export const moveData = type => MOVES[type];
 
@@ -37,5 +37,9 @@ export function hit(a,b) {
   for(let i=0;i<16;i++)game.particles.push({x:b.x,y:b.y-68,
     vx:(Math.random()-.5)*340,vy:(Math.random()-.5)*310,
     life:.25+Math.random()*.25,color:'#ffdb6c'});
-  if(b.hp<=0)game.state=a.isCPU?'lose':'win';
+  if(b.hp<=0){
+    const result=a.isCPU?'lose':'win';
+    if(a.action==='special')game.pendingResult=result;
+    else game.state=result;
+  }
 }

@@ -8,7 +8,7 @@ import { setupInput } from './input.js';
 export function reset(){
   game.player=fighter(235,'#35d9f3','#c8fbff',false);
   game.cpu=fighter(725,'#ff547b','#ffd2df',true);
-  game.particles=[];game.state='playing';game.clock=90;
+  game.particles=[];game.state='playing';game.pendingResult=null;game.clock=90;
   game.aiTimer=0;game.shake=0;game.keys.clear();
   returnButton.hidden=true;
   game.last=performance.now();game.canvas.focus();
@@ -41,7 +41,7 @@ function returnToMenu(){
 export function update(dt){
   if(game.state!=='playing')return;
   game.clock=Math.max(0,game.clock-dt);
-  if(game.clock===0){
+  if(game.clock===0&&!game.pendingResult){
     game.state=game.player.hp===game.cpu.hp?'draw':game.player.hp>game.cpu.hp?'win':'lose';
     return;
   }
@@ -54,6 +54,11 @@ export function update(dt){
   }
   updateEnemyAI(dt);
   updateF(p,dt);updateF(c,dt);
+  if(game.pendingResult&&p.action!=='special'&&c.action!=='special'){
+    game.state=game.pendingResult;
+    game.pendingResult=null;
+    return;
+  }
   const minDist=48;
   if(Math.abs(p.x-c.x)<minDist){
     const mid=(p.x+c.x)/2,dir=p.x<=c.x?1:-1;
