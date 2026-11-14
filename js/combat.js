@@ -2,7 +2,7 @@ import { game } from './state.js';
 
 const MOVES={
   kick:{duration:.36,cooldown:.68,reach:112,damage:1,active:.21,knockback:310},
-  special:{duration:.52,cooldown:1.05,reach:155,damage:5,active:.29,knockback:440}
+  special:{duration:1.35,cooldown:1.5,reach:155,damage:5,active:.45,knockback:440}
 };
 export const moveData = type => MOVES[type];
 
@@ -16,6 +16,7 @@ export function attack(f,type) {
   }
   f.action=type;
   f.actionTime=move.duration;
+  f.actionDuration=move.duration;
   f.cooldown=move.cooldown;
   f.attackDone=false;
   return true;

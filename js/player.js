@@ -2,7 +2,7 @@ import { game } from './state.js';
 
 export function fighter(x, color, accent, isCPU) {
   return { x, y:game.GROUND, vx:0, vy:0, w:46, h:112, hp:100, energy:0,
-    color, accent, isCPU, face:isCPU?-1:1, action:'idle', actionTime:0,
+    color, accent, isCPU, face:isCPU?-1:1, action:'idle', actionTime:0, actionDuration:0,
     cooldown:0, hitStun:0, attackDone:false, step:0 };
 }
 
