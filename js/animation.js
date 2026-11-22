@@ -2,6 +2,11 @@ import { game } from './state.js';
 
 const spritePaths={
   stickman:{idle:'./assets/images/characters/stickman/stickman_idle_01.png',jump:'./assets/images/characters/stickman/stickman_jump_01.png',kick:'./assets/images/characters/stickman/stickman_kick_01.png'},
+  guanzhang:{
+    idle:'./assets/images/characters/館長/館長待機.png',
+    jump:'./assets/images/characters/館長/館長_jump.png',
+    kick:'./assets/images/characters/館長/館長_atk.png'
+  },
   niulai:{
     idle:'./assets/images/characters/牛來/牛來_待機1.png',
     jump:'./assets/images/characters/牛來/牛來jump1.png',
