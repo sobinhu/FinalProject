@@ -1,6 +1,8 @@
 import { game } from './state.js';
 import { attack } from './combat.js';
 
+import { jump } from './player.js';
+
 export function setupInput(reset) {
   const controls=new Set(['KeyA','KeyD','KeyW','KeyK','KeyU','KeyR','KeyP','Space']);
   document.addEventListener('keydown',e=>{
@@ -9,6 +11,7 @@ export function setupInput(reset) {
     if(controls.has(e.code))e.preventDefault();
     if(e.repeat)return;
     game.keys.add(e.code);
+    if(e.code==='KeyW' && game.state==='playing' && !game.pendingResult && game.player) jump(game.player);
     if(e.code==='KeyR')reset();
     if(e.code==='KeyP')game.state=game.state==='playing'?'paused':game.state==='paused'?'playing':game.state;
     if(e.code==='KeyK'&&game.player)attack(game.player,'kick');

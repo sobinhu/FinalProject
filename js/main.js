@@ -50,7 +50,6 @@ export function update(dt){
   if(p.hitStun<=0&&p.actionTime<=0){
     const axis=Number(game.keys.has('KeyD'))-Number(game.keys.has('KeyA'));
     if(axis)p.vx=axis*270;
-    if(game.keys.has('KeyW')&&p.y>=game.GROUND)p.vy=-635;
   }
   updateEnemyAI(dt);
   updateF(p,dt);updateF(c,dt);
@@ -97,5 +96,5 @@ document.getElementById('previous-character').addEventListener('click',()=>shift
 document.getElementById('next-character').addEventListener('click',()=>shiftCharacter(1));
 document.getElementById('start-practice').addEventListener('click',startPractice);
 returnButton.addEventListener('click',returnToMenu);
-document.querySelector('.footer > div').innerHTML='移動 <kbd>A</kbd><kbd>D</kbd>　跳躍 <kbd>W</kbd>　普通攻擊 <kbd>K</kbd>　大招 <kbd>U</kbd>　暫停 <kbd>P</kbd>';
+document.querySelector('.footer > div').innerHTML='移動 <kbd>A</kbd><kbd>D</kbd>　跳躍 <kbd>W</kbd>（空中再按一次可二段跳）　普通攻擊 <kbd>K</kbd>　大招 <kbd>U</kbd>　暫停 <kbd>P</kbd>';
 requestAnimationFrame(loop);
