@@ -1,4 +1,4 @@
-import { game, platforms } from './state.js';
+import { game, platforms, knockoutDeathY } from './state.js';
 
 export function fighter(x, color, accent, isCPU) {
   return { x, y:game.GROUND, vx:0, vy:0, w:46, h:112, hp:100, energy:0,
@@ -31,7 +31,7 @@ export function updateF(f, dt) {
     const landing = platforms.find(p => f.x >= p.left && f.x <= p.right &&
       previousY <= p.y && f.y >= p.y && f.vy >= 0);
     landingY = landing?.y;
-    if (!landing && f.y > game.GROUND) f.falling = true;
+    if (!landing && f.y >= knockoutDeathY) f.falling = true;
   } else {
     f.x = Math.max(38, Math.min(game.W-38, f.x));
     if (f.y >= game.GROUND) landingY = game.GROUND;

@@ -8,6 +8,8 @@ export const game = {
   selectedCharacter: 'stickman'
 };
 
+export const knockoutDeathY = game.GROUND + 90;
+
 export const platforms = [
   {left: 220, right: 390, y: 343},
   {left: 570, right: 740, y: 343},
