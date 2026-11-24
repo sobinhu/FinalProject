@@ -7,7 +7,7 @@ const MOVES={
 export const moveData = type => MOVES[type];
 
 export function attack(f,type) {
-  if(game.state!=='playing'||f.cooldown>0||f.hitStun>0)return false;
+  if(f.falling||game.state!=='playing'||f.cooldown>0||f.hitStun>0)return false;
   const move=MOVES[type];
   if(!move)return false;
   if(type==='special') {
@@ -23,7 +23,7 @@ export function attack(f,type) {
 }
 
 export function hit(a,b) {
-  if(a.attackDone||game.state!=='playing')return;
+  if(a.falling||b.falling||a.attackDone||game.state!=='playing')return;
   a.attackDone=true;
   const move=MOVES[a.action];
   if(!move)return;
@@ -32,13 +32,18 @@ export function hit(a,b) {
   b.hp=Math.max(0,b.hp-move.damage);
   b.hitStun=.23;
   b.vx=a.face*move.knockback;
+  if(game.mode==='knockout'){
+    b.vx *= 2.7;
+    b.vy = a.action==='special' ? -340 : -185;
+    b.grounded = false;
+  }
   a.energy=Math.min(100,a.energy+12);
   b.energy=Math.min(100,b.energy+7);
   game.shake=a.action==='special'?12:7;
   for(let i=0;i<16;i++)game.particles.push({x:b.x,y:b.y-68,
     vx:(Math.random()-.5)*340,vy:(Math.random()-.5)*310,
     life:.25+Math.random()*.25,color:'#ffdb6c'});
-  if(b.hp<=0){
+  if(b.hp<=0 && game.mode!=='knockout'){
     const result=a.isCPU?'lose':'win';
     if(a.action==='special')game.pendingResult=result;
     else game.state=result;
