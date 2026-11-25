@@ -23,16 +23,36 @@
 #fighter-picker::backdrop { background: #020916cf; }
 #fighter-picker header { display: flex; margin-bottom: 18px; }
 #fighter-picker h2, #fighter-picker h3 { margin: 0; }
-.picker-body { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(12px, 3vw, 30px); }
+.picker-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: clamp(12px, 3vw, 30px); }
 .portrait { display: grid; place-items: center; border-radius: 12px; background: radial-gradient(ellipse, #21476b, #11263e 70%); }
 .portrait img { width: 95%; height: clamp(210px, 38vh, 360px); object-fit: contain; }
-#fighter-name { font-size: clamp(22px, 4vw, 36px); }
-#fighter-stats { display: grid; grid-template-columns: 1fr auto; font-size: clamp(12px, 2vw, 16px); }
-#fighter-stats > * { padding: .65em 0; border-bottom: 1px solid #314760; }
-#fighter-stats dd { margin: 0; color: #98ebf7; text-align: right; font-variant-numeric: tabular-nums; }
-.picker-footer, #fighter-options { display: flex; flex-wrap: wrap; gap: 8px; }
-.picker-footer { justify-content: space-between; margin-top: 20px; }
-#fighter-picker [aria-pressed="true"] { border-color: #84e6fa; background: #22506c; }
+.fighter-name { font-size: clamp(22px, 4vw, 36px); }
+.fighter-stats { display: grid; grid-template-columns: 1fr auto; font-size: clamp(12px, 2vw, 16px); }
+.fighter-stats > * { padding: .65em 0; border-bottom: 1px solid #314760; }
+.fighter-stats dd { margin: 0; color: #98ebf7; text-align: right; font-variant-numeric: tabular-nums; }
+.picker-footer { display: flex; flex-wrap: wrap; gap: 8px; }
+.picker-footer { align-items: center; justify-content: space-between; margin-top: 20px; }
+.picker-carousel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(4px, 1.5vw, 16px);
+}
+#fighter-picker .picker-carousel button {
+  width: clamp(32px, 5vw, 48px);
+  height: 48px;
+  padding: 0;
+  font-size: 22px;
+}
+.picker-window { min-width: 0; overflow: hidden; }
+#picker-track { display: flex; width: 100%; }
+#picker-track.is-sliding { transition: transform 420ms cubic-bezier(.25,.75,.25,1); }
+@media (prefers-reduced-motion: reduce) {
+  #picker-track.is-sliding { transition-duration: 100ms; }
+}
+.picker-body { flex: 0 0 100%; min-width: 0; }
+#picker-position { font-variant-numeric: tabular-nums; }
+#fighter-picker .picker-carousel button:hover { background: #22506c; }
 #fighter-picker #confirm-fighter { background: #f1c467; color: #11233b; }
 @media (max-width: 620px) {
   .main-menu { grid-template-columns: auto 1fr; grid-template-rows: auto 1fr; padding: 14px; }

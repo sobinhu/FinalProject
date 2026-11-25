@@ -3,7 +3,9 @@ import { game } from './state.js';
 
 export function setupPicker() {
   const dialog = document.getElementById('fighter-picker');
-  const options = document.getElementById('fighter-options');
+  const track = document.getElementById('picker-track');
+  const template = document.getElementById('fighter-slide');
+  const position = document.getElementById('picker-position');
   const selectedName = document.getElementById('selected-name');
   const fields = [
     ['攻擊', 'attack', ''],
@@ -12,12 +14,12 @@ export function setupPicker() {
     ['速度', 'moveSpeed', ' px/s'],
     ['大招傷害', 'specialDamage', ' HP']
   ];
-  let previewId;
-  function preview(id) {
-    previewId = id;
+  const ids = Object.keys(characters);
+  const slides = ids.map(id => {
     const { name, stats } = characters[id];
-    document.getElementById('fighter-name').textContent = name;
-    document.getElementById('fighter-portrait').src = spritePaths[id].idle;
+    const slide = template.content.firstElementChild.cloneNode(true);
+    slide.querySelector('h3').textContent = name;
+    slide.querySelector('img').src = spritePaths[id].idle;
     const rows = fields.flatMap(([label, key, unit]) => {
       const term = document.createElement('dt');
       const value = document.createElement('dd');
@@ -25,27 +27,50 @@ export function setupPicker() {
       value.textContent = stats[key] + unit;
       return [term, value];
     });
-    document.getElementById('fighter-stats').replaceChildren(...rows);
-    for (const button of options.children) {
-      button.setAttribute('aria-pressed', String(button.dataset.id === id));
-    }
+    slide.querySelector('dl').replaceChildren(...rows);
+    return slide;
+  });
+
+  // The two edge copies let the last and first fighters slide past each other.
+  const pages = [slides.at(-1).cloneNode(true), ...slides, slides[0].cloneNode(true)];
+  track.replaceChildren(...pages);
+  let index;
+  let page;
+  function place(nextPage, animate) {
+    page = nextPage;
+    track.classList.toggle('is-sliding', animate);
+    track.style.transform = `translateX(${-100 * page}%)`;
+    if (!animate) track.getBoundingClientRect(); // Commit the position before the next transition.
   }
-  for (const [id, character] of Object.entries(characters)) {
-    const button = document.createElement('button');
-    button.dataset.id = id;
-    button.textContent = character.name;
-    button.addEventListener('click', () => preview(id));
-    options.append(button);
+  function updatePreview() {
+    index = (page - 1 + ids.length) % ids.length;
+    pages.forEach((slide, i) => slide.setAttribute('aria-hidden', String(i !== page)));
+    position.textContent = `${index + 1} / ${ids.length}`;
+    position.setAttribute('aria-label', `${characters[ids[index]].name}，${position.textContent}`);
   }
+  function shift(direction) {
+    if (page + direction < 0 || page + direction >= pages.length) place(index + 1, false);
+    place(page + direction, true);
+    updatePreview();
+  }
+  document.getElementById('previous-fighter').addEventListener('click', () => shift(-1));
+  document.getElementById('next-fighter').addEventListener('click', () => shift(1));
+  dialog.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    shift(event.key === 'ArrowRight' ? 1 : -1);
+  });
   selectedName.textContent = characters[game.selectedCharacter].name;
   document.getElementById('open-picker').addEventListener('click', () => {
-    preview(game.selectedCharacter);
     dialog.showModal();
-    options.querySelector('[aria-pressed="true"]').focus();
+    place(ids.indexOf(game.selectedCharacter) + 1, false);
+    updatePreview();
+    document.getElementById('next-fighter').focus();
   });
   document.getElementById('confirm-fighter').addEventListener('click', () => {
-    game.selectedCharacter = previewId;
-    selectedName.textContent = characters[previewId].name;
+    game.selectedCharacter = ids[index];
+    selectedName.textContent = characters[ids[index]].name;
     dialog.close();
   });
 }
