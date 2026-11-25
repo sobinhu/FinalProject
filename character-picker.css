@@ -1,2 +1,42 @@
-.character-track{transition:transform .22s ease}
-.character-card{flex:0 0 100%}
+#open-picker, #fighter-picker button {
+  border: 1px solid #537597;
+  background: #152a44;
+  color: #ecf6ff;
+  border-radius: 8px;
+  padding: .65em 1em;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+#open-picker { grid-column: 1; grid-row: 2; justify-self: start; }
+#selected-name { display: block; margin-top: .2em; color: #8fe2ef; text-align: left; }
+#fighter-picker {
+  width: min(780px, 94vw);
+  max-height: 92dvh;
+  color: #eef3ff;
+  background: #0e1e34;
+  border: 1px solid #577a98;
+  border-radius: 16px;
+  padding: clamp(15px, 3vw, 32px);
+  box-shadow: 0 16px 70px #0008;
+}
+#fighter-picker::backdrop { background: #020916cf; }
+#fighter-picker header { display: flex; margin-bottom: 18px; }
+#fighter-picker h2, #fighter-picker h3 { margin: 0; }
+.picker-body { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(12px, 3vw, 30px); }
+.portrait { display: grid; place-items: center; border-radius: 12px; background: radial-gradient(ellipse, #21476b, #11263e 70%); }
+.portrait img { width: 95%; height: clamp(210px, 38vh, 360px); object-fit: contain; }
+#fighter-name { font-size: clamp(22px, 4vw, 36px); }
+#fighter-stats { display: grid; grid-template-columns: 1fr auto; font-size: clamp(12px, 2vw, 16px); }
+#fighter-stats > * { padding: .65em 0; border-bottom: 1px solid #314760; }
+#fighter-stats dd { margin: 0; color: #98ebf7; text-align: right; font-variant-numeric: tabular-nums; }
+.picker-footer, #fighter-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.picker-footer { justify-content: space-between; margin-top: 20px; }
+#fighter-picker [aria-pressed="true"] { border-color: #84e6fa; background: #22506c; }
+#fighter-picker #confirm-fighter { background: #f1c467; color: #11233b; }
+@media (max-width: 620px) {
+  .main-menu { grid-template-columns: auto 1fr; grid-template-rows: auto 1fr; padding: 14px; }
+  .menu-copy { grid-column: 1 / -1; }
+  .mode-options { grid-column: 2; grid-row: 2; justify-self: end; }
+  .mode-options .practice-button { min-width: 0; padding: 12px; }
+}

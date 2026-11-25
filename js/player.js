@@ -1,7 +1,12 @@
 import { game, platforms, knockoutDeathY } from './state.js';
 
+import { characters, defaultStats } from './characters.js';
+
+const JUMP_SPEED = 635;
+
 export function fighter(x, color, accent, isCPU) {
-  return { x, y:game.GROUND, vx:0, vy:0, w:46, h:112, hp:100, energy:0,
+  const stats = isCPU ? defaultStats : characters[game.selectedCharacter].stats;
+  return { stats, x, y:game.GROUND, vx:0, vy:0, w:46, h:112, hp:stats.maxHp, energy:0,
     color, accent, isCPU, face:isCPU?-1:1, action:'idle', actionTime:0, actionDuration:0,
     grounded:true, falling:false, cooldown:0, hitStun:0, airJumpAvailable:true, attackDone:false, step:0 };
 }
@@ -10,9 +15,9 @@ export function jump(f) {
   if (f.falling || f.hitStun > 0 || f.actionTime > 0) return;
   if (f.grounded) {
     f.grounded = false;
-    f.vy = -635;
+    f.vy = -JUMP_SPEED;
   } else if (f.airJumpAvailable) {
-    f.vy = -635;
+    f.vy = -JUMP_SPEED;
     f.airJumpAvailable = false;
   }
 }

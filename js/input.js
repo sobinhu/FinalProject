@@ -7,7 +7,7 @@ export function setupInput(reset) {
   const controls=new Set(['KeyA','KeyD','KeyW','KeyK','KeyU','KeyR','KeyP','Space']);
   document.addEventListener('keydown',e=>{
     // Preserve browser shortcuts such as Command + Shift + R for a hard reload.
-    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    if(game.state==='menu'||e.metaKey||e.ctrlKey||e.altKey)return;
     if(controls.has(e.code))e.preventDefault();
     if(e.repeat)return;
     game.keys.add(e.code);

@@ -1,8 +1,8 @@
 import { game } from './state.js';
 
 const MOVES={
-  kick:{duration:.36,cooldown:.68,reach:112,damage:1,active:.21,knockback:310},
-  special:{duration:1.35,cooldown:1.5,reach:155,damage:5,active:.45,knockback:440}
+  kick:{duration:.36,cooldown:.68,reach:112,active:.21,knockback:310},
+  special:{duration:1.35,cooldown:1.5,reach:155,active:.45,knockback:440}
 };
 export const moveData = type => MOVES[type];
 
@@ -29,7 +29,9 @@ export function hit(a,b) {
   if(!move)return;
   const distance=(b.x-a.x)*a.face;
   if(distance<0||distance>move.reach||Math.abs(a.y-b.y)>90)return;
-  b.hp=Math.max(0,b.hp-move.damage);
+  const baseDamage = a.action === 'special' ? a.stats.specialDamage : a.stats.attack;
+  const damage = Math.max(1, baseDamage - b.stats.defense);
+  b.hp = Math.max(0, b.hp - damage);
   b.hitStun=.23;
   b.vx=a.face*move.knockback;
   if(game.mode==='knockout'){

@@ -1,3 +1,4 @@
+import { setupPicker } from './picker.js';
 import { game } from './state.js';
 import { fighter, updateF } from './player.js';
 import { hit, moveData } from './combat.js';
@@ -13,18 +14,6 @@ export function reset(){
   game.aiTimer=0;game.shake=0;game.keys.clear();
   returnButton.hidden=true;
   game.last=performance.now();game.canvas.focus();
-}
-
-function chooseCharacter(character){
-  game.selectedCharacter=character;
-  document.querySelectorAll('[data-character]').forEach(card=>{
-    const selected=card.dataset.character===character;
-    card.classList.toggle('is-selected',selected);
-    card.setAttribute('aria-pressed',String(selected));
-  });
-  const cards=[...document.querySelectorAll('[data-character]')];
-  const index=cards.findIndex(card=>card.dataset.character===character);
-  document.getElementById('character-track').style.transform=`translateX(-${index*100}%)`;
 }
 
 function startMode(mode){
@@ -53,7 +42,7 @@ export function update(dt){
   p.face=c.x>=p.x?1:-1;c.face=-p.face;
   if(!p.falling&&p.hitStun<=0&&p.actionTime<=0){
     const axis=Number(game.keys.has('KeyD'))-Number(game.keys.has('KeyA'));
-    if(axis)p.vx=axis*270;
+    if(axis)p.vx=axis*p.stats.moveSpeed;
   }
   updateEnemyAI(dt);
   updateF(p,dt);updateF(c,dt);
@@ -110,14 +99,7 @@ returnButton.id='return-to-menu';returnButton.type='button';returnButton.textCon
 Object.assign(returnButton.style,{position:'absolute',left:'50%',top:'62%',zIndex:'2',transform:'translateX(-50%)',border:'1px solid #ffe099',borderRadius:'9px',background:'#f0b64c',color:'#152035',padding:'13px 23px',fontWeight:'900',fontSize:'16px',cursor:'pointer',boxShadow:'0 8px 22px #0008'});
 game.canvas.after(returnButton);
 setupInput(()=>{ if(game.state!=='menu')reset(); });
-document.querySelectorAll('[data-character]').forEach(card=>card.addEventListener('click',()=>chooseCharacter(card.dataset.character)));
-const characters=[...document.querySelectorAll('[data-character]')];
-function shiftCharacter(direction){
-  const current=characters.findIndex(card=>card.dataset.character===game.selectedCharacter);
-  chooseCharacter(characters[(current+direction+characters.length)%characters.length].dataset.character);
-}
-document.getElementById('previous-character').addEventListener('click',()=>shiftCharacter(-1));
-document.getElementById('next-character').addEventListener('click',()=>shiftCharacter(1));
+setupPicker();
 for(const mode of ['knockout','practice']){
   document.getElementById('start-'+mode).addEventListener('click',()=>startMode(mode));
 }

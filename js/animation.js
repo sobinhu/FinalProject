@@ -1,29 +1,6 @@
 import { game, platforms } from './state.js';
 
-const spritePaths={
-  stickman:{idle:'./assets/images/characters/stickman/stickman_idle_01.png',jump:'./assets/images/characters/stickman/stickman_jump_01.png',kick:'./assets/images/characters/stickman/stickman_kick_01.png'},
-  guanzhang:{
-    idle:'./assets/images/characters/館長/館長待機.png',
-    jump:'./assets/images/characters/館長/館長_jump.png',
-    kick:'./assets/images/characters/館長/館長_atk.png'
-  },
-  niulai:{
-    idle:'./assets/images/characters/牛來/牛來_待機1.png',
-    jump:'./assets/images/characters/牛來/牛來jump1.png',
-    kick:'./assets/images/characters/牛來/牛來_atk2.png',
-    special:[
-      './assets/images/characters/牛來/牛來大招/01-prepare.png',
-      './assets/images/characters/牛來/牛來大招/02-spark.png',
-      './assets/images/characters/牛來/牛來大招/03-small-charge.png',
-      './assets/images/characters/牛來/牛來大招/04-medium-charge.png',
-      './assets/images/characters/牛來/牛來大招/05-max-charge.png',
-      './assets/images/characters/牛來/牛來大招/06-windup.png',
-      './assets/images/characters/牛來/牛來大招/07-release.png',
-      './assets/images/characters/牛來/牛來大招/08-recoil.png',
-      './assets/images/characters/牛來/牛來大招/9-recovery.png'
-    ]
-  }
-};
+import { spritePaths } from './characters.js';
 const loadImage=path=>{const image=new Image();image.src=path;return image};
 const sprites=Object.fromEntries(Object.entries(spritePaths).map(([character,poses])=>[character,Object.fromEntries(Object.entries(poses).map(([pose,path])=>[pose,Array.isArray(path)?path.map(loadImage):loadImage(path)]))]));
 
@@ -41,4 +18,4 @@ export function draw(){const c=game.ctx;c.save();c.clearRect(0,0,game.W,game.H);
     c.fillStyle='#8defff';
     c.fillRect(p.left,p.y,width,3);
   }
-}else{c.fillStyle='#17243d';c.fillRect(0,game.GROUND,game.W,game.H-game.GROUND);c.strokeStyle='#536f9c';c.lineWidth=2;c.beginPath();c.moveTo(0,game.GROUND);c.lineTo(game.W,game.GROUND);c.stroke();for(let i=0;i<14;i++){c.strokeStyle='#314664';c.beginPath();c.moveTo(i*80,game.GROUND);c.lineTo(480+(i-7)*140,game.H);c.stroke();}}if(!game.player||!game.cpu){c.restore();return;}c.translate((Math.random()-.5)*game.shake,(Math.random()-.5)*game.shake);drawF(game.player);drawF(game.cpu);for(const p of game.particles){c.globalAlpha=Math.max(0,p.life*2);c.fillStyle=p.color;c.fillRect(p.x,p.y,6,6);}c.globalAlpha=1;c.restore();bar(35,40,game.player.hp,'#35d9f3');bar(567,40,game.cpu.hp,'#ff547b',true);c.font='bold 17px system-ui';c.fillStyle='#e9f4ff';c.fillText(game.mode==='knockout'?'PLAYER　擊殺 '+game.kills.player:'PLAYER',35,30);c.textAlign='right';c.fillText(game.mode==='knockout'?'CPU　擊殺 '+game.kills.cpu:'CPU',925,30);c.textAlign='center';c.fillStyle='#0a1327';c.fillRect(447,20,66,68);c.strokeStyle='#e8b85a';c.strokeRect(447,20,66,68);c.fillStyle='#ffd17a';c.font='bold 35px system-ui';c.fillText(Math.ceil(game.clock),480,66);c.textAlign='left';c.font='bold 12px system-ui';c.fillStyle='#a8d7ef';c.fillText('ENERGY',35,105);c.fillText('ENERGY',567,105);c.fillStyle='#26344f';c.fillRect(35,112,220,9);c.fillRect(567,112,220,9);c.fillStyle='#f4c95d';c.fillRect(35,112,220*game.player.energy/100,9);c.fillRect(567,112,220*game.cpu.energy/100,9);c.textAlign='center';if(game.state!=='playing'){c.fillStyle='#050a1acb';c.fillRect(0,0,game.W,game.H);c.fillStyle='#fff';c.font='bold 66px system-ui';c.fillText(game.state==='win'?'YOU WIN!':game.state==='lose'?'YOU LOSE':game.state==='paused'?'PAUSED':'DRAW',480,250);c.font='23px system-ui';c.fillText(game.state==='paused'?'按 P 繼續遊戲':game.mode==='knockout'?'擊殺數　'+game.kills.player+' － '+game.kills.cpu:'可重新開始，或回到主畫面選擇角色',480,305);}}
+}else{c.fillStyle='#17243d';c.fillRect(0,game.GROUND,game.W,game.H-game.GROUND);c.strokeStyle='#536f9c';c.lineWidth=2;c.beginPath();c.moveTo(0,game.GROUND);c.lineTo(game.W,game.GROUND);c.stroke();for(let i=0;i<14;i++){c.strokeStyle='#314664';c.beginPath();c.moveTo(i*80,game.GROUND);c.lineTo(480+(i-7)*140,game.H);c.stroke();}}if(!game.player||!game.cpu){c.restore();return;}c.translate((Math.random()-.5)*game.shake,(Math.random()-.5)*game.shake);drawF(game.player);drawF(game.cpu);for(const p of game.particles){c.globalAlpha=Math.max(0,p.life*2);c.fillStyle=p.color;c.fillRect(p.x,p.y,6,6);}c.globalAlpha=1;c.restore();bar(35,40,100*game.player.hp/game.player.stats.maxHp,'#35d9f3');bar(567,40,100*game.cpu.hp/game.cpu.stats.maxHp,'#ff547b',true);c.font='bold 17px system-ui';c.fillStyle='#e9f4ff';c.fillText(game.mode==='knockout'?'PLAYER　擊殺 '+game.kills.player:'PLAYER',35,30);c.textAlign='right';c.fillText(game.mode==='knockout'?'CPU　擊殺 '+game.kills.cpu:'CPU',925,30);c.textAlign='center';c.fillStyle='#0a1327';c.fillRect(447,20,66,68);c.strokeStyle='#e8b85a';c.strokeRect(447,20,66,68);c.fillStyle='#ffd17a';c.font='bold 35px system-ui';c.fillText(Math.ceil(game.clock),480,66);c.textAlign='left';c.font='bold 12px system-ui';c.fillStyle='#a8d7ef';c.fillText('ENERGY',35,105);c.fillText('ENERGY',567,105);c.fillStyle='#26344f';c.fillRect(35,112,220,9);c.fillRect(567,112,220,9);c.fillStyle='#f4c95d';c.fillRect(35,112,220*game.player.energy/100,9);c.fillRect(567,112,220*game.cpu.energy/100,9);c.textAlign='center';if(game.state!=='playing'){c.fillStyle='#050a1acb';c.fillRect(0,0,game.W,game.H);c.fillStyle='#fff';c.font='bold 66px system-ui';c.fillText(game.state==='win'?'YOU WIN!':game.state==='lose'?'YOU LOSE':game.state==='paused'?'PAUSED':'DRAW',480,250);c.font='23px system-ui';c.fillText(game.state==='paused'?'按 P 繼續遊戲':game.mode==='knockout'?'擊殺數　'+game.kills.player+' － '+game.kills.cpu:'可重新開始，或回到主畫面選擇角色',480,305);}}
