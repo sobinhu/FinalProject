@@ -1,7 +1,7 @@
 import { game, platforms } from './state.js';
 
 import { drawNiulaiSpecial } from './niulai-effects.js';
-import { moveData } from './combat.js';
+import { comboCount, moveData } from './combat.js';
 import { characters, spritePaths } from './characters.js';
 const loadImage=path=>{const image=new Image();image.src=path;return image};
 const sprites=Object.fromEntries(Object.entries(spritePaths).map(([character,poses])=>[character,Object.fromEntries(Object.entries(poses).map(([pose,path])=>[pose,Array.isArray(path)?path.map(loadImage):loadImage(path)]))]));
@@ -34,6 +34,17 @@ export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(
   }
   c.strokeStyle=f.color;c.lineWidth=13;c.lineCap='round';c.beginPath();c.moveTo(-10,-38);c.lineTo(-17,0);c.moveTo(10,-38);c.lineTo(19,0);c.stroke();c.fillStyle=f.color;c.fillRect(-22,-98,44,62);c.fillStyle=f.accent;c.fillRect(-19,-95,38,8);c.fillStyle='#f6c7a3';c.beginPath();c.arc(0,-116,21,0,Math.PI*2);c.fill();c.fillStyle='#192238';c.fillRect(5,-120,6,4);c.fillStyle=f.color;c.fillRect(-20,-137,40,8);c.strokeStyle=f.accent;c.lineWidth=12;c.beginPath();c.moveTo(-18,-84);c.lineTo(-30,-56);if(f.action==='special'){c.moveTo(18,-84);c.lineTo(74,-83);}else{c.moveTo(18,-84);c.lineTo(30,-59);}c.stroke();if(f.action==='kick'||f.action==='special'){c.strokeStyle=f.accent;c.lineWidth=15;c.beginPath();c.moveTo(12,-37);c.lineTo(91,-62);c.stroke();}if(f.action==='special'){c.strokeStyle='#ffe879';c.lineWidth=5;c.beginPath();c.arc(55,-80,25,0,Math.PI*2);c.stroke();}c.restore();}
 
+function drawCombo(c, fighter, x, align, now) {
+  const durationMs = 250;
+  const remaining = fighter.comboHitAt == null ? 0 :
+    Math.max(0, 1 - (now - fighter.comboHitAt) / durationMs);
+  const size = 16 + 10 * remaining ** 2;
+  c.font = `bold ${size}px system-ui`;
+  c.textAlign = align;
+  c.fillStyle = fighter.color;
+  c.fillText('COMBO ' + comboCount(fighter), x, 87 + (size - 16) / 2);
+}
+
 export function draw(){const c=game.ctx;c.save();c.clearRect(0,0,game.W,game.H);const bg=c.createLinearGradient(0,0,0,game.H);bg.addColorStop(0,'#0d1839');bg.addColorStop(1,'#25325a');c.fillStyle=bg;c.fillRect(0,0,game.W,game.H);c.fillStyle='#24365c';for(let i=0;i<15;i++){const x=i*74-20,h=80+(i*53)%150;c.fillRect(x,game.GROUND-90-h,58,h+90);c.fillStyle='#ffd27755';for(let j=0;j<5;j++)c.fillRect(x+12+(j%2)*22,game.GROUND-90-h+20+Math.floor(j/2)*38,9,17);c.fillStyle='#24365c';}if(game.mode==='knockout' && game.state!=='menu'){
   for(const p of platforms){
     const width=p.right-p.left;
@@ -52,4 +63,9 @@ export function draw(){const c=game.ctx;c.save();c.clearRect(0,0,game.W,game.H);
     c.moveTo(p.x, p.y);
     c.lineTo(p.x - p.vx * 0.06, p.y - p.vy * 0.06);
     c.stroke();
-  } else c.fillRect(p.x,p.y,6,6);}c.globalAlpha=1;c.restore();bar(35,40,100*game.player.hp/game.player.stats.maxHp,'#35d9f3');bar(567,40,100*game.cpu.hp/game.cpu.stats.maxHp,'#ff547b',true);c.font='bold 17px system-ui';c.fillStyle='#e9f4ff';c.fillText(game.mode==='knockout'?'PLAYER　擊殺 '+game.kills.player:'PLAYER',35,30);c.textAlign='right';c.fillText(game.mode==='knockout'?'CPU　擊殺 '+game.kills.cpu:'CPU',925,30);c.textAlign='center';c.fillStyle='#0a1327';c.fillRect(447,20,66,68);c.strokeStyle='#e8b85a';c.strokeRect(447,20,66,68);c.fillStyle='#ffd17a';c.font='bold 35px system-ui';c.fillText(Math.ceil(game.clock),480,66);c.textAlign='left';c.font='bold 12px system-ui';c.fillStyle='#a8d7ef';c.fillText('ENERGY',35,105);c.fillText('ENERGY',567,105);c.fillStyle='#26344f';c.fillRect(35,112,220,9);c.fillRect(567,112,220,9);c.fillStyle='#f4c95d';c.fillRect(35,112,220*game.player.energy/100,9);c.fillRect(567,112,220*game.cpu.energy/100,9);c.textAlign='center';if(game.state!=='playing'){c.fillStyle='#050a1acb';c.fillRect(0,0,game.W,game.H);c.fillStyle='#fff';c.font='bold 66px system-ui';c.fillText(game.state==='win'?'YOU WIN!':game.state==='lose'?'YOU LOSE':game.state==='paused'?'PAUSED':'DRAW',480,250);c.font='23px system-ui';c.fillText(game.state==='paused'?'按 P 繼續遊戲':game.mode==='knockout'?'擊殺數　'+game.kills.player+' － '+game.kills.cpu:'可重新開始，或回到主畫面選擇角色',480,305);}}
+  } else c.fillRect(p.x,p.y,6,6);}c.globalAlpha=1;c.restore();bar(35,40,100*game.player.hp/game.player.stats.maxHp,'#35d9f3');bar(567,40,100*game.cpu.hp/game.cpu.stats.maxHp,'#ff547b',true);
+  const now = performance.now();
+  drawCombo(c, game.player, 35, 'left', now);
+  drawCombo(c, game.cpu, 925, 'right', now);
+  c.textAlign='left';
+  c.font='bold 17px system-ui';c.fillStyle='#e9f4ff';c.fillText(game.mode==='knockout'?'PLAYER　擊殺 '+game.kills.player:'PLAYER',35,30);c.textAlign='right';c.fillText(game.mode==='knockout'?'CPU　擊殺 '+game.kills.cpu:'CPU',925,30);c.textAlign='center';c.fillStyle='#0a1327';c.fillRect(447,20,66,68);c.strokeStyle='#e8b85a';c.strokeRect(447,20,66,68);c.fillStyle='#ffd17a';c.font='bold 35px system-ui';c.fillText(Math.ceil(game.clock),480,66);c.textAlign='left';c.font='bold 12px system-ui';c.fillStyle='#a8d7ef';c.fillText('ENERGY',35,105);c.fillText('ENERGY',567,105);c.fillStyle='#26344f';c.fillRect(35,112,220,9);c.fillRect(567,112,220,9);c.fillStyle='#f4c95d';c.fillRect(35,112,220*game.player.energy/100,9);c.fillRect(567,112,220*game.cpu.energy/100,9);c.textAlign='center';if(game.state!=='playing'){c.fillStyle='#050a1acb';c.fillRect(0,0,game.W,game.H);c.fillStyle='#fff';c.font='bold 66px system-ui';c.fillText(game.state==='win'?'YOU WIN!':game.state==='lose'?'YOU LOSE':game.state==='paused'?'PAUSED':'DRAW',480,250);c.font='23px system-ui';c.fillText(game.state==='paused'?'按 P 繼續遊戲':game.mode==='knockout'?'擊殺數　'+game.kills.player+' － '+game.kills.cpu:'可重新開始，或回到主畫面選擇角色',480,305);}}

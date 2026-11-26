@@ -6,7 +6,7 @@ const JUMP_SPEED = 635;
 
 export function fighter(x, color, accent, isCPU, characterId = isCPU ? null : game.selectedCharacter) {
   const stats = characters[characterId]?.stats ?? defaultStats;
-  return { characterId, stats, x, y:game.GROUND, vx:0, vy:0, w:46, h:112, hp:stats.maxHp, energy:0,
+  return { characterId, stats, x, y:game.GROUND, vx:0, vy:0, w:46, h:112, hp:stats.maxHp, energy:0, combo:0, comboHitAt:null,
     color, accent, isCPU, face:isCPU?-1:1, action:'idle', actionTime:0, actionDuration:0,
     grounded:true, falling:false, cooldown:0, hitStun:0, airJumpAvailable:true, attackDone:false, step:0 };
 }

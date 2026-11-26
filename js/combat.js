@@ -7,6 +7,10 @@ const MOVES={
 };
 export const moveData = type => MOVES[type];
 
+export function comboCount(fighter) {
+  return Number.isFinite(fighter.combo) ? fighter.combo : 0;
+}
+
 export function attack(f,type) {
   if(f.falling||game.state!=='playing'||f.cooldown>0||f.hitStun>0)return false;
   const move=MOVES[type];
@@ -33,6 +37,10 @@ export function hit(a,b) {
   const baseDamage = a.action === 'special' ? a.stats.specialDamage : a.stats.attack;
   const damage = Math.max(1, baseDamage - b.stats.defense);
   b.hp = Math.max(0, b.hp - damage);
+  a.combo = comboCount(a) + 1;
+  a.comboHitAt = performance.now();
+  b.combo=0;
+  b.comboHitAt = null;
   b.hitStun=.23;
   b.vx=a.face*move.knockback;
   if(game.mode==='knockout'){
