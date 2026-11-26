@@ -42,9 +42,10 @@ export function hit(a,b) {
   a.energy=Math.min(100,a.energy+12);
   b.energy=Math.min(100,b.energy+7);
   game.shake=a.action==='special'?12:7;
+  const streak = a.characterId === 'niulai' && a.action === 'special';
   for(let i=0;i<16;i++)game.particles.push({x:b.x,y:b.y-68,
     vx:(Math.random()-.5)*340,vy:(Math.random()-.5)*310,
-    life:.25+Math.random()*.25,color:'#ffdb6c'});
+    life:.25+Math.random()*.25,streak, color:streak && i % 2 === 0 ? '#fff4be' : '#ffdb6c'});
   if(b.hp<=0 && game.mode!=='knockout'){
     const result=a.isCPU?'lose':'win';
     if(a.action==='special')game.pendingResult=result;

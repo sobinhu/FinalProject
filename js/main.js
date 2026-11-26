@@ -80,7 +80,7 @@ export function update(dt){
       }
       if(lost.falling && lost.y<game.H+100)continue;
       const spawnX=game[opponent].x<game.W/2?725:235;
-      game[side]=fighter(spawnX,lost.color,lost.accent,lost.isCPU);
+      game[side]=fighter(spawnX,lost.color,lost.accent,lost.isCPU,lost.characterId);
     }
   }
   game.particles=game.particles.filter(part=>part.life>0);
