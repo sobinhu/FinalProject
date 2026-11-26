@@ -6,14 +6,26 @@ export const defaultStats = {
   specialDamage: 5
 };
 
+const niulaiStyle = { size: { w: 128, h: 192 }, specialEffect: 'niulai' };
+
 export const characters = {
   stickman: { name: '火柴人', stats: { ...defaultStats } },
-  niulai: { name: '牛來', stats: { ...defaultStats } },
-  guanzhang: { name: '館長', stats: { ...defaultStats } }
+  niulai: { name: '牛來', ...niulaiStyle, stats: { ...defaultStats } },
+  guanzhang: { name: '館長', stats: { ...defaultStats } },
+  naiwa: { name: '奶蛙', ...niulaiStyle, stats: { ...defaultStats }, chargeCenter: [80, 92] }
 };
 
 export const spritePaths={
   stickman:{idle:'./assets/images/characters/stickman/stickman_idle_01.png',jump:'./assets/images/characters/stickman/stickman_jump_01.png',kick:'./assets/images/characters/stickman/stickman_kick_01.png'},
+  naiwa:{
+    idle:'./assets/images/characters/奶蛙/sprites/idle.png',
+    jump:'./assets/images/characters/奶蛙/sprites/jump.png',
+    kick:'./assets/images/characters/奶蛙/sprites/kick.png',
+    special:[
+      './assets/images/characters/奶蛙/sprites/charge.png',
+      './assets/images/characters/奶蛙/sprites/release.png'
+    ]
+  },
   guanzhang:{
     idle:'./assets/images/characters/館長/館長待機.png',
     jump:'./assets/images/characters/館長/館長_jump.png',

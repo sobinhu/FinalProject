@@ -2,7 +2,7 @@ import { game, platforms } from './state.js';
 
 import { drawNiulaiSpecial } from './niulai-effects.js';
 import { moveData } from './combat.js';
-import { spritePaths } from './characters.js';
+import { characters, spritePaths } from './characters.js';
 const loadImage=path=>{const image=new Image();image.src=path;return image};
 const sprites=Object.fromEntries(Object.entries(spritePaths).map(([character,poses])=>[character,Object.fromEntries(Object.entries(poses).map(([pose,path])=>[pose,Array.isArray(path)?path.map(loadImage):loadImage(path)]))]));
 
@@ -14,15 +14,20 @@ export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(
   const specialPose = f.action === 'special' && (f.grounded || specialFrames);
   const pose = specialPose ? 'special' : !f.grounded ? 'jump' : f.action === 'kick' ? 'kick' : 'idle';
   const elapsed = f.actionDuration - f.actionTime;
-  const frame = specialPose && specialFrames
+  let frame = specialPose && specialFrames
     ? Math.min(specialFrames.length - 1, Math.floor(elapsed / f.actionDuration * specialFrames.length))
     : 0;
+  const character = characters[f.characterId];
+  const specialMove = moveData('special');
+  if (specialPose && specialFrames?.length === 2) {
+    frame = f.actionTime <= specialMove.active ? 1 : 0;
+  }
   const sprite = specialPose ? specialFrames?.[frame] || characterSprites?.kick : characterSprites?.[pose];
   if (sprite?.complete && sprite.naturalWidth) {
-    const size = f.characterId === 'niulai' ? { w:128, h:192 } : { w:94, h:184 };
+    const size = character?.size ?? { w:94, h:184 };
     c.drawImage(sprite, -size.w/2, -size.h+5, size.w, size.h);
-    if (specialPose && f.characterId === 'niulai') {
-      drawNiulaiSpecial(c, frame, elapsed, f.actionDuration, moveData('special'));
+    if (specialPose && character?.specialEffect === 'niulai') {
+      drawNiulaiSpecial(c, frame, elapsed, f.actionDuration, specialMove, character.chargeCenter);
     }
     c.restore();
     return;

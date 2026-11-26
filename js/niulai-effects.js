@@ -2,13 +2,13 @@
 const chargeCenters = [[46, 114], [53, 121], [53, 119], [45, 135], [45, 135], [93, 103]];
 
 // The caller supplies fighter-local coordinates (origin at the feet, facing right).
-export function drawNiulaiSpecial(ctx, frame, elapsed, duration, move) {
+export function drawNiulaiSpecial(ctx, frame, elapsed, duration, move, chargeCenter) {
   const releaseTime = duration - move.active;
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   if (elapsed < releaseTime) {
     const charge = elapsed / releaseTime;
-    const [x, y] = chargeCenters[Math.min(frame, chargeCenters.length - 1)];
+    const [x, y] = chargeCenter ?? chargeCenters[Math.min(frame, chargeCenters.length - 1)];
     ctx.translate(x - 64, y - 187);
     const radius = 12 + 32 * charge;
     const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
