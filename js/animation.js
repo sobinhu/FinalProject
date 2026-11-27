@@ -12,7 +12,9 @@ export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(
   const characterSprites = sprites[f.characterId];
   const specialFrames = characterSprites?.special;
   const specialPose = f.action === 'special' && (f.grounded || specialFrames);
-  const pose = specialPose ? 'special' : !f.grounded ? 'jump' : f.action === 'kick' ? 'kick' : 'idle';
+  const kicks = characterSprites?.kick;
+  const kickPose = f.action === 'kick' && (f.grounded || Array.isArray(kicks));
+  const pose = kickPose ? 'kick' : f.grounded ? 'idle' : 'jump';
   const elapsed = f.actionDuration - f.actionTime;
   let frame = specialPose && specialFrames
     ? Math.min(specialFrames.length - 1, Math.floor(elapsed / f.actionDuration * specialFrames.length))
@@ -22,10 +24,19 @@ export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(
   if (specialPose && specialFrames?.length === 2) {
     frame = f.actionTime <= specialMove.active ? 1 : 0;
   }
-  const sprite = specialPose ? specialFrames?.[frame] || characterSprites?.kick : characterSprites?.[pose];
+  const kick = Array.isArray(kicks) ? kicks[(f.comboAtAttack ?? 0) % kicks.length] : kicks;
+  let sprite = characterSprites?.[pose];
+  if (kickPose) sprite = kick;
+  if (specialPose) sprite = specialFrames?.[frame] ?? kick;
   if (sprite?.complete && sprite.naturalWidth) {
     const size = character?.size ?? { w:94, h:184 };
-    c.drawImage(sprite, -size.w/2, -size.h+5, size.w, size.h);
+    const scale = character?.sourceHeight ? size.h / character.sourceHeight : 0;
+    const width = scale ? sprite.naturalWidth * scale : size.w;
+    const height = scale ? sprite.naturalHeight * scale : size.h;
+    c.save();
+    if (character?.facesLeft) c.scale(-1, 1);
+    c.drawImage(sprite, -width / 2, 5 - height, width, height);
+    c.restore();
     if (specialPose && character?.specialEffect === 'niulai') {
       drawNiulaiSpecial(c, frame, elapsed, f.actionDuration, specialMove, character.chargeCenter);
     }

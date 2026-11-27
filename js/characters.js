@@ -12,10 +12,23 @@ export const characters = {
   stickman: { name: '火柴人', stats: { ...defaultStats } },
   niulai: { name: '牛來', ...niulaiStyle, stats: { ...defaultStats } },
   guanzhang: { name: '館長', stats: { ...defaultStats } },
-  naiwa: { name: '奶蛙', ...niulaiStyle, stats: { ...defaultStats }, chargeCenter: [80, 92] }
+  naiwa: { name: '奶蛙', ...niulaiStyle, stats: { ...defaultStats }, chargeCenter: [80, 92] },
+  mabaoguo: {
+    name: '馬保國', ...niulaiStyle, stats: { ...defaultStats },
+    sourceHeight: 1536, facesLeft: true
+  }
 };
 
+const maRoot = './assets/images/characters/馬保國';
+const maFrames = [1, 2, 3, 4, 5];
+
 export const spritePaths={
+  mabaoguo: {
+    idle: maRoot + '/馬保國_待機.png',
+    jump: maRoot + '/馬保國_jump.png',
+    kick: maFrames.map(i => maRoot + '/馬保國_atk' + i + '.png'),
+    special: maFrames.map(i => maRoot + '/馬保國大招/馬保國_大招' + i + '.png')
+  },
   stickman:{idle:'./assets/images/characters/stickman/stickman_idle_01.png',jump:'./assets/images/characters/stickman/stickman_jump_01.png',kick:'./assets/images/characters/stickman/stickman_kick_01.png'},
   naiwa:{
     idle:'./assets/images/characters/奶蛙/sprites/idle.png',

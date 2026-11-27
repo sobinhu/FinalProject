@@ -19,6 +19,7 @@ export function attack(f,type) {
     if(f.energy<50)return false;
     f.energy-=50;
   }
+  if (type === 'kick') f.comboAtAttack = comboCount(f);
   f.action=type;
   f.actionTime=move.duration;
   f.actionDuration=move.duration;
