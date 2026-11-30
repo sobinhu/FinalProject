@@ -43,7 +43,8 @@ export function hit(a,b) {
   b.combo=0;
   b.comboHitAt = null;
   b.hitStun=.23;
-  b.vx=a.face*move.knockback;
+  const lostHpRatio = 1 - a.hp / a.stats.maxHp;
+  b.vx = a.face * move.knockback * (1 + 0.5 * lostHpRatio);
   if(game.mode==='knockout'){
     b.vx *= 2.7;
     b.vy = a.action==='special' ? -340 : -185;
