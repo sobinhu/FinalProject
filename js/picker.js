@@ -1,4 +1,4 @@
-import { characters, spritePaths } from './characters.js';
+import { characters, normalAttackEnergy, spritePaths } from './characters.js';
 import { game } from './state.js';
 
 export function setupPicker() {
@@ -11,7 +11,7 @@ export function setupPicker() {
     ['攻擊', 'attack', ''],
     ['防禦', 'defense', ''],
     ['血量', 'maxHp', ' HP'],
-    ['速度', 'moveSpeed', ' px/s'],
+    ['普攻蓄能', 'normalAttackEnergy', ' 點'],
     ['大招傷害', 'specialDamage', ' HP']
   ];
   const ids = Object.keys(characters);
@@ -20,11 +20,12 @@ export function setupPicker() {
     const slide = template.content.firstElementChild.cloneNode(true);
     slide.querySelector('h3').textContent = name;
     slide.querySelector('img').src = spritePaths[id].idle;
+    const values = { ...stats, normalAttackEnergy: normalAttackEnergy(stats) };
     const rows = fields.flatMap(([label, key, unit]) => {
       const term = document.createElement('dt');
       const value = document.createElement('dd');
       term.textContent = label;
-      value.textContent = stats[key] + unit;
+      value.textContent = values[key] + unit;
       return [term, value];
     });
     slide.querySelector('dl').replaceChildren(...rows);

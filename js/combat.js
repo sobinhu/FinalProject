@@ -1,4 +1,4 @@
-import { characters } from './characters.js';
+import { characters, normalAttackEnergy } from './characters.js';
 import { game } from './state.js';
 
 const MOVES={
@@ -49,7 +49,8 @@ export function hit(a,b) {
     b.vy = a.action==='special' ? -340 : -185;
     b.grounded = false;
   }
-  a.energy=Math.min(100,a.energy+12);
+  const energyGain = a.action === 'kick' ? normalAttackEnergy(a.stats) : 12;
+  a.energy = Math.max(0, Math.min(100, a.energy + energyGain));
   b.energy=Math.min(100,b.energy+7);
   game.shake=a.action==='special'?12:7;
   const streak = characters[a.characterId]?.specialEffect === 'niulai' && a.action === 'special';

@@ -6,6 +6,8 @@ import { updateEnemyAI } from './enemy.js';
 import { draw } from './animation.js';
 import { setupInput } from './input.js';
 
+const PLAYER_MOVE_SPEED = 270;
+
 export function reset(){
   game.kills={player:0,cpu:0};
   game.player=fighter(235,'#35d9f3','#c8fbff',false);
@@ -42,7 +44,7 @@ export function update(dt){
   p.face=c.x>=p.x?1:-1;c.face=-p.face;
   if(!p.falling&&p.hitStun<=0&&p.actionTime<=0){
     const axis=Number(game.keys.has('KeyD'))-Number(game.keys.has('KeyA'));
-    if(axis)p.vx=axis*p.stats.moveSpeed;
+    if(axis)p.vx=axis*PLAYER_MOVE_SPEED;
   }
   updateEnemyAI(dt);
   updateF(p,dt);updateF(c,dt);

@@ -1,10 +1,13 @@
 export const defaultStats = {
-  attack: 1,
-  defense: 0,
+  attack: 10,
+  defense: 5,
   maxHp: 100,
-  moveSpeed: 270,
   specialDamage: 5
 };
+
+export function normalAttackEnergy(stats) {
+  return 30 - stats.attack;
+}
 
 const niulaiStyle = { size: { w: 128, h: 192 }, specialEffect: 'niulai' };
 
