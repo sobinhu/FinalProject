@@ -1,10 +1,11 @@
+import { randomCpuCharacter } from './characters.js';
 import { fighter, updateF } from './player.js';
 import { hit, moveData } from './combat.js';
 
-export function createMatch(mode, playerCharacter, opponentCharacter = null) {
+export function createMatch(mode, playerCharacter, opponentCharacter = randomCpuCharacter()) {
   const game = {
     W: 960, H: 540, GROUND: 447, mode, kills: {player: 0, cpu: 0},
-    clock: 90, state: 'playing', pendingResult: null, aiTimer: 0, shake: 0, particles: []
+    clock: 90, state: 'countdown', fightAt: performance.now() + 3000, openingRemaining: 3, pendingResult: null, aiTimer: 0, shake: 0, particles: []
   };
   game.player = fighter(game, 235, '#35d9f3', '#c8fbff', false, playerCharacter);
   game.cpu = fighter(game, 725, '#ff547b', '#ffd2df', true, opponentCharacter);
@@ -16,6 +17,14 @@ export function moveFighter(f, axis) {
 }
 
 export function updateMatch(game, dt, controlFighters){
+  if (game.state === 'countdown' || game.state === 'playing') {
+    game.openingRemaining = (game.fightAt - performance.now()) / 1000;
+    if (game.state === 'countdown') {
+      if (game.openingRemaining > 0) return;
+      game.state = 'playing';
+      dt = Math.min(dt, -game.openingRemaining);
+    }
+  }
   if(game.state!=='playing')return;
   game.clock=Math.max(0,game.clock-dt);
   if(game.clock===0&&!game.pendingResult){

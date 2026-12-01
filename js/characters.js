@@ -64,3 +64,9 @@ export const spritePaths={
     ]
   }
 };
+
+const cpuRoster = Object.keys(characters).filter(id => spritePaths[id]?.idle);
+
+export function randomCpuCharacter() {
+  return cpuRoster[Math.floor(Math.random() * cpuRoster.length)];
+}

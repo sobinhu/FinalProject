@@ -14,8 +14,8 @@ const send = (client, data) => {
 };
 
 function broadcast(room) {
-  const { player, cpu, clock, state, shake, particles } = room.match;
-  const data = { type: 'frame', player, cpu, clock, state, shake, particles, now: performance.now() };
+  const { player, cpu, clock, state, openingRemaining, shake, particles } = room.match;
+  const data = { type: 'frame', player, cpu, clock, state, openingRemaining, shake, particles, now: performance.now() };
   for (const client of room.clients) send(client, data);
 }
 
@@ -78,7 +78,7 @@ sockets.on('connection', client => {
     rooms.delete(room.code);
     for (const other of room.clients) {
       if (other === client) continue;
-      if (room.match?.state === 'playing') send(other, { type: 'left' });
+      if (['countdown', 'playing'].includes(room.match?.state)) send(other, { type: 'left' });
       other.close();
     }
   });
@@ -88,14 +88,14 @@ let tick = 0;
 setInterval(() => {
   tick++;
   for (const room of rooms.values()) {
-    if (room.match?.state !== 'playing') continue;
+    if (!['countdown', 'playing'].includes(room.match?.state)) continue;
     updateMatch(room.match, 1 / 60, () => {
       for (const client of room.clients) {
         moveFighter(room.match[client.side], client.axis || client.pendingAxis);
         client.pendingAxis = 0;
       }
     });
-    if (tick % 2 === 0 || room.match.state !== 'playing') broadcast(room);
+    if (tick % 2 === 0 || !['countdown', 'playing'].includes(room.match.state)) broadcast(room);
   }
 }, 1000 / 60);
 
