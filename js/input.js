@@ -3,21 +3,25 @@ import { attack } from './combat.js';
 
 import { jump } from './player.js';
 
-export function setupInput(reset) {
+export function setupInput(reset, online) {
   const controls=new Set(['KeyA','KeyD','KeyW','KeyK','KeyU','KeyR','KeyP','Space']);
   document.addEventListener('keydown',e=>{
     // Preserve browser shortcuts such as Command + Shift + R for a hard reload.
     if(game.state==='menu'||e.metaKey||e.ctrlKey||e.altKey)return;
     if(controls.has(e.code))e.preventDefault();
     if(e.repeat)return;
+    if (online.active) {
+      online.key(e.code, true);
+      return;
+    }
     game.keys.add(e.code);
     if(e.code==='KeyW' && game.state==='playing' && !game.pendingResult && game.player) jump(game.player);
     if(e.code==='KeyR')reset();
     if(e.code==='KeyP')game.state=game.state==='playing'?'paused':game.state==='paused'?'playing':game.state;
-    if(e.code==='KeyK'&&game.player)attack(game.player,'kick');
-    if(e.code==='KeyU'&&game.player)attack(game.player,'special');
+    if(e.code==='KeyK'&&game.player)attack(game,game.player,'kick');
+    if(e.code==='KeyU'&&game.player)attack(game,game.player,'special');
   });
-  document.addEventListener('keyup',e=>game.keys.delete(e.code));
-  window.addEventListener('blur',()=>game.keys.clear());
-  document.getElementById('restart').addEventListener('click',reset);
+  document.addEventListener('keyup',e=>{ game.keys.delete(e.code); if (online.active) online.key(e.code, false); });
+  window.addEventListener('blur',()=>{ game.keys.clear(); if (online.active) online.release(); });
+  document.getElementById('restart').addEventListener('click',()=> online.active ? online.leave() : reset());
 }

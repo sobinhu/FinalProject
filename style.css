@@ -6,3 +6,12 @@
 .mode-options .practice-button{width:100%}
 #start-knockout{background:linear-gradient(135deg,#51cce5,#a0f1fa);border-color:#bef6ff}
 @media(max-width:620px){.game-stage:has(.main-menu:not(.is-hidden)){min-height:450px}.mode-options{grid-column:1;grid-row:3}}
+
+#lobby{width:min(400px,90vw);padding:24px;color:#edf6ff;background:#10213b;border:1px solid #557390;border-radius:14px}
+#lobby::backdrop{background:#020916cf}
+#lobby h2{margin-top:0}
+#room-form{display:grid;gap:12px;margin-bottom:16px}
+#room-form[hidden]{display:none}
+#room-code{width:9em;padding:6px;font:inherit}
+#lobby button{padding:9px 14px;border-radius:8px;cursor:pointer;font:inherit}
+#start-online{background:#99e3c8;border-color:#c7ffe9}

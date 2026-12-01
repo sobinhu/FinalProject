@@ -1,0 +1,8 @@
+{
+  "name": "neon-clash-server",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node index.js" },
+  "engines": { "node": ">=22.12.0" },
+  "dependencies": { "ws": "8.21.0" }
+}

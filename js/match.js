@@ -1,0 +1,72 @@
+import { fighter, updateF } from './player.js';
+import { hit, moveData } from './combat.js';
+
+export function createMatch(mode, playerCharacter, opponentCharacter = null) {
+  const game = {
+    W: 960, H: 540, GROUND: 447, mode, kills: {player: 0, cpu: 0},
+    clock: 90, state: 'playing', pendingResult: null, aiTimer: 0, shake: 0, particles: []
+  };
+  game.player = fighter(game, 235, '#35d9f3', '#c8fbff', false, playerCharacter);
+  game.cpu = fighter(game, 725, '#ff547b', '#ffd2df', true, opponentCharacter);
+  return game;
+}
+
+export function moveFighter(f, axis) {
+  if (axis && !f.falling && f.hitStun <= 0 && f.actionTime <= 0) f.vx = axis * 270;
+}
+
+export function updateMatch(game, dt, controlFighters){
+  if(game.state!=='playing')return;
+  game.clock=Math.max(0,game.clock-dt);
+  if(game.clock===0&&!game.pendingResult){
+    const playerScore=game.mode==='knockout'?game.kills.player:game.player.hp;
+    const cpuScore=game.mode==='knockout'?game.kills.cpu:game.cpu.hp;
+    game.state=playerScore===cpuScore?'draw':playerScore>cpuScore?'win':'lose';
+    return;
+  }
+  const p=game.player,c=game.cpu;
+  p.face=c.x>=p.x?1:-1;c.face=-p.face;
+  controlFighters(p, c, dt);
+  updateF(game,p,dt);updateF(game,c,dt);
+  if(game.pendingResult&&p.action!=='special'&&c.action!=='special'){
+    game.state=game.pendingResult;
+    game.pendingResult=null;
+    return;
+  }
+  const minDist=48;
+  if(Math.abs(p.x-c.x)<minDist && (game.mode==='practice' ||
+      (!p.falling && !c.falling && Math.abs(p.y-c.y)<90))){
+    const mid=(p.x+c.x)/2,dir=p.x<=c.x?1:-1;
+    p.x=mid-dir*minDist/2;
+    c.x=mid+dir*minDist/2;
+    if(game.mode==='practice'){
+      p.x=Math.max(38,Math.min(game.W-38,p.x));
+      c.x=Math.max(38,Math.min(game.W-38,c.x));
+    }
+  }
+  for(const f of [p,c]){
+    const move=moveData(f.action);
+    if(move&&f.actionTime>0&&!f.attackDone&&f.actionTime<move.active){
+      if(game.mode==='knockout' && f.hp===0)continue;
+      hit(game,f,f===p?c:p);
+    }
+  }
+  if(game.mode==='knockout'){
+    for(const [side,opponent] of [['player','cpu'],['cpu','player']]){
+      const lost=game[side];
+      if(lost.hp>0 && !lost.falling)continue;
+      if(!lost.koCounted){
+        game.kills[opponent]++;
+        lost.koCounted=true;
+        lost.hp=0;
+      }
+      if(lost.falling && lost.y<game.H+100)continue;
+      const spawnX=game[opponent].x<game.W/2?725:235;
+      game[side]=fighter(game,spawnX,lost.color,lost.accent,lost.isCPU,lost.characterId);
+    }
+  }
+  game.particles=game.particles.filter(part=>part.life>0);
+  for(const part of game.particles){part.x+=part.vx*dt;part.y+=part.vy*dt;part.life-=dt;}
+  game.shake=Math.max(0,game.shake-30*dt);
+}
+

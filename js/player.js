@@ -1,10 +1,14 @@
-import { game, platforms, knockoutDeathY } from './state.js';
+export const platforms = [
+  {left: 220, right: 390, y: 343},
+  {left: 570, right: 740, y: 343},
+  {left: 90, right: 870, y: 447}
+];
 
 import { characters, defaultStats } from './characters.js';
 
 const JUMP_SPEED = 635;
 
-export function fighter(x, color, accent, isCPU, characterId = isCPU ? null : game.selectedCharacter) {
+export function fighter(game, x, color, accent, isCPU, characterId) {
   const stats = characters[characterId]?.stats ?? defaultStats;
   return { characterId, stats, x, y:game.GROUND, vx:0, vy:0, w:46, h:112, hp:stats.maxHp, energy:0, combo:0, comboHitAt:null,
     color, accent, isCPU, face:isCPU?-1:1, action:'idle', actionTime:0, actionDuration:0,
@@ -22,7 +26,7 @@ export function jump(f) {
   }
 }
 
-export function updateF(f, dt) {
+export function updateF(game, f, dt) {
   f.cooldown=Math.max(0,f.cooldown-dt);
   f.hitStun=Math.max(0,f.hitStun-dt);
   f.actionTime=Math.max(0,f.actionTime-dt);
@@ -36,7 +40,7 @@ export function updateF(f, dt) {
     const landing = platforms.find(p => f.x >= p.left && f.x <= p.right &&
       previousY <= p.y && f.y >= p.y && f.vy >= 0);
     landingY = landing?.y;
-    if (!landing && f.y >= knockoutDeathY) f.falling = true;
+    if (!landing && f.y >= game.GROUND + 90) f.falling = true;
   } else {
     f.x = Math.max(38, Math.min(game.W-38, f.x));
     if (f.y >= game.GROUND) landingY = game.GROUND;

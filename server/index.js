@@ -1,0 +1,111 @@
+import { createServer } from 'node:http';
+import { randomInt } from 'node:crypto';
+import { WebSocketServer, WebSocket } from 'ws';
+import { characters } from '../js/characters.js';
+import { createMatch, moveFighter, updateMatch } from '../js/match.js';
+import { jump } from '../js/player.js';
+import { attack } from '../js/combat.js';
+
+const http = createServer((_req, res) => res.end('NEON CLASH online'));
+const sockets = new WebSocketServer({ server: http, maxPayload: 1024 });
+const rooms = new Map();
+const send = (client, data) => {
+  if (client.readyState === WebSocket.OPEN) client.send(JSON.stringify(data));
+};
+
+function broadcast(room) {
+  const { player, cpu, clock, state, shake, particles } = room.match;
+  const data = { type: 'frame', player, cpu, clock, state, shake, particles, now: performance.now() };
+  for (const client of room.clients) send(client, data);
+}
+
+function handle(client, msg) {
+  if (!msg || typeof msg !== 'object') return;
+  const room = client.room;
+  if (!room) {
+    if (!['create', 'join'].includes(msg.type)) return;
+    client.character = Object.hasOwn(characters, msg.character) ? msg.character : 'stickman';
+    if (msg.type === 'create') {
+      let code;
+      do { code = String(randomInt(100000, 1000000)); } while (rooms.has(code));
+      client.side = 'player';
+      client.room = { code, clients: [client], match: null };
+      rooms.set(code, client.room);
+      send(client, { type: 'seat', code, side: client.side });
+      return;
+    }
+    const target = rooms.get(msg.code);
+    if (!target || target.clients.length !== 1 || target.match) {
+      send(client, { type: 'error', message: '找不到房間或房間已滿，請確認房號。' });
+      return;
+    }
+    client.side = 'cpu';
+    target.clients.push(client);
+    client.room = target;
+    send(client, { type: 'seat', code: target.code, side: client.side });
+    target.match = createMatch('practice', target.clients[0].character, client.character);
+    broadcast(target);
+    return;
+  }
+  const match = room.match;
+  if (match?.state !== 'playing' || match.pendingResult) return;
+  const fighter = match[client.side];
+  if (msg.type === 'move' && [-1, 0, 1].includes(msg.axis)) {
+    client.axis = msg.axis;
+    // A quick tap can arrive together with its release between simulation ticks.
+    if (msg.axis) client.pendingAxis = msg.axis;
+  }
+  if (msg.type === 'action') {
+    if (msg.action === 'jump') jump(fighter);
+    if (msg.action === 'kick' || msg.action === 'special') attack(match, fighter, msg.action);
+  }
+}
+
+sockets.on('connection', client => {
+  client.axis = 0;
+  client.pendingAxis = 0;
+  client.alive = true;
+  client.on('pong', () => { client.alive = true; });
+  client.on('error', () => client.terminate());
+  client.on('message', raw => {
+    let msg;
+    try { msg = JSON.parse(raw); } catch { client.close(1007); return; }
+    handle(client, msg);
+  });
+  client.on('close', () => {
+    const room = client.room;
+    if (!room || rooms.get(room.code) !== room) return;
+    rooms.delete(room.code);
+    for (const other of room.clients) {
+      if (other === client) continue;
+      if (room.match?.state === 'playing') send(other, { type: 'left' });
+      other.close();
+    }
+  });
+});
+
+let tick = 0;
+setInterval(() => {
+  tick++;
+  for (const room of rooms.values()) {
+    if (room.match?.state !== 'playing') continue;
+    updateMatch(room.match, 1 / 60, () => {
+      for (const client of room.clients) {
+        moveFighter(room.match[client.side], client.axis || client.pendingAxis);
+        client.pendingAxis = 0;
+      }
+    });
+    if (tick % 2 === 0 || room.match.state !== 'playing') broadcast(room);
+  }
+}, 1000 / 60);
+
+setInterval(() => {
+  for (const client of sockets.clients) {
+    if (!client.alive) { client.terminate(); continue; }
+    client.alive = false;
+    client.ping();
+  }
+}, 30000);
+http.listen(Number(process.env.PORT || 3001), '0.0.0.0', () => {
+  console.log('NEON CLASH listening on port', http.address().port);
+});

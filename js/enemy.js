@@ -23,6 +23,6 @@ export function updateEnemyAI(dt) {
   game.aiTimer=.18+Math.random()*.22;
   if(cpu.actionTime>0)return;
   if(gap<112&&cpu.cooldown<=0){
-    attack(cpu,cpu.energy>=50&&Math.random()<.22?'special':'kick');
+    attack(game,cpu,cpu.energy>=50&&Math.random()<.22?'special':'kick');
   }
 }

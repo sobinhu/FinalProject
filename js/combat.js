@@ -1,5 +1,5 @@
 import { characters, normalAttackEnergy } from './characters.js';
-import { game } from './state.js';
+
 
 const MOVES={
   kick:{duration:.36,cooldown:.68,reach:112,active:.21,knockback:310},
@@ -11,7 +11,7 @@ export function comboCount(fighter) {
   return Number.isFinite(fighter.combo) ? fighter.combo : 0;
 }
 
-export function attack(f,type) {
+export function attack(game,f,type) {
   if(f.falling||game.state!=='playing'||f.cooldown>0||f.hitStun>0)return false;
   const move=MOVES[type];
   if(!move)return false;
@@ -28,7 +28,7 @@ export function attack(f,type) {
   return true;
 }
 
-export function hit(a,b) {
+export function hit(game,a,b) {
   if(a.falling||b.falling||a.attackDone||game.state!=='playing')return;
   a.attackDone=true;
   const move=MOVES[a.action];
