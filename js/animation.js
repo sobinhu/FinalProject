@@ -1,9 +1,24 @@
+import { itemSize } from './items.js';
 import { game, platforms } from './state.js';
 
 import { drawNiulaiSpecial } from './niulai-effects.js';
 import { comboCount, moveData } from './combat.js';
 import { characters, spritePaths } from './characters.js';
 const loadImage=path=>{const image=new Image();image.src=path;return image};
+const itemSprites = {
+  hp: loadImage('assets/images/items/血量道具.png'),
+  energy: loadImage('assets/images/items/能量道具.png')
+};
+
+function drawItems(c) {
+  for (const item of game.items) {
+    const image = itemSprites[item.type];
+    if (image.complete && image.naturalWidth) {
+      c.drawImage(image, item.x - itemSize / 2, item.y - itemSize / 2, itemSize, itemSize);
+    }
+  }
+}
+
 const sprites=Object.fromEntries(Object.entries(spritePaths).map(([character,poses])=>[character,Object.fromEntries(Object.entries(poses).map(([pose,path])=>[pose,Array.isArray(path)?path.map(loadImage):loadImage(path)]))]));
 
 export function bar(x,y,hp,color,flip=false){const c=game.ctx;c.fillStyle='#09101e';c.fillRect(x-4,y-4,366,30);c.strokeStyle='#aab8d6';c.lineWidth=2;c.strokeRect(x-4,y-4,366,30);c.fillStyle='#34405a';c.fillRect(x,y,358,22);c.fillStyle=color;const w=358*hp/100;c.fillRect(flip?x+358-w:x,y,w,22);}
@@ -72,7 +87,9 @@ export function draw(){const c=game.ctx;c.save();c.clearRect(0,0,game.W,game.H);
     c.fillStyle='#8defff';
     c.fillRect(p.left,p.y,width,3);
   }
-}else{c.fillStyle='#17243d';c.fillRect(0,game.GROUND,game.W,game.H-game.GROUND);c.strokeStyle='#536f9c';c.lineWidth=2;c.beginPath();c.moveTo(0,game.GROUND);c.lineTo(game.W,game.GROUND);c.stroke();for(let i=0;i<14;i++){c.strokeStyle='#314664';c.beginPath();c.moveTo(i*80,game.GROUND);c.lineTo(480+(i-7)*140,game.H);c.stroke();}}if(!game.player||!game.cpu){c.restore();return;}c.translate((Math.random()-.5)*game.shake,(Math.random()-.5)*game.shake);drawF(game.player);drawF(game.cpu);for(const p of game.particles){c.globalAlpha=Math.max(0,p.life*2);c.fillStyle=p.color;if (p.streak) {
+}else{c.fillStyle='#17243d';c.fillRect(0,game.GROUND,game.W,game.H-game.GROUND);c.strokeStyle='#536f9c';c.lineWidth=2;c.beginPath();c.moveTo(0,game.GROUND);c.lineTo(game.W,game.GROUND);c.stroke();for(let i=0;i<14;i++){c.strokeStyle='#314664';c.beginPath();c.moveTo(i*80,game.GROUND);c.lineTo(480+(i-7)*140,game.H);c.stroke();}}if(!game.player||!game.cpu){c.restore();return;}c.translate((Math.random()-.5)*game.shake,(Math.random()-.5)*game.shake);
+  drawItems(c);
+  drawF(game.player);drawF(game.cpu);for(const p of game.particles){c.globalAlpha=Math.max(0,p.life*2);c.fillStyle=p.color;if (p.streak) {
     c.strokeStyle = p.color;
     c.globalAlpha = Math.min(1, Math.max(0, p.life * 4));
     c.lineWidth = 4;

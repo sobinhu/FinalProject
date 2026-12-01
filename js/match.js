@@ -1,3 +1,4 @@
+import { itemIntervals, updateItems } from './items.js';
 import { randomCpuCharacter } from './characters.js';
 import { fighter, updateF } from './player.js';
 import { hit, moveData } from './combat.js';
@@ -5,6 +6,7 @@ import { hit, moveData } from './combat.js';
 export function createMatch(mode, playerCharacter, opponentCharacter = randomCpuCharacter()) {
   const game = {
     W: 960, H: 540, GROUND: 447, mode, kills: {player: 0, cpu: 0},
+    items: [], itemTimers: { ...itemIntervals },
     clock: 90, state: 'countdown', fightAt: performance.now() + 3000, openingRemaining: 3, pendingResult: null, aiTimer: 0, shake: 0, particles: []
   };
   game.player = fighter(game, 235, '#35d9f3', '#c8fbff', false, playerCharacter);
@@ -61,6 +63,7 @@ export function updateMatch(game, dt, controlFighters){
       hit(game,f,f===p?c:p);
     }
   }
+  if (!game.pendingResult) updateItems(game, dt);
   if(game.mode==='knockout'){
     for(const [side,opponent] of [['player','cpu'],['cpu','player']]){
       const lost=game[side];
