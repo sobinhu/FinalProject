@@ -43,8 +43,9 @@ export function updateMatch(game, dt, controlFighters){
     return;
   }
   const minDist=48;
-  if(Math.abs(p.x-c.x)<minDist && (game.mode==='practice' ||
-      (!p.falling && !c.falling && Math.abs(p.y-c.y)<90))){
+  const higherFighter = p.y < c.y ? p : c;
+  const canJumpOver = !higherFighter.airJumpAvailable && Math.abs(p.y-c.y) >= 90;
+  if(!p.falling && !c.falling && Math.abs(p.x-c.x)<minDist && !canJumpOver){
     const mid=(p.x+c.x)/2,dir=p.x<=c.x?1:-1;
     p.x=mid-dir*minDist/2;
     c.x=mid+dir*minDist/2;
