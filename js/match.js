@@ -6,7 +6,7 @@ import { hit, moveData } from './combat.js';
 export function createMatch(mode, playerCharacter, opponentCharacter = randomCpuCharacter()) {
   const game = {
     W: 960, H: 540, GROUND: 447, mode, kills: {player: 0, cpu: 0},
-    items: [], itemTimers: { ...itemIntervals },
+    items: [], itemSpawns: {}, itemTimers: { ...itemIntervals },
     clock: 90, state: 'countdown', fightAt: performance.now() + 3000, openingRemaining: 3, pendingResult: null, aiTimer: 0, shake: 0, particles: []
   };
   game.player = fighter(game, 235, '#35d9f3', '#c8fbff', false, playerCharacter);

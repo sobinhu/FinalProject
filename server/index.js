@@ -14,8 +14,8 @@ const send = (client, data) => {
 };
 
 function broadcast(room) {
-  const { player, cpu, clock, state, openingRemaining, shake, items, particles } = room.match;
-  const data = { type: 'frame', player, cpu, clock, state, openingRemaining, shake, items, particles, now: performance.now() };
+  const { player, cpu, clock, state, openingRemaining, shake, itemSpawns, items, particles } = room.match;
+  const data = { type: 'frame', player, cpu, clock, state, openingRemaining, shake, itemSpawns, items, particles, now: performance.now() };
   for (const client of room.clients) send(client, data);
 }
 

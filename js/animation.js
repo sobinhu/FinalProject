@@ -1,4 +1,4 @@
-import { itemSize } from './items.js';
+import { itemSize, previewDuration, sparkLifetime } from './items.js';
 import { game, platforms } from './state.js';
 
 import { drawNiulaiSpecial } from './niulai-effects.js';
@@ -10,11 +10,57 @@ const itemSprites = {
   energy: loadImage('assets/images/items/能量道具.png')
 };
 
+function drawSpawn(c, spawn) {
+  const age = spawn.spawnClock - game.clock;
+  const elapsed = previewDuration + age;
+  const color = spawn.type === 'hp' ? '#ff6483' : '#ffd358';
+  c.save();
+  c.translate(spawn.x, spawn.y);
+  c.globalCompositeOperation = 'lighter';
+  c.fillStyle = color;
+  c.shadowColor = color;
+  c.shadowBlur = 7;
+  // Reconstruct each spark from its emission time so both clients see the same arc.
+  const rate = 24;
+  const last = Math.min(Math.floor(elapsed * rate), previewDuration * rate - 1);
+  for (let i = Math.max(0, Math.ceil((elapsed - sparkLifetime) * rate)); i <= last; i++) {
+    const t = elapsed - i / rate;
+    const angle = i * 2.4;
+    const x = Math.cos(angle) * 48 * t;
+    const y = -(66 + 22 * Math.sin(angle)) * t + 146 * t * t;
+    c.globalAlpha = Math.max(0, 1 - t / sparkLifetime);
+    c.beginPath();
+    c.arc(x, y, 1.6 + (i % 3) * 0.5, 0, Math.PI * 2);
+    c.fill();
+  }
+  if (age >= 0 && age < 0.36) {
+    const progress = age / 0.36;
+    const radius = 9 + 25 * progress;
+    const glow = c.createRadialGradient(0, 0, 0, 0, 0, radius);
+    glow.addColorStop(0, '#fff9df');
+    glow.addColorStop(0.45, color);
+    glow.addColorStop(1, 'transparent');
+    c.globalAlpha = 1 - progress;
+    c.fillStyle = glow;
+    c.fillRect(-radius, -radius, radius * 2, radius * 2);
+    c.strokeStyle = color;
+    c.lineWidth = 2;
+    c.beginPath();
+    c.arc(0, 0, radius, 0, Math.PI * 2);
+    c.stroke();
+  }
+  c.restore();
+}
+
 function drawItems(c) {
+  for (const spawn of Object.values(game.itemSpawns)) drawSpawn(c, spawn);
   for (const item of game.items) {
     const image = itemSprites[item.type];
     if (image.complete && image.naturalWidth) {
-      c.drawImage(image, item.x - itemSize / 2, item.y - itemSize / 2, itemSize, itemSize);
+      const age = (item.spawnClock ?? game.clock + 1) - game.clock;
+      const progress = Math.min(1, Math.max(0, age / 0.28));
+      const size = itemSize * (1 - 0.85 * (1 - progress) ** 3);
+      c.drawImage(image, item.x - size / 2, item.y - size / 2, size, size);
     }
   }
 }
