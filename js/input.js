@@ -14,6 +14,10 @@ export function setupInput(reset, online) {
       online.key(e.code, true);
       return;
     }
+    if (e.code === 'KeyT' && game.cpu) {
+      document.getElementById('target-toggle').click();
+      return;
+    }
     if (game.state === 'countdown' && e.code !== 'KeyR') return;
     game.keys.add(e.code);
     if(e.code==='KeyW' && game.state==='playing' && !game.pendingResult && game.player) jump(game.player);

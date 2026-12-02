@@ -31,8 +31,9 @@ export function loop(t){
   game.last=t;
   if (!online.active) updateMatch(game, dt, (p, c, step) => {
     moveFighter(p, Number(game.keys.has('KeyD')) - Number(game.keys.has('KeyA')));
-    updateEnemyAI(step);
+    updateEnemyAI(game, step);
   });
+  targetControl.hidden = online.active || !game.cpu;
   draw();
   returnButton.hidden=!['win','lose','draw'].includes(game.state);
   requestAnimationFrame(loop);
@@ -41,6 +42,11 @@ const returnButton=document.createElement('button');
 returnButton.id='return-to-menu';returnButton.type='button';returnButton.textContent='回到主畫面';returnButton.hidden=true;
 Object.assign(returnButton.style,{position:'absolute',left:'50%',top:'62%',zIndex:'2',transform:'translateX(-50%)',border:'1px solid #ffe099',borderRadius:'9px',background:'#f0b64c',color:'#152035',padding:'13px 23px',fontWeight:'900',fontSize:'16px',cursor:'pointer',boxShadow:'0 8px 22px #0008'});
 game.canvas.after(returnButton);
+const targetControl = document.getElementById('target-control');
+const targetToggle = document.getElementById('target-toggle');
+targetToggle.addEventListener('change', () => {
+  game.showEnemyGoal = targetToggle.checked;
+});
 const online = setupOnline(returnToMenu);
 setupInput(()=>{ if(game.state!=='menu')reset(); }, online);
 setupPicker();

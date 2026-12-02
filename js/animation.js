@@ -123,6 +123,36 @@ function drawCombo(c, fighter, x, align, now) {
   c.fillText('COMBO ' + comboCount(fighter), x, 87 + (size - 16) / 2);
 }
 
+function drawEnemyGoal(c) {
+  const { cpu } = game;
+  if (!game.showEnemyGoal || game.onlineSide || !cpu.aiGoal || game.state !== 'playing') return;
+  const { x, y, label } = cpu.aiGoal;
+  c.save();
+  c.strokeStyle = '#ffdd89';
+  c.lineWidth = 2;
+  c.setLineDash([4, 5]);
+  c.beginPath();
+  c.moveTo(cpu.x, cpu.y - cpu.h / 2);
+  c.lineTo(x, y);
+  c.stroke();
+  c.setLineDash([]);
+  c.beginPath();
+  c.arc(x, y, 7, 0, Math.PI * 2);
+  c.stroke();
+  c.font = 'bold 15px system-ui';
+  const caption = 'CPU · ' + label;
+  const width = c.measureText(caption).width + 16;
+  const left = Math.max(4, Math.min(game.W - width - 4, cpu.x - width / 2));
+  const top = Math.max(128, cpu.y - cpu.h - 55);
+  c.fillStyle = '#10182eec';
+  c.fillRect(left, top, width, 24);
+  c.fillStyle = '#ffdd89';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText(caption, left + width / 2, top + 12);
+  c.restore();
+}
+
 export function draw(){const c=game.ctx;c.save();c.clearRect(0,0,game.W,game.H);const bg=c.createLinearGradient(0,0,0,game.H);bg.addColorStop(0,'#0d1839');bg.addColorStop(1,'#25325a');c.fillStyle=bg;c.fillRect(0,0,game.W,game.H);c.fillStyle='#24365c';for(let i=0;i<15;i++){const x=i*74-20,h=80+(i*53)%150;c.fillRect(x,game.GROUND-90-h,58,h+90);c.fillStyle='#ffd27755';for(let j=0;j<5;j++)c.fillRect(x+12+(j%2)*22,game.GROUND-90-h+20+Math.floor(j/2)*38,9,17);c.fillStyle='#24365c';}if(game.mode==='knockout' && game.state!=='menu'){
   for(const p of platforms){
     const width=p.right-p.left;
@@ -135,7 +165,7 @@ export function draw(){const c=game.ctx;c.save();c.clearRect(0,0,game.W,game.H);
   }
 }else{c.fillStyle='#17243d';c.fillRect(0,game.GROUND,game.W,game.H-game.GROUND);c.strokeStyle='#536f9c';c.lineWidth=2;c.beginPath();c.moveTo(0,game.GROUND);c.lineTo(game.W,game.GROUND);c.stroke();for(let i=0;i<14;i++){c.strokeStyle='#314664';c.beginPath();c.moveTo(i*80,game.GROUND);c.lineTo(480+(i-7)*140,game.H);c.stroke();}}if(!game.player||!game.cpu){c.restore();return;}c.translate((Math.random()-.5)*game.shake,(Math.random()-.5)*game.shake);
   drawItems(c);
-  drawF(game.player);drawF(game.cpu);for(const p of game.particles){c.globalAlpha=Math.max(0,p.life*2);c.fillStyle=p.color;if (p.streak) {
+  drawF(game.player);drawF(game.cpu);drawEnemyGoal(c);for(const p of game.particles){c.globalAlpha=Math.max(0,p.life*2);c.fillStyle=p.color;if (p.streak) {
     c.strokeStyle = p.color;
     c.globalAlpha = Math.min(1, Math.max(0, p.life * 4));
     c.lineWidth = 4;
