@@ -47,7 +47,8 @@ export function updateMatch(game, dt, controlFighters){
   const minDist=48;
   const higherFighter = p.y < c.y ? p : c;
   const canJumpOver = !higherFighter.airJumpAvailable && Math.abs(p.y-c.y) >= 90;
-  if(!p.falling && !c.falling && Math.abs(p.x-c.x)<minDist && !canJumpOver){
+  const onDifferentLevels = game.mode === 'knockout' && p.grounded && c.grounded && p.y !== c.y;
+  if(!p.falling && !c.falling && Math.abs(p.x-c.x)<minDist && !canJumpOver && !onDifferentLevels){
     const mid=(p.x+c.x)/2,dir=p.x<=c.x?1:-1;
     p.x=mid-dir*minDist/2;
     c.x=mid+dir*minDist/2;
