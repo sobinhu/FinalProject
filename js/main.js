@@ -39,7 +39,7 @@ export function loop(t){
   });
   targetControl.hidden = online.active || !game.cpu;
   draw();
-  returnButton.hidden=!['win','lose','draw'].includes(game.state);
+  returnButton.hidden = !['paused', 'win', 'lose', 'draw'].includes(game.state);
   requestAnimationFrame(loop);
 }
 const returnButton=document.createElement('button');

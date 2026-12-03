@@ -6,6 +6,7 @@ export function setupPicker() {
   const track = document.getElementById('picker-track');
   const template = document.getElementById('fighter-slide');
   const position = document.getElementById('picker-position');
+  const menu = document.getElementById('main-menu');
   const selectedName = document.getElementById('selected-name');
   const fields = [
     ['攻擊', 'attack', ''],
@@ -64,7 +65,16 @@ export function setupPicker() {
     event.preventDefault();
     shift(event.key === 'ArrowRight' ? 1 : -1);
   });
-  selectedName.textContent = characters[game.selectedCharacter].name;
+  function updateMenu() {
+    const { name, menuBackground } = characters[game.selectedCharacter];
+    selectedName.textContent = name;
+    if (menuBackground) {
+      menu.style.setProperty('--fighter-background', `url("${menuBackground}")`);
+    } else {
+      menu.style.removeProperty('--fighter-background');
+    }
+  }
+  updateMenu();
   document.getElementById('open-picker').addEventListener('click', () => {
     dialog.showModal();
     place(ids.indexOf(game.selectedCharacter) + 1, false);
@@ -73,7 +83,7 @@ export function setupPicker() {
   });
   document.getElementById('confirm-fighter').addEventListener('click', () => {
     game.selectedCharacter = ids[index];
-    selectedName.textContent = characters[ids[index]].name;
+    updateMenu();
     dialog.close();
   });
 }

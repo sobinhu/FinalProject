@@ -13,15 +13,15 @@ const niulaiStyle = { size: { w: 128, h: 192 }, specialEffect: 'niulai' };
 
 export const characters = {
   stickman: { name: '火柴人', stats: { ...defaultStats } },
-  niulai: { name: '牛來', ...niulaiStyle, stats: { ...defaultStats } },
-  guanzhang: { name: '館長', stats: { ...defaultStats } },
+  niulai: { name: '牛來', menuBackground: './assets/images/characters/牛來/牛來_背景.jpg', ...niulaiStyle, stats: { ...defaultStats } },
+  guanzhang: { name: '館長', menuBackground: './assets/images/characters/館長/館長_背景.jpg', stats: { ...defaultStats } },
   naiwa: { name: '奶蛙', ...niulaiStyle, stats: { ...defaultStats }, chargeCenter: [80, 92] },
   shanshenbu: {
-    name: '閃身步', ...niulaiStyle, stats: { ...defaultStats },
+    name: '閃身步', menuBackground: './assets/images/characters/閃身步/閃身步_背景.png', ...niulaiStyle, stats: { ...defaultStats },
     sourceHeight: 1536, animateKick: true, mirroredPoses: ['idle', 'jump']
   },
   mabaoguo: {
-    name: '馬保國', ...niulaiStyle, stats: { ...defaultStats },
+    name: '馬保國', menuBackground: './assets/images/characters/馬保國/馬保國_背景.png', ...niulaiStyle, stats: { ...defaultStats },
     sourceHeight: 1536, facesLeft: true
   }
 };
