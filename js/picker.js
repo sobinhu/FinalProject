@@ -19,7 +19,9 @@ export function setupPicker() {
     const { name, stats } = characters[id];
     const slide = template.content.firstElementChild.cloneNode(true);
     slide.querySelector('h3').textContent = name;
-    slide.querySelector('img').src = spritePaths[id].idle;
+    const portrait = slide.querySelector('img');
+    portrait.src = spritePaths[id].idle;
+    if (characters[id].mirroredPoses?.includes('idle')) portrait.style.transform = 'scaleX(-1)';
     const values = { ...stats, normalAttackEnergy: normalAttackEnergy(stats) };
     const rows = fields.flatMap(([label, key, unit]) => {
       const term = document.createElement('dt');

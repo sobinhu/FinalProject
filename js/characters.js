@@ -16,6 +16,10 @@ export const characters = {
   niulai: { name: '牛來', ...niulaiStyle, stats: { ...defaultStats } },
   guanzhang: { name: '館長', stats: { ...defaultStats } },
   naiwa: { name: '奶蛙', ...niulaiStyle, stats: { ...defaultStats }, chargeCenter: [80, 92] },
+  shanshenbu: {
+    name: '閃身步', ...niulaiStyle, stats: { ...defaultStats },
+    sourceHeight: 1536, animateKick: true, mirroredPoses: ['idle', 'jump']
+  },
   mabaoguo: {
     name: '馬保國', ...niulaiStyle, stats: { ...defaultStats },
     sourceHeight: 1536, facesLeft: true
@@ -25,7 +29,16 @@ export const characters = {
 const maRoot = './assets/images/characters/馬保國';
 const maFrames = [1, 2, 3, 4, 5];
 
+const shanRoot = './assets/images/characters/閃身步';
+const shanAttack = [1, 2, 3].map(i => shanRoot + '/閃身步atk' + i + '.png');
+
 export const spritePaths={
+  shanshenbu: {
+    idle: shanRoot + '/閃身步_待機.png',
+    jump: shanRoot + '/閃身步_jump.png',
+    kick: shanAttack,
+    special: shanAttack
+  },
   mabaoguo: {
     idle: maRoot + '/馬保國_待機.png',
     jump: maRoot + '/馬保國_jump.png',

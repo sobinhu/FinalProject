@@ -78,15 +78,19 @@ export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(
   const kickPose = f.action === 'kick' && (f.grounded || Array.isArray(kicks));
   const pose = kickPose ? 'kick' : f.grounded ? 'idle' : 'jump';
   const elapsed = f.actionDuration - f.actionTime;
-  let frame = specialPose && specialFrames
-    ? Math.min(specialFrames.length - 1, Math.floor(elapsed / f.actionDuration * specialFrames.length))
-    : 0;
+  const progress = f.actionDuration > 0 ? Math.max(0, Math.min(1, elapsed / f.actionDuration)) : 0;
+  const timedFrame = frames => Math.min(frames.length - 1, Math.floor(progress * frames.length));
+  let frame = specialPose && specialFrames ? timedFrame(specialFrames) : 0;
   const character = characters[f.characterId];
   const specialMove = moveData('special');
   if (specialPose && specialFrames?.length === 2) {
     frame = f.actionTime <= specialMove.active ? 1 : 0;
   }
-  const kick = Array.isArray(kicks) ? kicks[(f.comboAtAttack ?? 0) % kicks.length] : kicks;
+  let kick = kicks;
+  if (Array.isArray(kicks)) {
+    const index = character.animateKick ? timedFrame(kicks) : (f.comboAtAttack ?? 0) % kicks.length;
+    kick = kicks[index];
+  }
   let sprite = characterSprites?.[pose];
   if (kickPose) sprite = kick;
   if (specialPose) sprite = specialFrames?.[frame] ?? kick;
@@ -98,7 +102,8 @@ export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(
     const width = scale ? sprite.naturalWidth * scale : size.w;
     const height = scale ? sprite.naturalHeight * scale : size.h;
     c.save();
-    if (character?.facesLeft) c.scale(-1, 1);
+    const mirrorPose = character?.mirroredPoses?.some(poseName => characterSprites[poseName] === sprite);
+    if (character?.facesLeft || mirrorPose) c.scale(-1, 1);
     c.drawImage(sprite, -width / 2, 5 - height, width, height);
     c.restore();
     if (!f.ghost && specialPose && character?.specialEffect === 'niulai') {
