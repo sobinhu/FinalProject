@@ -8,6 +8,7 @@ export function setupPicker() {
   const position = document.getElementById('picker-position');
   const menu = document.getElementById('main-menu');
   const selectedName = document.getElementById('selected-name');
+  const modeButtons = menu.querySelectorAll('.mode-options button');
   const fields = [
     ['攻擊', 'attack', ''],
     ['防禦', 'defense', ''],
@@ -66,8 +67,10 @@ export function setupPicker() {
     shift(event.key === 'ArrowRight' ? 1 : -1);
   });
   function updateMenu() {
-    const { name, menuBackground } = characters[game.selectedCharacter];
-    selectedName.textContent = name;
+    const character = characters[game.selectedCharacter];
+    const menuBackground = character?.menuBackground;
+    selectedName.textContent = character?.name ?? '尚未選擇';
+    for (const button of modeButtons) button.disabled = !character;
     if (menuBackground) {
       menu.style.setProperty('--fighter-background', `url("${menuBackground}")`);
     } else {
@@ -77,7 +80,7 @@ export function setupPicker() {
   updateMenu();
   document.getElementById('open-picker').addEventListener('click', () => {
     dialog.showModal();
-    place(ids.indexOf(game.selectedCharacter) + 1, false);
+    place(Math.max(0, ids.indexOf(game.selectedCharacter)) + 1, false);
     updatePreview();
     document.getElementById('next-fighter').focus();
   });

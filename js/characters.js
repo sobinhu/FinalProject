@@ -14,7 +14,7 @@ const niulaiStyle = { size: { w: 128, h: 192 }, specialEffect: 'niulai' };
 const chaoRoot = './assets/images/characters/超哥';
 
 export const characters = {
-  stickman: { name: '火柴人', stats: { ...defaultStats } },
+  stickman: { name: '火柴人', menuBackground: './assets/images/characters/stickman/stickman_背景.png', stats: { ...defaultStats } },
   niulai: { name: '牛來', menuBackground: './assets/images/characters/牛來/牛來_背景.jpg', ...niulaiStyle, stats: { ...defaultStats } },
   guanzhang: { name: '館長', menuBackground: './assets/images/characters/館長/館長_背景.jpg', stats: { ...defaultStats } },
   naiwa: { name: '奶蛙', ...niulaiStyle, stats: { ...defaultStats }, chargeCenter: [80, 92] },
@@ -27,7 +27,7 @@ export const characters = {
     sourceHeight: 1536, facesLeft: true
   },
   chaoge: {
-    name: '超哥', ...niulaiStyle, stats: { ...defaultStats },
+    name: '超哥', menuBackground: chaoRoot + '/超哥背景.png', ...niulaiStyle, stats: { ...defaultStats },
     sourceHeight: 1536, animateKick: true, throwsCutlet: true
   }
 };
