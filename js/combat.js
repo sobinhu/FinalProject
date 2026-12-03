@@ -1,6 +1,8 @@
-import { characters, normalAttackEnergy } from './characters.js';
+import { impactEffects, knockoutBurst } from './hit-effects.js';
+import { normalAttackEnergy } from './characters.js';
 
 
+const knockoutMultiplier = 2.7;
 const MOVES={
   kick:{duration:.36,cooldown:.68,reach:112,active:.21,knockback:310},
   special:{duration:1.35,cooldown:1.5,reach:155,active:.45,knockback:440}
@@ -46,7 +48,7 @@ export function hit(game,a,b) {
   const lostHpRatio = 1 - a.hp / a.stats.maxHp;
   b.vx = a.face * move.knockback * (1 + 0.5 * lostHpRatio);
   if(game.mode==='knockout'){
-    b.vx *= 2.7;
+    b.vx *= knockoutMultiplier;
     b.vy = a.action==='special' ? -340 : -185;
     b.grounded = false;
   }
@@ -54,11 +56,9 @@ export function hit(game,a,b) {
   a.energy = Math.max(0, Math.min(100, a.energy + energyGain));
   b.energy=Math.min(100,b.energy+7);
   game.shake=a.action==='special'?12:7;
-  const streak = characters[a.characterId]?.specialEffect === 'niulai' && a.action === 'special';
-  for(let i=0;i<16;i++)game.particles.push({x:b.x,y:b.y-68,
-    vx:(Math.random()-.5)*340,vy:(Math.random()-.5)*310,
-    life:.25+Math.random()*.25,streak, color:streak && i % 2 === 0 ? '#fff4be' : '#ffdb6c'});
+  impactEffects(game, a, b, MOVES.kick.knockback * (game.mode === 'knockout' ? knockoutMultiplier : 1));
   if(b.hp<=0 && game.mode!=='knockout'){
+    knockoutBurst(game, b);
     const result=a.isCPU?'lose':'win';
     if(a.action==='special')game.pendingResult=result;
     else game.state=result;

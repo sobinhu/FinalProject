@@ -1,3 +1,4 @@
+import { advanceParticles } from './hit-effects.js';
 import { setupPicker } from './picker.js';
 import { game } from './state.js';
 import { createMatch, moveFighter, updateMatch } from './match.js';
@@ -29,7 +30,10 @@ function returnToMenu(){
 export function loop(t){
   const dt=Math.max(0,Math.min((t-game.last)/1000,.04));
   game.last=t;
-  if (!online.active) updateMatch(game, dt, (p, c, step) => {
+  if (['win', 'lose', 'draw'].includes(game.state)) {
+    advanceParticles(game, dt);
+    game.shake = Math.max(0, game.shake - 30 * dt);
+  } else if (!online.active) updateMatch(game, dt, (p, c, step) => {
     moveFighter(p, Number(game.keys.has('KeyD')) - Number(game.keys.has('KeyA')));
     updateEnemyAI(game, step);
   });

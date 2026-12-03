@@ -69,7 +69,8 @@ const sprites=Object.fromEntries(Object.entries(spritePaths).map(([character,pos
 
 export function bar(x,y,hp,color,flip=false){const c=game.ctx;c.fillStyle='#09101e';c.fillRect(x-4,y-4,366,30);c.strokeStyle='#aab8d6';c.lineWidth=2;c.strokeRect(x-4,y-4,366,30);c.fillStyle='#34405a';c.fillRect(x,y,358,22);c.fillStyle=color;const w=358*hp/100;c.fillRect(flip?x+358-w:x,y,w,22);}
 
-export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(f.face,1);const bob=f.grounded&&Math.abs(f.vx)>30?Math.sin(f.step)*3:0;c.translate(0,bob);if(f.hitStun>0)c.globalAlpha=.65;c.fillStyle='#0005';c.beginPath();c.ellipse(0,3,35,9,0,0,Math.PI*2);c.fill();
+export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(f.face,1);const bob=f.grounded&&Math.abs(f.vx)>30?Math.sin(f.step)*3:0;c.translate(0,bob);if(f.ghost)c.globalAlpha=Math.min(0.38,f.life*1.5);
+  if(f.hitStun>0)c.globalAlpha=.65;if(!f.ghost){c.fillStyle='#0005';c.beginPath();c.ellipse(0,3,35,9,0,0,Math.PI*2);c.fill();}
   const characterSprites = sprites[f.characterId];
   const specialFrames = characterSprites?.special;
   const specialPose = f.action === 'special' && (f.grounded || specialFrames);
@@ -100,7 +101,7 @@ export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(
     if (character?.facesLeft) c.scale(-1, 1);
     c.drawImage(sprite, -width / 2, 5 - height, width, height);
     c.restore();
-    if (specialPose && character?.specialEffect === 'niulai') {
+    if (!f.ghost && specialPose && character?.specialEffect === 'niulai') {
       drawNiulaiSpecial(c, frame, elapsed, f.actionDuration, specialMove, character.chargeCenter);
     }
     c.restore();
@@ -153,6 +154,53 @@ function drawEnemyGoal(c) {
   c.restore();
 }
 
+function drawHitParticles(c, particles) {
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  c.lineCap = 'round';
+  for (const p of particles) {
+    if (p.ghost) continue;
+    if (p.shape === 'diamond') {
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(p.rotation);
+      c.globalAlpha = Math.min(1, p.life * 5);
+      c.strokeStyle = p.color;
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(0, -6);
+      c.lineTo(3, 0);
+      c.lineTo(0, 6);
+      c.lineTo(-3, 0);
+      c.closePath();
+      c.stroke();
+      c.restore();
+      continue;
+    }
+    if (!p.streak) {
+      c.globalAlpha = Math.min(1, p.life * 2);
+      c.fillStyle = p.color;
+      c.fillRect(p.x, p.y, 6, 6);
+      continue;
+    }
+    const brightness = Math.min(1, p.life * 9);
+    c.beginPath();
+    c.moveTo(p.x, p.y);
+    c.lineTo(p.x - p.vx * 0.06, p.y - p.vy * 0.06);
+    c.strokeStyle = p.color;
+    c.lineWidth = 10;
+    c.globalAlpha = brightness * 0.20;
+    c.stroke();
+    c.lineWidth = 5;
+    c.globalAlpha = brightness * 0.95;
+    c.stroke();
+    c.strokeStyle = '#fffbea';
+    c.lineWidth = 2;
+    c.stroke();
+  }
+  c.restore();
+}
+
 export function draw(){const c=game.ctx;c.save();c.clearRect(0,0,game.W,game.H);const bg=c.createLinearGradient(0,0,0,game.H);bg.addColorStop(0,'#0d1839');bg.addColorStop(1,'#25325a');c.fillStyle=bg;c.fillRect(0,0,game.W,game.H);c.fillStyle='#24365c';for(let i=0;i<15;i++){const x=i*74-20,h=80+(i*53)%150;c.fillRect(x,game.GROUND-90-h,58,h+90);c.fillStyle='#ffd27755';for(let j=0;j<5;j++)c.fillRect(x+12+(j%2)*22,game.GROUND-90-h+20+Math.floor(j/2)*38,9,17);c.fillStyle='#24365c';}if(game.mode==='knockout' && game.state!=='menu'){
   for(const p of platforms){
     const width=p.right-p.left;
@@ -165,15 +213,9 @@ export function draw(){const c=game.ctx;c.save();c.clearRect(0,0,game.W,game.H);
   }
 }else{c.fillStyle='#17243d';c.fillRect(0,game.GROUND,game.W,game.H-game.GROUND);c.strokeStyle='#536f9c';c.lineWidth=2;c.beginPath();c.moveTo(0,game.GROUND);c.lineTo(game.W,game.GROUND);c.stroke();for(let i=0;i<14;i++){c.strokeStyle='#314664';c.beginPath();c.moveTo(i*80,game.GROUND);c.lineTo(480+(i-7)*140,game.H);c.stroke();}}if(!game.player||!game.cpu){c.restore();return;}c.translate((Math.random()-.5)*game.shake,(Math.random()-.5)*game.shake);
   drawItems(c);
-  drawF(game.player);drawF(game.cpu);drawEnemyGoal(c);for(const p of game.particles){c.globalAlpha=Math.max(0,p.life*2);c.fillStyle=p.color;if (p.streak) {
-    c.strokeStyle = p.color;
-    c.globalAlpha = Math.min(1, Math.max(0, p.life * 4));
-    c.lineWidth = 4;
-    c.beginPath();
-    c.moveTo(p.x, p.y);
-    c.lineTo(p.x - p.vx * 0.06, p.y - p.vy * 0.06);
-    c.stroke();
-  } else c.fillRect(p.x,p.y,6,6);}c.globalAlpha=1;c.restore();bar(35,40,100*game.player.hp/game.player.stats.maxHp,'#35d9f3');bar(567,40,100*game.cpu.hp/game.cpu.stats.maxHp,'#ff547b',true);
+  for (const p of game.particles) if (p.ghost) drawF(p);
+  drawF(game.player);drawF(game.cpu);drawEnemyGoal(c);drawHitParticles(c, game.particles);
+  c.restore();bar(35,40,100*game.player.hp/game.player.stats.maxHp,'#35d9f3');bar(567,40,100*game.cpu.hp/game.cpu.stats.maxHp,'#ff547b',true);
   const now = performance.now();
   drawCombo(c, game.player, 35, 'left', now);
   drawCombo(c, game.cpu, 925, 'right', now);

@@ -1,3 +1,4 @@
+import { advanceParticles, knockoutBurst, sampleTrail } from './hit-effects.js';
 import { itemIntervals, updateItems } from './items.js';
 import { randomCpuCharacter } from './characters.js';
 import { fighter, updateF } from './player.js';
@@ -58,6 +59,7 @@ export function updateMatch(game, dt, controlFighters){
     }
   }
   for(const f of [p,c]){
+    sampleTrail(game, f);
     const move=moveData(f.action);
     if(move&&f.actionTime>0&&!f.attackDone&&f.actionTime<move.active){
       if(game.mode==='knockout' && f.hp===0)continue;
@@ -70,6 +72,7 @@ export function updateMatch(game, dt, controlFighters){
       const lost=game[side];
       if(lost.hp>0 && !lost.falling)continue;
       if(!lost.koCounted){
+        knockoutBurst(game, lost);
         game.kills[opponent]++;
         lost.koCounted=true;
         lost.hp=0;
@@ -79,8 +82,7 @@ export function updateMatch(game, dt, controlFighters){
       game[side]=fighter(game,spawnX,lost.color,lost.accent,lost.isCPU,lost.characterId);
     }
   }
-  game.particles=game.particles.filter(part=>part.life>0);
-  for(const part of game.particles){part.x+=part.vx*dt;part.y+=part.vy*dt;part.life-=dt;}
+  advanceParticles(game, dt);
   game.shake=Math.max(0,game.shake-30*dt);
 }
 
