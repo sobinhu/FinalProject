@@ -17,7 +17,7 @@ export const characters = {
   stickman: { name: '火柴人', menuBackground: './assets/images/characters/stickman/stickman_背景.png', stats: { ...defaultStats } },
   niulai: { name: '牛來', menuBackground: './assets/images/characters/牛來/牛來_背景.jpg', ...niulaiStyle, stats: { ...defaultStats } },
   guanzhang: { name: '館長', menuBackground: './assets/images/characters/館長/館長_背景.jpg', stats: { ...defaultStats } },
-  naiwa: { name: '奶蛙', ...niulaiStyle, stats: { ...defaultStats }, chargeCenter: [80, 92] },
+  naiwa: { name: '奶蛙', menuBackground: './assets/images/characters/奶蛙/奶蛙背景.png', ...niulaiStyle, stats: { ...defaultStats }, chargeCenter: [80, 92] },
   shanshenbu: {
     name: '閃身步', menuBackground: './assets/images/characters/閃身步/閃身步_背景.png', ...niulaiStyle, stats: { ...defaultStats },
     sourceHeight: 1536, animateKick: true, mirroredPoses: ['idle', 'jump']
