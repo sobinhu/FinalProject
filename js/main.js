@@ -1,3 +1,4 @@
+import { updateCutlets } from './combat.js';
 import { advanceParticles } from './hit-effects.js';
 import { setupPicker } from './picker.js';
 import { game } from './state.js';
@@ -6,6 +7,23 @@ import { setupOnline } from './online.js';
 import { updateEnemyAI } from './enemy.js';
 import { draw } from './animation.js';
 import { setupInput } from './input.js';
+
+let displaySize = game.canvas.getBoundingClientRect();
+new ResizeObserver(([entry]) => {
+  displaySize = entry.contentRect;
+}).observe(game.canvas);
+
+function syncCanvasResolution() {
+  const { canvas, ctx, W, H } = game;
+  const density = window.devicePixelRatio || 1;
+  const width = Math.round(displaySize.width * density);
+  const height = Math.round(displaySize.height * density);
+  if (!width || !height || (canvas.width === width && canvas.height === height)) return;
+
+  canvas.width = width;
+  canvas.height = height;
+  ctx.setTransform(width / W, 0, 0, height / H, 0, 0);
+}
 
 export function reset(){
   Object.assign(game, createMatch(game.mode, game.selectedCharacter));
@@ -31,6 +49,7 @@ export function loop(t){
   const dt=Math.max(0,Math.min((t-game.last)/1000,.04));
   game.last=t;
   if (['win', 'lose', 'draw'].includes(game.state)) {
+    updateCutlets(game, dt);
     advanceParticles(game, dt);
     game.shake = Math.max(0, game.shake - 30 * dt);
   } else if (!online.active) updateMatch(game, dt, (p, c, step) => {
@@ -38,6 +57,7 @@ export function loop(t){
     updateEnemyAI(game, step);
   });
   targetControl.hidden = online.active || !game.cpu;
+  syncCanvasResolution();
   draw();
   returnButton.hidden = !['paused', 'win', 'lose', 'draw'].includes(game.state);
   requestAnimationFrame(loop);

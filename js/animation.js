@@ -5,6 +5,21 @@ import { drawNiulaiSpecial } from './niulai-effects.js';
 import { comboCount, moveData } from './combat.js';
 import { characters, spritePaths } from './characters.js';
 const loadImage=path=>{const image=new Image();image.src=path;return image};
+const cutletSprite = loadImage('./assets/images/items/雞排素材.png');
+
+function drawCutlets(c) {
+  if (!cutletSprite.complete || !cutletSprite.naturalWidth) return;
+  for (const shot of game.cutlets ?? []) {
+    c.save();
+    c.translate(shot.x, shot.y);
+    c.scale(shot.face, 1);
+    c.rotate(shot.rotation);
+    c.globalAlpha = shot.opacity;
+    c.drawImage(cutletSprite, -20, -18.5, 40, 37);
+    c.restore();
+  }
+}
+
 const itemSprites = {
   hp: loadImage('assets/images/items/血量道具.png'),
   energy: loadImage('assets/images/items/能量道具.png')
@@ -219,7 +234,7 @@ export function draw(){const c=game.ctx;c.save();c.clearRect(0,0,game.W,game.H);
 }else{c.fillStyle='#17243d';c.fillRect(0,game.GROUND,game.W,game.H-game.GROUND);c.strokeStyle='#536f9c';c.lineWidth=2;c.beginPath();c.moveTo(0,game.GROUND);c.lineTo(game.W,game.GROUND);c.stroke();for(let i=0;i<14;i++){c.strokeStyle='#314664';c.beginPath();c.moveTo(i*80,game.GROUND);c.lineTo(480+(i-7)*140,game.H);c.stroke();}}if(!game.player||!game.cpu){c.restore();return;}c.translate((Math.random()-.5)*game.shake,(Math.random()-.5)*game.shake);
   drawItems(c);
   for (const p of game.particles) if (p.ghost) drawF(p);
-  drawF(game.player);drawF(game.cpu);drawEnemyGoal(c);drawHitParticles(c, game.particles);
+  drawF(game.player);drawF(game.cpu);drawCutlets(c);drawEnemyGoal(c);drawHitParticles(c, game.particles);
   c.restore();bar(35,40,100*game.player.hp/game.player.stats.maxHp,'#35d9f3');bar(567,40,100*game.cpu.hp/game.cpu.stats.maxHp,'#ff547b',true);
   const now = performance.now();
   drawCombo(c, game.player, 35, 'left', now);

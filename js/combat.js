@@ -1,5 +1,5 @@
 import { impactEffects, knockoutBurst } from './hit-effects.js';
-import { normalAttackEnergy } from './characters.js';
+import { characters, normalAttackEnergy } from './characters.js';
 
 
 const knockoutMultiplier = 2.7;
@@ -35,9 +35,19 @@ export function hit(game,a,b) {
   a.attackDone=true;
   const move=MOVES[a.action];
   if(!move)return;
+  if (a.action === 'kick' && characters[a.characterId]?.throwsCutlet) {
+    game.cutlets.push({ owner: a.isCPU ? 'cpu' : 'player', face: a.face,
+      x: a.x + a.face * 48, y: a.y - 128, remaining: 120, rotation: 0, opacity: 1 });
+    return;
+  }
   const distance=(b.x-a.x)*a.face;
   if(distance<0||distance>move.reach||Math.abs(a.y-b.y)>90)return;
-  const baseDamage = a.action === 'special' ? a.stats.specialDamage : a.stats.attack;
+  applyHit(game, a, b, a.action, a.face);
+}
+
+function applyHit(game, a, b, action, face) {
+  const move = MOVES[action];
+  const baseDamage = action === 'special' ? a.stats.specialDamage : a.stats.attack;
   const damage = Math.max(1, baseDamage - b.stats.defense);
   b.hp = Math.max(0, b.hp - damage);
   a.combo = comboCount(a) + 1;
@@ -46,21 +56,47 @@ export function hit(game,a,b) {
   b.comboHitAt = null;
   b.hitStun=.23;
   const lostHpRatio = 1 - a.hp / a.stats.maxHp;
-  b.vx = a.face * move.knockback * (1 + 0.5 * lostHpRatio);
+  b.vx = face * move.knockback * (1 + 0.5 * lostHpRatio);
   if(game.mode==='knockout'){
     b.vx *= knockoutMultiplier;
-    b.vy = a.action==='special' ? -340 : -185;
+    b.vy = action==='special' ? -340 : -185;
     b.grounded = false;
   }
-  const energyGain = a.action === 'kick' ? normalAttackEnergy(a.stats) : 12;
+  const energyGain = action === 'kick' ? normalAttackEnergy(a.stats) : 12;
   a.energy = Math.max(0, Math.min(100, a.energy + energyGain));
   b.energy=Math.min(100,b.energy+7);
-  game.shake=a.action==='special'?12:7;
-  impactEffects(game, a, b, MOVES.kick.knockback * (game.mode === 'knockout' ? knockoutMultiplier : 1));
+  game.shake=action==='special'?12:7;
+  impactEffects(game, { ...a, face }, b, MOVES.kick.knockback * (game.mode === 'knockout' ? knockoutMultiplier : 1));
   if(b.hp<=0 && game.mode!=='knockout'){
     knockoutBurst(game, b);
     const result=a.isCPU?'lose':'win';
-    if(a.action==='special')game.pendingResult=result;
+    if(action==='special')game.pendingResult=result;
     else game.state=result;
   }
+}
+
+export function updateCutlets(game, dt) {
+  for (const shot of game.cutlets) {
+    if (shot.remaining > 0 && game.state === 'playing') {
+      const owner = game[shot.owner];
+      const target = shot.owner === 'player' ? game.cpu : game.player;
+      const step = Math.min(shot.remaining, 560 * dt);
+      const gap = (target.x - shot.x) * shot.face;
+      const radius = target.w / 2 + 16;
+      const touches = !target.falling && target.hp > 0 && gap >= -radius && gap <= step + radius &&
+        shot.y >= target.y - target.h - 18 && shot.y <= target.y + 18;
+      const travel = touches ? Math.max(0, gap - radius) : step;
+      shot.x += shot.face * travel;
+      shot.y += travel * 0.12;
+      shot.rotation += travel * 0.018;
+      shot.remaining -= travel;
+      if (touches) {
+        shot.remaining = 0;
+        applyHit(game, owner, target, 'kick', shot.face);
+      }
+    } else {
+      shot.opacity -= dt / 0.2;
+    }
+  }
+  game.cutlets = game.cutlets.filter(shot => shot.opacity > 0);
 }

@@ -11,6 +11,8 @@ export function normalAttackEnergy(stats) {
 
 const niulaiStyle = { size: { w: 128, h: 192 }, specialEffect: 'niulai' };
 
+const chaoRoot = './assets/images/characters/超哥';
+
 export const characters = {
   stickman: { name: '火柴人', stats: { ...defaultStats } },
   niulai: { name: '牛來', menuBackground: './assets/images/characters/牛來/牛來_背景.jpg', ...niulaiStyle, stats: { ...defaultStats } },
@@ -23,6 +25,10 @@ export const characters = {
   mabaoguo: {
     name: '馬保國', menuBackground: './assets/images/characters/馬保國/馬保國_背景.png', ...niulaiStyle, stats: { ...defaultStats },
     sourceHeight: 1536, facesLeft: true
+  },
+  chaoge: {
+    name: '超哥', ...niulaiStyle, stats: { ...defaultStats },
+    sourceHeight: 1536, animateKick: true, throwsCutlet: true
   }
 };
 
@@ -33,6 +39,12 @@ const shanRoot = './assets/images/characters/閃身步';
 const shanAttack = [1, 2, 3].map(i => shanRoot + '/閃身步atk' + i + '.png');
 
 export const spritePaths={
+  chaoge: {
+    idle: chaoRoot + '/超哥_待機.png',
+    jump: chaoRoot + '/超哥_jump.png',
+    kick: [1, 2, 3, 4].map(i => chaoRoot + '/超哥_atk' + i + '.png'),
+    special: [chaoRoot + '/超哥大招/超哥大招_1.png']
+  },
   shanshenbu: {
     idle: shanRoot + '/閃身步_待機.png',
     jump: shanRoot + '/閃身步_jump.png',
