@@ -6,7 +6,16 @@
 <link rel="stylesheet" href="./style.css">
 <link rel="stylesheet" href="./character-picker.css">
 </head>
-<body><div class="wrap"><div class="panel"><div class="game-stage"><canvas id="game" width="960" height="540" tabindex="0" aria-label="2D 格鬥遊戲"></canvas><section id="main-menu" class="main-menu" aria-labelledby="menu-title"><div class="menu-copy"><p class="eyebrow">NEON CLASH</p><h2 id="menu-title">選擇你的鬥士</h2><p>挑選角色後，選擇對戰模式。</p></div><button id="open-picker" aria-haspopup="dialog" type="button">選擇角色 <small id="selected-name"></small></button>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="menu-background-sharpen" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="0.85" edgeMode="duplicate" result="soft"/>
+      <feComposite in="SourceGraphic" in2="soft" operator="arithmetic" k2="1.4" k3="-0.4"/>
+    </filter>
+  </defs>
+</svg>
+<div class="wrap"><div class="panel"><div class="game-stage"><canvas id="game" width="960" height="540" tabindex="0" aria-label="2D 格鬥遊戲"></canvas><section id="main-menu" class="main-menu" aria-labelledby="menu-title"><div class="menu-copy"><p class="eyebrow">NEON CLASH</p><h2 id="menu-title">選擇你的鬥士</h2><p>挑選角色後，選擇對戰模式。</p></div><button id="open-picker" aria-haspopup="dialog" type="button">選擇角色 <small id="selected-name"></small></button>
 <div id="selection-hint" role="status"></div>
 <dialog id="fighter-picker" aria-labelledby="picker-title">
   <header><h2 id="picker-title">選擇角色</h2><form method="dialog"><button aria-label="關閉選角介面">✕</button></form></header>
