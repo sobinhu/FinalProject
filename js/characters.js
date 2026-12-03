@@ -43,7 +43,7 @@ export const spritePaths={
     idle: chaoRoot + '/超哥_待機.png',
     jump: chaoRoot + '/超哥_jump.png',
     kick: [1, 2, 3, 4].map(i => chaoRoot + '/超哥_atk' + i + '.png'),
-    special: [chaoRoot + '/超哥大招/超哥大招_1.png']
+    special: [1, 2, 3].map(i => chaoRoot + '/超哥大招/超哥大招' + i + '.png')
   },
   shanshenbu: {
     idle: shanRoot + '/閃身步_待機.png',
