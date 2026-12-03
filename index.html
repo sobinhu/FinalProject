@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="./character-picker.css">
 </head>
 <body><div class="wrap"><div class="panel"><div class="game-stage"><canvas id="game" width="960" height="540" tabindex="0" aria-label="2D 格鬥遊戲"></canvas><section id="main-menu" class="main-menu" aria-labelledby="menu-title"><div class="menu-copy"><p class="eyebrow">NEON CLASH</p><h2 id="menu-title">選擇你的鬥士</h2><p>挑選角色後，選擇對戰模式。</p></div><button id="open-picker" aria-haspopup="dialog" type="button">選擇角色 <small id="selected-name"></small></button>
+<div id="selection-hint" role="status"></div>
 <dialog id="fighter-picker" aria-labelledby="picker-title">
   <header><h2 id="picker-title">選擇角色</h2><form method="dialog"><button aria-label="關閉選角介面">✕</button></form></header>
   <div class="picker-carousel">

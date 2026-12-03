@@ -7,7 +7,11 @@ const MOVES={
   kick:{duration:.36,cooldown:.68,reach:112,active:.21,knockback:310},
   special:{duration:1.35,cooldown:1.5,reach:155,active:.45,knockback:440}
 };
-export const moveData = type => MOVES[type];
+export function moveData(type, characterId) {
+  const move = MOVES[type];
+  const reach = characters[characterId]?.specialReach;
+  return type === 'special' && reach != null ? { ...move, reach } : move;
+}
 
 export function comboCount(fighter) {
   return Number.isFinite(fighter.combo) ? fighter.combo : 0;
@@ -33,7 +37,7 @@ export function attack(game,f,type) {
 export function hit(game,a,b) {
   if(a.falling||b.falling||a.attackDone||game.state!=='playing')return;
   a.attackDone=true;
-  const move=MOVES[a.action];
+  const move=moveData(a.action, a.characterId);
   if(!move)return;
   if (a.action === 'kick' && characters[a.characterId]?.throwsCutlet) {
     game.cutlets.push({ owner: a.isCPU ? 'cpu' : 'player', face: a.face,

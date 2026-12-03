@@ -1,6 +1,7 @@
 import { itemSize, previewDuration, sparkLifetime } from './items.js';
 import { game, platforms } from './state.js';
 
+import { drawLightningWhip } from './lightning-whip.js';
 import { drawNiulaiSpecial } from './niulai-effects.js';
 import { comboCount, moveData } from './combat.js';
 import { characters, spritePaths } from './characters.js';
@@ -84,6 +85,33 @@ const sprites=Object.fromEntries(Object.entries(spritePaths).map(([character,pos
 
 export function bar(x,y,hp,color,flip=false){const c=game.ctx;c.fillStyle='#09101e';c.fillRect(x-4,y-4,366,30);c.strokeStyle='#aab8d6';c.lineWidth=2;c.strokeRect(x-4,y-4,366,30);c.fillStyle='#34405a';c.fillRect(x,y,358,22);c.fillStyle=color;const w=358*hp/100;c.fillRect(flip?x+358-w:x,y,w,22);}
 
+function drawPlayerMarker(c, fighter, spriteTop) {
+  if (fighter.ghost) return;
+  const tip = spriteTop - 8 + Math.sin(performance.now() / 220) * 2.5;
+  c.save();
+  c.globalAlpha = 1;
+  c.scale(fighter.face, 1); // Keep the lit facet on the screen's left as the fighter turns.
+  c.fillStyle = fighter.color;
+  c.shadowColor = fighter.color;
+  c.shadowBlur = 5;
+  c.beginPath();
+  c.moveTo(-7, tip - 9);
+  c.lineTo(7, tip - 9);
+  c.lineTo(0, tip);
+  c.closePath();
+  c.fill();
+  c.shadowBlur = 0;
+  c.globalAlpha = 0.72;
+  c.fillStyle = fighter.accent;
+  c.beginPath();
+  c.moveTo(-7, tip - 9);
+  c.lineTo(-1, tip - 8);
+  c.lineTo(0, tip);
+  c.closePath();
+  c.fill();
+  c.restore();
+}
+
 export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(f.face,1);const bob=f.grounded&&Math.abs(f.vx)>30?Math.sin(f.step)*3:0;c.translate(0,bob);if(f.ghost)c.globalAlpha=Math.min(0.38,f.life*1.5);
   if(f.hitStun>0)c.globalAlpha=.65;if(!f.ghost){c.fillStyle='#0005';c.beginPath();c.ellipse(0,3,35,9,0,0,Math.PI*2);c.fill();}
   const characterSprites = sprites[f.characterId];
@@ -97,7 +125,7 @@ export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(
   const timedFrame = frames => Math.min(frames.length - 1, Math.floor(progress * frames.length));
   let frame = specialPose && specialFrames ? timedFrame(specialFrames) : 0;
   const character = characters[f.characterId];
-  const specialMove = moveData('special');
+  const specialMove = moveData('special', f.characterId);
   if (specialPose && specialFrames?.length === 2) {
     frame = f.actionTime <= specialMove.active ? 1 : 0;
   }
@@ -123,7 +151,10 @@ export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(
     c.restore();
     if (!f.ghost && specialPose && character?.specialEffect === 'niulai') {
       drawNiulaiSpecial(c, frame, elapsed, f.actionDuration, specialMove, character.chargeCenter);
+    } else if (!f.ghost && specialPose && character?.specialEffect === 'lightningWhip') {
+      drawLightningWhip(c, frame, elapsed, specialMove);
     }
+    drawPlayerMarker(c, f, 5 - height);
     c.restore();
     return;
   }
@@ -131,7 +162,9 @@ export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(
     c.restore();
     return;
   }
-  c.strokeStyle=f.color;c.lineWidth=13;c.lineCap='round';c.beginPath();c.moveTo(-10,-38);c.lineTo(-17,0);c.moveTo(10,-38);c.lineTo(19,0);c.stroke();c.fillStyle=f.color;c.fillRect(-22,-98,44,62);c.fillStyle=f.accent;c.fillRect(-19,-95,38,8);c.fillStyle='#f6c7a3';c.beginPath();c.arc(0,-116,21,0,Math.PI*2);c.fill();c.fillStyle='#192238';c.fillRect(5,-120,6,4);c.fillStyle=f.color;c.fillRect(-20,-137,40,8);c.strokeStyle=f.accent;c.lineWidth=12;c.beginPath();c.moveTo(-18,-84);c.lineTo(-30,-56);if(f.action==='special'){c.moveTo(18,-84);c.lineTo(74,-83);}else{c.moveTo(18,-84);c.lineTo(30,-59);}c.stroke();if(f.action==='kick'||f.action==='special'){c.strokeStyle=f.accent;c.lineWidth=15;c.beginPath();c.moveTo(12,-37);c.lineTo(91,-62);c.stroke();}if(f.action==='special'){c.strokeStyle='#ffe879';c.lineWidth=5;c.beginPath();c.arc(55,-80,25,0,Math.PI*2);c.stroke();}c.restore();}
+  c.strokeStyle=f.color;c.lineWidth=13;c.lineCap='round';c.beginPath();c.moveTo(-10,-38);c.lineTo(-17,0);c.moveTo(10,-38);c.lineTo(19,0);c.stroke();c.fillStyle=f.color;c.fillRect(-22,-98,44,62);c.fillStyle=f.accent;c.fillRect(-19,-95,38,8);c.fillStyle='#f6c7a3';c.beginPath();c.arc(0,-116,21,0,Math.PI*2);c.fill();c.fillStyle='#192238';c.fillRect(5,-120,6,4);c.fillStyle=f.color;c.fillRect(-20,-137,40,8);c.strokeStyle=f.accent;c.lineWidth=12;c.beginPath();c.moveTo(-18,-84);c.lineTo(-30,-56);if(f.action==='special'){c.moveTo(18,-84);c.lineTo(74,-83);}else{c.moveTo(18,-84);c.lineTo(30,-59);}c.stroke();if(f.action==='kick'||f.action==='special'){c.strokeStyle=f.accent;c.lineWidth=15;c.beginPath();c.moveTo(12,-37);c.lineTo(91,-62);c.stroke();}if(f.action==='special'){c.strokeStyle='#ffe879';c.lineWidth=5;c.beginPath();c.arc(55,-80,25,0,Math.PI*2);c.stroke();}
+  drawPlayerMarker(c, f, -137);
+  c.restore();}
 
 function drawCombo(c, fighter, x, align, now) {
   const durationMs = 250;

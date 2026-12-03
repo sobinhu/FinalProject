@@ -8,7 +8,6 @@ export function setupPicker() {
   const position = document.getElementById('picker-position');
   const menu = document.getElementById('main-menu');
   const selectedName = document.getElementById('selected-name');
-  const modeButtons = menu.querySelectorAll('.mode-options button');
   const fields = [
     ['攻擊', 'attack', ''],
     ['防禦', 'defense', ''],
@@ -18,12 +17,12 @@ export function setupPicker() {
   ];
   const ids = Object.keys(characters);
   const slides = ids.map(id => {
-    const { name, stats } = characters[id];
+    const { name, stats, facesLeft, mirroredPoses } = characters[id];
     const slide = template.content.firstElementChild.cloneNode(true);
     slide.querySelector('h3').textContent = name;
     const portrait = slide.querySelector('img');
     portrait.src = spritePaths[id].idle;
-    if (characters[id].mirroredPoses?.includes('idle')) portrait.style.transform = 'scaleX(-1)';
+    if (facesLeft || mirroredPoses?.includes('idle')) portrait.style.transform = 'scaleX(-1)';
     const values = { ...stats, normalAttackEnergy: normalAttackEnergy(stats) };
     const rows = fields.flatMap(([label, key, unit]) => {
       const term = document.createElement('dt');
@@ -70,7 +69,6 @@ export function setupPicker() {
     const character = characters[game.selectedCharacter];
     const menuBackground = character?.menuBackground;
     selectedName.textContent = character?.name ?? '尚未選擇';
-    for (const button of modeButtons) button.disabled = !character;
     if (menuBackground) {
       menu.style.setProperty('--fighter-background', `url("${menuBackground}")`);
     } else {

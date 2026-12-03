@@ -24,7 +24,7 @@ export const characters = {
   },
   mabaoguo: {
     name: '馬保國', menuBackground: './assets/images/characters/馬保國/馬保國_背景.png', ...niulaiStyle, stats: { ...defaultStats },
-    sourceHeight: 1536, facesLeft: true
+    sourceHeight: 1536, facesLeft: true, specialEffect: 'lightningWhip', specialReach: 190
   },
   chaoge: {
     name: '超哥', menuBackground: chaoRoot + '/超哥背景.png', ...niulaiStyle, stats: { ...defaultStats },

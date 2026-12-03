@@ -13,7 +13,7 @@ function chooseGoal(game) {
   const side = Math.sign(player.x - cpu.x) || cpu.face;
   const nearEdge = knockout && (side > 0 ? player.x > floor.right - 105 : player.x < floor.left + 105);
   let best = { label: nearEdge ? '場邊追擊' : '接近對手', x: player.x - side * 72, y: player.y, score: nearEdge ? 58 : 32 };
-  const incoming = moveData(player.action);
+  const incoming = moveData(player.action, player.characterId);
   if (aligned && incoming && !player.attackDone && gap < incoming.reach + 18) {
     best = { label: '拉開距離', x: player.x - side * (incoming.reach + 48), y: cpu.y, score: 64 };
   } else if (aligned && gap < 100 && cpu.cooldown > 0.18) {
@@ -92,7 +92,7 @@ export function updateEnemyAI(game, dt) {
   const gap = Math.abs(cpu.x - player.x);
   const special = cpu.energy >= 50 && (goal.label === '場邊追擊' || gap > moveData('kick').reach || cpu.energy >= 90);
   const move = special ? 'special' : 'kick';
-  if (gap <= moveData(move).reach && attack(game, cpu, move)) {
+  if (gap <= moveData(move, cpu.characterId).reach && attack(game, cpu, move)) {
     cpu.aiGoal = { label: special ? '大招擊退' : '普攻壓制', x: player.x, y: player.y };
     game.aiTimer = 0;
   }

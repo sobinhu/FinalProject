@@ -15,4 +15,3 @@
 #room-code{width:9em;padding:6px;font:inherit}
 #lobby button{padding:9px 14px;border-radius:8px;cursor:pointer;font:inherit}
 #start-online{background:#99e3c8;border-color:#c7ffe9}
-.mode-options button:disabled { opacity: .55; cursor: default; transform: none; filter: none; }

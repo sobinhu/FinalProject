@@ -32,7 +32,26 @@ export function reset(){
   game.last=performance.now();game.canvas.focus();
 }
 
+const selectionHint = document.getElementById('selection-hint');
+let hintTimer;
+function clearSelectionHint() {
+  clearTimeout(hintTimer);
+  selectionHint.textContent = '';
+}
+document.getElementById('open-picker').addEventListener('click', clearSelectionHint);
+
 function startMode(mode){
+  if (!game.selectedCharacter) {
+    clearTimeout(hintTimer);
+    selectionHint.textContent = '請先選擇角色';
+    hintTimer = setTimeout(clearSelectionHint, 2200);
+    document.getElementById('open-picker').focus();
+    return;
+  }
+  if (mode === 'online') {
+    online.openLobby();
+    return;
+  }
   game.mode=mode;
   document.getElementById('main-menu').classList.add('is-hidden');
   reset();
@@ -74,7 +93,7 @@ targetToggle.addEventListener('change', () => {
 const online = setupOnline(returnToMenu);
 setupInput(()=>{ if(game.state!=='menu')reset(); }, online);
 setupPicker();
-for(const mode of ['knockout','practice']){
+for(const mode of ['online','knockout','practice']){
   document.getElementById('start-'+mode).addEventListener('click',()=>startMode(mode));
 }
 returnButton.addEventListener('click',()=> online.active ? online.leave() : returnToMenu());

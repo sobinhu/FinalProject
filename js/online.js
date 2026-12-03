@@ -92,12 +92,12 @@ export function setupOnline(returnToMenu) {
     held.clear();
     send({ type: 'move', axis: 0 });
   }
-  document.querySelector('#start-online').onclick = () => message('建立房間，或輸入朋友的六位數房號。');
   document.querySelector('#create-room').onclick = () => connect('create');
   form.onsubmit = event => { event.preventDefault(); connect('join'); };
   document.querySelector('#close-lobby').onclick = leave;
   lobby.oncancel = event => { event.preventDefault(); leave(); };
   return {
+    openLobby() { message('建立房間，或輸入朋友的六位數房號。'); },
     get active() { return socket !== null; }, leave, release,
     key(code, down) {
       if (game.state !== 'playing') return;

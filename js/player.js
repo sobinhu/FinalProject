@@ -7,6 +7,8 @@ export const platforms = [
 import { characters, defaultStats } from './characters.js';
 
 const JUMP_SPEED = 635;
+const GRAVITY = 1550;
+const JUMP_HEIGHT = JUMP_SPEED ** 2 / (2 * GRAVITY);
 
 export function fighter(game, x, color, accent, isCPU, characterId) {
   const stats = characters[characterId]?.stats ?? defaultStats;
@@ -33,14 +35,14 @@ export function updateF(game, f, dt) {
   if (f.actionTime===0) f.action='idle';
   const previousY = f.y;
   f.x += f.vx * dt;
-  f.vy+=1550*dt;
+  f.vy += GRAVITY * dt;
   f.y+=f.vy*dt;
   let landingY;
   if (game.mode === 'knockout') {
     const landing = platforms.find(p => f.x >= p.left && f.x <= p.right &&
       previousY <= p.y && f.y >= p.y && f.vy >= 0);
     landingY = landing?.y;
-    if (!landing && f.y >= game.GROUND + 90) f.falling = true;
+    if (!landing && f.y >= game.GROUND + JUMP_HEIGHT) f.falling = true;
   } else {
     f.x = Math.max(38, Math.min(game.W-38, f.x));
     if (f.y >= game.GROUND) landingY = game.GROUND;
