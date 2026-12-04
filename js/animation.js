@@ -1,9 +1,9 @@
 import { itemSize, previewDuration, sparkLifetime } from './items.js';
 import { game, platforms } from './state.js';
 
-import { drawLightningWhip } from './lightning-whip.js';
+import { drawLightningWhip, drawParalysis } from './lightning-whip.js';
 import { drawNiulaiSpecial } from './niulai-effects.js';
-import { comboCount, moveData } from './combat.js';
+import { comboCount, isEvading, moveData } from './combat.js';
 import { characters, spritePaths } from './characters.js';
 const loadImage=path=>{const image=new Image();image.src=path;return image};
 const cutletSprite = loadImage('./assets/images/items/雞排素材.png');
@@ -146,7 +146,21 @@ export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(
     const height = scale ? sprite.naturalHeight * scale : size.h;
     c.save();
     const mirrorPose = character?.mirroredPoses?.some(poseName => characterSprites[poseName] === sprite);
-    if (character?.facesLeft || mirrorPose) c.scale(-1, 1);
+    if (character?.facesLeft || mirrorPose || (specialPose && character?.specialEffect === 'dodge')) c.scale(-1, 1);
+    if (!f.ghost && isEvading(f)) {
+      const strength = Math.min(1, specialPose ? 1 : f.dodgeProtection * 3);
+      c.save();
+      c.shadowColor = '#76fff3';
+      c.shadowBlur = 9;
+      const trailDirection = specialPose ? -1 : 1;
+      for (const offset of [27, 14]) {
+        c.globalAlpha = (offset === 27 ? 0.16 : 0.34) * strength;
+        c.drawImage(sprite, trailDirection * offset - width / 2, 5 - height, width, height);
+      }
+      c.restore();
+      c.shadowColor = '#76fff3';
+      c.shadowBlur = 9 * strength;
+    }
     c.drawImage(sprite, -width / 2, 5 - height, width, height);
     c.restore();
     if (!f.ghost && specialPose && character?.specialEffect === 'niulai') {
@@ -154,6 +168,7 @@ export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(
     } else if (!f.ghost && specialPose && character?.specialEffect === 'lightningWhip') {
       drawLightningWhip(c, frame, elapsed, specialMove);
     }
+    drawParalysis(c, f, height);
     drawPlayerMarker(c, f, 5 - height);
     c.restore();
     return;
@@ -163,6 +178,7 @@ export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(
     return;
   }
   c.strokeStyle=f.color;c.lineWidth=13;c.lineCap='round';c.beginPath();c.moveTo(-10,-38);c.lineTo(-17,0);c.moveTo(10,-38);c.lineTo(19,0);c.stroke();c.fillStyle=f.color;c.fillRect(-22,-98,44,62);c.fillStyle=f.accent;c.fillRect(-19,-95,38,8);c.fillStyle='#f6c7a3';c.beginPath();c.arc(0,-116,21,0,Math.PI*2);c.fill();c.fillStyle='#192238';c.fillRect(5,-120,6,4);c.fillStyle=f.color;c.fillRect(-20,-137,40,8);c.strokeStyle=f.accent;c.lineWidth=12;c.beginPath();c.moveTo(-18,-84);c.lineTo(-30,-56);if(f.action==='special'){c.moveTo(18,-84);c.lineTo(74,-83);}else{c.moveTo(18,-84);c.lineTo(30,-59);}c.stroke();if(f.action==='kick'||f.action==='special'){c.strokeStyle=f.accent;c.lineWidth=15;c.beginPath();c.moveTo(12,-37);c.lineTo(91,-62);c.stroke();}if(f.action==='special'){c.strokeStyle='#ffe879';c.lineWidth=5;c.beginPath();c.arc(55,-80,25,0,Math.PI*2);c.stroke();}
+  drawParalysis(c, f, 137);
   drawPlayerMarker(c, f, -137);
   c.restore();}
 

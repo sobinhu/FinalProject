@@ -42,3 +42,30 @@ export function drawLightningWhip(c, frame, elapsed, move) {
   }
   c.restore();
 }
+
+export function drawParalysis(c, fighter, height) {
+  if (fighter.ghost || !(fighter.paralysisTime > 0)) return;
+  const phase = fighter.paralysisTime * 13;
+  c.save();
+  c.globalAlpha = Math.min(1, fighter.paralysisTime * 6);
+  c.shadowColor = '#54caff';
+  c.shadowBlur = 6;
+  c.strokeStyle = '#b9f4ff';
+  c.lineWidth = 1.8;
+  c.lineJoin = 'round';
+  // Stagger short, jagged arcs around the shoulders, waist and legs.
+  for (let band = 0; band < 3; band++) {
+    const centerY = -height * (0.73 - band * 0.23);
+    c.beginPath();
+    for (let i = 0; i <= 10; i++) {
+      const angle = phase + band * 2.1 + i * 0.31;
+      const spark = Math.sin(i * 4 + Math.floor(phase * 2) + band);
+      const x = Math.cos(angle) * (fighter.w * 0.62 + spark * 2);
+      const y = centerY + Math.sin(angle) * 6 + (i - 5) * 1.1 + spark * 3;
+      if (i === 0) c.moveTo(x, y);
+      else c.lineTo(x, y);
+    }
+    c.stroke();
+  }
+  c.restore();
+}

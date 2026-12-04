@@ -19,12 +19,12 @@ export const characters = {
   guanzhang: { name: '館長', menuBackground: './assets/images/characters/館長/館長_背景.jpg', stats: { ...defaultStats } },
   naiwa: { name: '奶蛙', menuBackground: './assets/images/characters/奶蛙/奶蛙背景.png', ...niulaiStyle, stats: { ...defaultStats }, chargeCenter: [80, 92] },
   shanshenbu: {
-    name: '閃身步', menuBackground: './assets/images/characters/閃身步/閃身步_背景.png', ...niulaiStyle, stats: { ...defaultStats },
-    sourceHeight: 1536, animateKick: true, mirroredPoses: ['idle', 'jump']
+    name: '閃身步', menuBackground: './assets/images/characters/閃身步/閃身步_背景.png', ...niulaiStyle, stats: { ...defaultStats, specialDamage: 0 },
+    specialEffect: 'dodge', sourceHeight: 1536, animateKick: true, mirroredPoses: ['idle', 'jump']
   },
   mabaoguo: {
     name: '馬保國', menuBackground: './assets/images/characters/馬保國/馬保國_背景.png', ...niulaiStyle, stats: { ...defaultStats },
-    sourceHeight: 1536, facesLeft: true, specialEffect: 'lightningWhip', specialReach: 190
+    sourceHeight: 1536, facesLeft: true, specialEffect: 'lightningWhip', specialReach: 250, specialParalysis: 2
   },
   chaoge: {
     name: '超哥', menuBackground: chaoRoot + '/超哥背景.png', ...niulaiStyle, stats: { ...defaultStats },
@@ -49,7 +49,7 @@ export const spritePaths={
     idle: shanRoot + '/閃身步_待機.png',
     jump: shanRoot + '/閃身步_jump.png',
     kick: shanAttack,
-    special: shanAttack
+    special: [1, 2].map(i => shanRoot + '/閃身步大招/閃身步大招' + i + '-透明.png')
   },
   mabaoguo: {
     idle: maRoot + '/馬保國_待機.png',

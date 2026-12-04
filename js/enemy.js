@@ -93,7 +93,7 @@ export function updateEnemyAI(game, dt) {
   const special = cpu.energy >= 50 && (goal.label === '場邊追擊' || gap > moveData('kick').reach || cpu.energy >= 90);
   const move = special ? 'special' : 'kick';
   if (gap <= moveData(move, cpu.characterId).reach && attack(game, cpu, move)) {
-    cpu.aiGoal = { label: special ? '大招擊退' : '普攻壓制', x: player.x, y: player.y };
+    cpu.aiGoal = { label: special ? (cpu.characterId === 'shanshenbu' ? '閃身後撤' : '大招擊退') : '普攻壓制', x: player.x, y: player.y };
     game.aiTimer = 0;
   }
 }

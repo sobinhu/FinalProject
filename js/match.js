@@ -76,6 +76,7 @@ export function updateMatch(game, dt, controlFighters){
       if(!lost.koCounted){
         knockoutBurst(game, lost);
         game.kills[opponent]++;
+        game[opponent].normalHitStreak = 0;
         lost.koCounted=true;
         lost.hp=0;
       }
