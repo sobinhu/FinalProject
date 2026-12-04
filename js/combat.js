@@ -2,6 +2,8 @@ import { impactEffects, knockoutBurst } from './hit-effects.js';
 import { characters, normalAttackEnergy } from './characters.js';
 
 
+export const pixelationDuration = 4;
+const weakenedAttackScale = 0.6;
 const knockoutMultiplier = 2.7;
 const MOVES={
   kick:{duration:.36,cooldown:.68,reach:112,active:.21,knockback:310},
@@ -53,6 +55,12 @@ export function hit(game,a,b) {
   const move=moveData(a.action, a.characterId);
   if(!move)return;
   if (isDodgeSpecial(a)) return;
+  if (a.action === 'special' && characters[a.characterId]?.specialEffect === 'soundWave') {
+    const muzzle = 26;
+    game.soundWaves.push({ owner: a.isCPU ? 'cpu' : 'player', face: a.face,
+      x: a.x + muzzle * a.face, y: a.y - 95, distance: 0, range: move.reach - muzzle, struck: false });
+    return;
+  }
   if (a.action === 'kick' && characters[a.characterId]?.throwsCutlet) {
     game.cutlets.push({ owner: a.isCPU ? 'cpu' : 'player', face: a.face,
       x: a.x + a.face * 48, y: a.y - 128, remaining: 120, rotation: 0, opacity: 1 });
@@ -66,10 +74,12 @@ export function hit(game,a,b) {
   applyHit(game, a, b, a.action, a.face);
 }
 
-function applyHit(game, a, b, action, face) {
+function applyHit(game, a, b, action, face, damageScale = 1) {
   const move = MOVES[action];
-  const baseDamage = action === 'special' ? a.stats.specialDamage : a.stats.attack;
-  const damage = Math.max(1, baseDamage - b.stats.defense);
+  const attackPower = a.stats.attack * (a.pixelationTime > 0 ? weakenedAttackScale : 1);
+  const baseDamage = action === 'special' ? a.stats.specialDamage : attackPower;
+  const damage = Math.max(1, Math.round(baseDamage * damageScale) - b.stats.defense);
+  if (action === 'special' && a.characterId === 'niulai') b.pixelationTime = pixelationDuration;
   b.hp = Math.max(0, b.hp - damage);
   a.combo = comboCount(a) + 1;
   a.comboHitAt = performance.now();
@@ -115,6 +125,31 @@ function applyHit(game, a, b, action, face) {
     if(action==='special' || comboWhip)game.pendingResult=result;
     else game.state=result;
   }
+}
+
+export function soundWaveRadius(fraction) {
+  return 10 + 80 * fraction;
+}
+
+export function updateSoundWaves(game, dt) {
+  for (const wave of game.soundWaves) {
+    const start = wave.distance;
+    wave.distance = Math.min(wave.range, start + 480 * dt);
+    const owner = game[wave.owner];
+    const target = wave.owner === 'player' ? game.cpu : game.player;
+    if (wave.struck || isEvading(target) || target.hp <= 0 || target.falling) continue;
+    const gap = (target.x - wave.x) * wave.face;
+    const halfWidth = target.w / 2;
+    const verticalGap = Math.max(0, target.y - target.h - wave.y, wave.y - target.y);
+    // First point in this step where the expanding front overlaps the target.
+    const spreadDistance = wave.range * (verticalGap - soundWaveRadius(0)) /
+      (soundWaveRadius(1) - soundWaveRadius(0));
+    const contact = Math.max(start, gap - halfWidth, spreadDistance);
+    if (contact > Math.min(wave.distance, gap + halfWidth)) continue;
+    wave.struck = true;
+    applyHit(game, owner, target, 'special', wave.face, 1 - 0.6 * contact / wave.range);
+  }
+  game.soundWaves = game.soundWaves.filter(wave => wave.distance < wave.range);
 }
 
 export function updateCutlets(game, dt) {

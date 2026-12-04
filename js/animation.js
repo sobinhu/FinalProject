@@ -3,10 +3,33 @@ import { game, platforms } from './state.js';
 
 import { drawLightningWhip, drawParalysis } from './lightning-whip.js';
 import { drawNiulaiSpecial } from './niulai-effects.js';
-import { comboCount, isEvading, moveData } from './combat.js';
+import { comboCount, isEvading, moveData, pixelationDuration, soundWaveRadius } from './combat.js';
 import { characters, spritePaths } from './characters.js';
 const loadImage=path=>{const image=new Image();image.src=path;return image};
 const cutletSprite = loadImage('./assets/images/items/雞排素材.png');
+
+function drawSoundWaves(c) {
+  for (const wave of game.soundWaves ?? []) {
+    c.save();
+    c.translate(wave.x, wave.y);
+    c.scale(wave.face, 1);
+    c.strokeStyle = '#91ffe0';
+    c.shadowColor = '#37e7bf';
+    c.shadowBlur = 7;
+    for (let i = 0; i < 5; i++) {
+      const distance = wave.distance - i * 12;
+      if (distance < 0) break;
+      const fraction = distance / wave.range;
+      const radius = soundWaveRadius(fraction);
+      c.globalAlpha = (1 - i * 0.11) * (1 - fraction * 0.45);
+      c.lineWidth = 3 - i * 0.3;
+      c.beginPath();
+      c.ellipse(distance, 0, 2 + 5 * fraction, radius, 0, 0, Math.PI * 2);
+      c.stroke();
+    }
+    c.restore();
+  }
+}
 
 function drawCutlets(c) {
   if (!cutletSprite.complete || !cutletSprite.naturalWidth) return;
@@ -119,6 +142,30 @@ const dodgeLayers = [
 ];
 const dodgeHistory = { player: [], cpu: [] };
 
+// Each animation frame needs at most three small pixelated copies.
+const pixelFrames = new WeakMap();
+
+function pixelatedFrame(sprite, width, height, remaining) {
+  let pixelHeight = 32;
+  if (remaining > pixelationDuration - 0.15) pixelHeight = 16;
+  else if (remaining <= 0.3) pixelHeight = 64;
+  let frames = pixelFrames.get(sprite);
+  if (!frames) {
+    frames = new Map();
+    pixelFrames.set(sprite, frames);
+  }
+  if (!frames.has(pixelHeight)) {
+    const canvas = document.createElement('canvas');
+    canvas.height = pixelHeight;
+    canvas.width = Math.max(1, Math.round(pixelHeight * width / height));
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(sprite, 0, 0, canvas.width, canvas.height);
+    frames.set(pixelHeight, canvas);
+  }
+  return frames.get(pixelHeight);
+}
+
 function delayedHeight(history, time) {
   const next = history.findIndex(sample => sample.time >= time);
   if (next < 0) return history.at(-1).y;
@@ -173,6 +220,10 @@ export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(
     c.save();
     const mirrorPose = character?.mirroredPoses?.some(poseName => characterSprites[poseName] === sprite);
     if (character?.facesLeft || mirrorPose || (specialPose && character?.specialEffect === 'dodge')) c.scale(-1, 1);
+    if (f.pixelationTime > 0) {
+      sprite = pixelatedFrame(sprite, width, height, f.pixelationTime);
+      c.imageSmoothingEnabled = false;
+    }
     if (evading) {
       const strength = Math.min(1, specialPose ? 1 : f.dodgeProtection * 3);
       c.save();
@@ -310,7 +361,7 @@ export function draw(){const c=game.ctx;c.save();c.clearRect(0,0,game.W,game.H);
 }else{c.fillStyle='#17243d';c.fillRect(0,game.GROUND,game.W,game.H-game.GROUND);c.strokeStyle='#536f9c';c.lineWidth=2;c.beginPath();c.moveTo(0,game.GROUND);c.lineTo(game.W,game.GROUND);c.stroke();for(let i=0;i<14;i++){c.strokeStyle='#314664';c.beginPath();c.moveTo(i*80,game.GROUND);c.lineTo(480+(i-7)*140,game.H);c.stroke();}}if(!game.player||!game.cpu){c.restore();return;}c.translate((Math.random()-.5)*game.shake,(Math.random()-.5)*game.shake);
   drawItems(c);
   for (const p of game.particles) if (p.ghost) drawF(p);
-  drawF(game.player);drawF(game.cpu);drawCutlets(c);drawEnemyGoal(c);drawHitParticles(c, game.particles);
+  drawF(game.player);drawF(game.cpu);drawCutlets(c);drawSoundWaves(c);drawEnemyGoal(c);drawHitParticles(c, game.particles);
   c.restore();bar(35,40,100*game.player.hp/game.player.stats.maxHp,'#35d9f3');bar(567,40,100*game.cpu.hp/game.cpu.stats.maxHp,'#ff547b',true);
   const now = performance.now();
   drawCombo(c, game.player, 35, 'left', now);

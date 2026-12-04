@@ -15,7 +15,7 @@ export function fighter(game, x, color, accent, isCPU, characterId) {
   const stats = characters[characterId]?.stats ?? defaultStats;
   return { characterId, stats, x, y:game.GROUND, vx:0, vy:0, w:46, h:112, hp:stats.maxHp, energy:0, combo:0, normalHitStreak:0, comboHitAt:null,
     color, accent, isCPU, face:isCPU?-1:1, action:'idle', actionTime:0, actionDuration:0,
-    grounded:true, falling:false, cooldown:0, hitStun:0, paralysisTime:0, dodgeProtection:0, dodgeDirection:0, airJumpAvailable:true, attackDone:false, step:0 };
+    grounded:true, falling:false, cooldown:0, hitStun:0, paralysisTime:0, pixelationTime:0, dodgeProtection:0, dodgeDirection:0, airJumpAvailable:true, attackDone:false, step:0 };
 }
 
 export function jump(f) {
@@ -31,6 +31,7 @@ export function jump(f) {
 
 export function updateF(game, f, dt) {
   f.cooldown=Math.max(0,f.cooldown-dt);
+  f.pixelationTime = Math.max(0, f.pixelationTime - dt);
   f.paralysisTime = Math.max(0, f.paralysisTime - dt);
   f.hitStun=Math.max(0,f.hitStun-dt);
   f.dodgeProtection = Math.max(0, f.dodgeProtection - dt);

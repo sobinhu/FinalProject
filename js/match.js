@@ -2,12 +2,12 @@ import { advanceParticles, knockoutBurst, sampleTrail } from './hit-effects.js';
 import { itemIntervals, updateItems } from './items.js';
 import { characters, randomCpuCharacter } from './characters.js';
 import { fighter, updateF } from './player.js';
-import { hit, moveData, updateCutlets } from './combat.js';
+import { hit, moveData, updateCutlets, updateSoundWaves } from './combat.js';
 
 export function createMatch(mode, playerCharacter, opponentCharacter = randomCpuCharacter()) {
   const game = {
     W: 960, H: 540, GROUND: 447, mode, kills: {player: 0, cpu: 0},
-    cutlets: [], items: [], itemSpawns: {}, itemTimers: { ...itemIntervals },
+    cutlets: [], soundWaves: [], items: [], itemSpawns: {}, itemTimers: { ...itemIntervals },
     clock: 90, state: 'countdown', fightAt: performance.now() + 3000, openingRemaining: 3, pendingResult: null, aiTimer: 0, shake: 0, particles: []
   };
   game.player = fighter(game, 235, '#35d9f3', '#c8fbff', false, playerCharacter);
@@ -68,6 +68,7 @@ export function updateMatch(game, dt, controlFighters){
     }
   }
   updateCutlets(game, dt);
+  updateSoundWaves(game, dt);
   if (!game.pendingResult) updateItems(game, dt);
   if(game.mode==='knockout'){
     for(const [side,opponent] of [['player','cpu'],['cpu','player']]){
@@ -81,6 +82,7 @@ export function updateMatch(game, dt, controlFighters){
         lost.hp=0;
       }
       if(lost.falling && lost.y<game.H+100)continue;
+      game.soundWaves = game.soundWaves.filter(wave => wave.owner !== side);
       const spawnX=game[opponent].x<game.W/2?725:235;
       for (const shot of game.cutlets) if (shot.owner === side) shot.remaining = 0;
       game[side]=fighter(game,spawnX,lost.color,lost.accent,lost.isCPU,lost.characterId);

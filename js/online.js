@@ -74,7 +74,7 @@ export function setupOnline(returnToMenu) {
           result = result === 'win' ? 'lose' : 'win';
         }
         Object.assign(game, { mode: 'practice', player: data.player, cpu: data.cpu,
-          state: result, openingRemaining: data.openingRemaining, clock: data.clock, itemSpawns: data.itemSpawns ?? {}, items: data.items ?? [], cutlets: data.cutlets ?? [], particles: data.particles, shake: data.shake });
+          state: result, openingRemaining: data.openingRemaining, clock: data.clock, itemSpawns: data.itemSpawns ?? {}, items: data.items ?? [], cutlets: data.cutlets ?? [], soundWaves: data.soundWaves ?? [], particles: data.particles, shake: data.shake });
         finished = ['win', 'lose', 'draw'].includes(result);
       }
     };
