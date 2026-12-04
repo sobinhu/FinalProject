@@ -1,4 +1,5 @@
 import { characters, normalAttackEnergy, spritePaths } from './characters.js';
+import { moveData } from './combat.js';
 import { game } from './state.js';
 
 export function setupPicker() {
@@ -13,17 +14,22 @@ export function setupPicker() {
     ['防禦', 'defense', ''],
     ['血量', 'maxHp', ' HP'],
     ['普攻蓄能', 'normalAttackEnergy', ' 點'],
-    ['大招傷害', 'specialDamage', ' HP']
+    ['大招傷害', 'specialDamage', ' HP'],
+    ['大招攻擊距離', 'specialReach', '']
   ];
   const ids = Object.keys(characters);
   const slides = ids.map(id => {
-    const { name, stats, facesLeft, mirroredPoses } = characters[id];
+    const { name, stats, facesLeft, mirroredPoses, specialEffect } = characters[id];
     const slide = template.content.firstElementChild.cloneNode(true);
     slide.querySelector('h3').textContent = name;
     const portrait = slide.querySelector('img');
     portrait.src = spritePaths[id].idle;
     if (facesLeft || mirroredPoses?.includes('idle')) portrait.style.transform = 'scaleX(-1)';
-    const values = { ...stats, normalAttackEnergy: normalAttackEnergy(stats) };
+    const values = {
+      ...stats,
+      normalAttackEnergy: normalAttackEnergy(stats),
+      specialReach: specialEffect === 'dodge' ? '自身（無攻擊）' : `${moveData('special', id).reach} px`
+    };
     const rows = fields.flatMap(([label, key, unit]) => {
       const term = document.createElement('dt');
       const value = document.createElement('dd');
