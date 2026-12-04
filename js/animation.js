@@ -112,8 +112,34 @@ function drawPlayerMarker(c, fighter, spriteTop) {
   c.restore();
 }
 
+const dodgeLayers = [
+  { offset: 40, delay: 0.18, alpha: 0.11 },
+  { offset: 27, delay: 0.12, alpha: 0.2 },
+  { offset: 14, delay: 0.06, alpha: 0.34 }
+];
+const dodgeHistory = { player: [], cpu: [] };
+
+function delayedHeight(history, time) {
+  const next = history.findIndex(sample => sample.time >= time);
+  if (next < 0) return history.at(-1).y;
+  if (next === 0) return history[0].y;
+  const a = history[next - 1], b = history[next];
+  const fraction = (time - a.time) / (b.time - a.time);
+  return a.y + (b.y - a.y) * fraction;
+}
+
 export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(f.face,1);const bob=f.grounded&&Math.abs(f.vx)>30?Math.sin(f.step)*3:0;c.translate(0,bob);if(f.ghost)c.globalAlpha=Math.min(0.38,f.life*1.5);
   if(f.hitStun>0)c.globalAlpha=.65;if(!f.ghost){c.fillStyle='#0005';c.beginPath();c.ellipse(0,3,35,9,0,0,Math.PI*2);c.fill();}
+  const history = dodgeHistory[f.isCPU ? 'cpu' : 'player'];
+  const evading = !f.ghost && isEvading(f);
+  const time = -game.clock;
+  if (!f.ghost) {
+    if (!evading || time < history.at(-1)?.time) history.length = 0;
+    if (evading && time !== history.at(-1)?.time) {
+      history.push({ time, y: f.y });
+      while (history.length > 1 && history[1].time <= time - dodgeLayers[0].delay) history.shift();
+    }
+  }
   const characterSprites = sprites[f.characterId];
   const specialFrames = characterSprites?.special;
   const specialPose = f.action === 'special' && (f.grounded || specialFrames);
@@ -147,15 +173,16 @@ export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(
     c.save();
     const mirrorPose = character?.mirroredPoses?.some(poseName => characterSprites[poseName] === sprite);
     if (character?.facesLeft || mirrorPose || (specialPose && character?.specialEffect === 'dodge')) c.scale(-1, 1);
-    if (!f.ghost && isEvading(f)) {
+    if (evading) {
       const strength = Math.min(1, specialPose ? 1 : f.dodgeProtection * 3);
       c.save();
       c.shadowColor = '#76fff3';
       c.shadowBlur = 9;
       const trailDirection = specialPose ? -1 : 1;
-      for (const offset of [27, 14]) {
-        c.globalAlpha = (offset === 27 ? 0.16 : 0.34) * strength;
-        c.drawImage(sprite, trailDirection * offset - width / 2, 5 - height, width, height);
+      for (const { offset, delay, alpha } of dodgeLayers) {
+        const lagY = delayedHeight(history, time - delay) - f.y;
+        c.globalAlpha = alpha * strength;
+        c.drawImage(sprite, trailDirection * offset - width / 2, 5 - height + lagY, width, height);
       }
       c.restore();
       c.shadowColor = '#76fff3';

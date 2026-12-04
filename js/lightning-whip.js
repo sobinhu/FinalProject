@@ -1,5 +1,5 @@
-// Forward hand positions in the five special sprites, relative to the fighter's feet.
-const handPositions = [[51, -157], [41, -165], [16, -148], [55, -122], [80, -85]];
+// Forward hand positions in the special sprites, relative to the fighter's feet.
+const handPositions = [[51, -157], [41, -165], [16, -148], [55, -122], [20, -110], [80, -85]];
 
 export function drawLightningWhip(c, frame, elapsed, move) {
   const [handX, handY] = handPositions[frame];

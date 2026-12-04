@@ -33,7 +33,7 @@ export const characters = {
 };
 
 const maRoot = './assets/images/characters/馬保國';
-const maFrames = [1, 2, 3, 4, 5];
+const maKickFrames = [1, 2, 3, 4, 5];
 
 const shanRoot = './assets/images/characters/閃身步';
 const shanAttack = [1, 2, 3].map(i => shanRoot + '/閃身步atk' + i + '.png');
@@ -54,8 +54,8 @@ export const spritePaths={
   mabaoguo: {
     idle: maRoot + '/馬保國_待機.png',
     jump: maRoot + '/馬保國_jump.png',
-    kick: maFrames.map(i => maRoot + '/馬保國_atk' + i + '.png'),
-    special: maFrames.map(i => maRoot + '/馬保國大招/馬保國_大招' + i + '.png')
+    kick: maKickFrames.map(i => maRoot + '/馬保國_atk' + i + '.png'),
+    special: [1, 2, 3, 4, 5, 6].map(i => maRoot + '/馬保國大招/馬保國_大招' + i + '.png')
   },
   stickman:{idle:'./assets/images/characters/stickman/stickman_idle_01.png',jump:'./assets/images/characters/stickman/stickman_jump_01.png',kick:'./assets/images/characters/stickman/stickman_kick_01.png'},
   naiwa:{
