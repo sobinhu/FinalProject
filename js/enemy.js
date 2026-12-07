@@ -90,7 +90,7 @@ export function updateEnemyAI(game, dt) {
   if (!decide || goal.drop || player.falling || cpu.cooldown > 0 ||
       goal.label === '拉開距離' || Math.abs(cpu.y - player.y) > 80) return;
   const gap = Math.abs(cpu.x - player.x);
-  const special = cpu.energy >= 50 && (goal.label === '場邊追擊' || gap > moveData('kick').reach || cpu.energy >= 90);
+  const special = cpu.energy >= 50 && (goal.label === '場邊追擊' || gap > moveData('kick', cpu.characterId).reach || cpu.energy >= 90);
   const move = special ? 'special' : 'kick';
   if (gap <= moveData(move, cpu.characterId).reach && attack(game, cpu, move)) {
     cpu.aiGoal = { label: special ? (cpu.characterId === 'shanshenbu' ? '閃身後撤' : '大招擊退') : '普攻壓制', x: player.x, y: player.y };

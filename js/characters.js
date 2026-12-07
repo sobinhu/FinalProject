@@ -2,7 +2,7 @@ export const defaultStats = {
   attack: 10,
   defense: 5,
   maxHp: 100,
-  specialDamage: 5
+  specialDamage: 35
 };
 
 export function normalAttackEnergy(stats) {
@@ -28,7 +28,7 @@ export const characters = {
   },
   chaoge: {
     name: '超哥', menuBackground: chaoRoot + '/超哥背景.png', ...niulaiStyle, stats: { ...defaultStats },
-    sourceHeight: 1536, animateKick: true, throwsCutlet: true
+    sourceHeight: 1536, animateKick: true, throwsCutlet: true, kickReach: 180
   }
 };
 

@@ -14,8 +14,10 @@ const dodgeMove = { ...MOVES.special, duration: 0.60 + MOVES.special.active };
 export function moveData(type, characterId) {
   if (type === 'special' && characters[characterId]?.specialEffect === 'dodge') return dodgeMove;
   const move = MOVES[type];
-  const reach = characters[characterId]?.specialReach;
-  return type === 'special' && reach != null ? { ...move, reach } : move;
+  const character = characters[characterId];
+  if (type === 'kick' && character?.kickReach != null) return { ...move, reach: character.kickReach };
+  if (type === 'special' && character?.specialReach != null) return { ...move, reach: character.specialReach };
+  return move;
 }
 
 export function isDodgeSpecial(f) {
@@ -63,7 +65,7 @@ export function hit(game,a,b) {
   }
   if (a.action === 'kick' && characters[a.characterId]?.throwsCutlet) {
     game.cutlets.push({ owner: a.isCPU ? 'cpu' : 'player', face: a.face,
-      x: a.x + a.face * 48, y: a.y - 128, remaining: 120, rotation: 0, opacity: 1 });
+      x: a.x + a.face * 48, y: a.y - 128, remaining: move.reach, rotation: 0, opacity: 1 });
     return;
   }
   const distance=(b.x-a.x)*a.face;
@@ -160,9 +162,9 @@ export function updateCutlets(game, dt) {
       const step = Math.min(shot.remaining, 560 * dt);
       const gap = (target.x - shot.x) * shot.face;
       const radius = target.w / 2 + 16;
-      const touches = !isEvading(target) && !target.falling && target.hp > 0 && gap >= -radius && gap <= step + radius &&
+      const touches = !isEvading(target) && !target.falling && target.hp > 0 && gap >= -radius && gap <= step + radius + 1e-9 &&
         shot.y >= target.y - target.h - 18 && shot.y <= target.y + 18;
-      const travel = touches ? Math.max(0, gap - radius) : step;
+      const travel = touches ? Math.min(step, Math.max(0, gap - radius)) : step;
       shot.x += shot.face * travel;
       shot.y += travel * 0.12;
       shot.rotation += travel * 0.018;
