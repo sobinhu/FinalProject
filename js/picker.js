@@ -1,4 +1,4 @@
-import { characters, normalAttackEnergy, spritePaths } from './characters.js';
+import { characters, spritePaths } from './characters.js';
 import { moveData } from './combat.js';
 import { game } from './state.js';
 
@@ -78,7 +78,6 @@ export function setupPicker() {
     if (facesLeft || mirroredPoses?.includes('idle')) portrait.style.transform = 'scaleX(-1)';
     const values = {
       ...stats,
-      normalAttackEnergy: normalAttackEnergy(stats),
       specialReach: specialEffect === 'dodge' ? '自身（無攻擊）' : `${moveData('special', id).reach} px`
     };
     const rows = fields.flatMap(([label, key, unit]) => {

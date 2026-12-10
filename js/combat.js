@@ -1,5 +1,5 @@
 import { impactEffects, knockoutBurst } from './hit-effects.js';
-import { characters, normalAttackEnergy } from './characters.js';
+import { characters } from './characters.js';
 
 
 export const pixelationDuration = 4;
@@ -147,8 +147,9 @@ function applyHit(game, a, b, action, face, damageScale = 1) {
     b.vy = action==='special' ? -340 : -185;
     b.grounded = false;
   }
-  const energyGain = action === 'kick' ? normalAttackEnergy(a.stats) : 12;
-  a.energy = Math.max(0, Math.min(100, a.energy + energyGain));
+  if (action === 'kick') {
+    a.energy = Math.max(0, Math.min(100, a.energy + a.stats.normalAttackEnergy));
+  }
   b.energy=Math.min(100,b.energy+7);
   game.shake=action==='special'?12:7;
   impactEffects(game, { ...a, face }, b, MOVES.kick.knockback * (game.mode === 'knockout' ? knockoutMultiplier : 1));
