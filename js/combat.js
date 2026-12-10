@@ -4,12 +4,19 @@ import { characters, normalAttackEnergy } from './characters.js';
 
 export const pixelationDuration = 4;
 const weakenedAttackScale = 0.6;
+const potHalfWidth = 46;
 const knockoutMultiplier = 2.7;
 const MOVES={
   kick:{duration:.36,cooldown:.68,reach:112,active:.21,knockback:310},
   special:{duration:1.35,cooldown:1.5,reach:155,active:.45,knockback:440}
 };
 const dodgeMove = { ...MOVES.special, duration: 0.60 + MOVES.special.active };
+
+export function actionFrame(fighter, frameCount) {
+  if (!fighter.actionDuration) return 0;
+  const progress = 1 - fighter.actionTime / fighter.actionDuration;
+  return Math.max(0, Math.min(frameCount - 1, Math.floor(progress * frameCount + 1e-9)));
+}
 
 export function moveData(type, characterId) {
   if (type === 'special' && characters[characterId]?.specialEffect === 'dodge') return dodgeMove;
@@ -51,12 +58,36 @@ export function attack(game,f,type) {
   return true;
 }
 
+function throwHotpotFood(game, fighter, target, reach) {
+  const owner = fighter.isCPU ? 'cpu' : 'player';
+  const pot = fighter.action === 'special';
+  const count = pot ? 1 : 3 + Math.floor(Math.random() * 3);
+  const first = Math.random() < 0.5 ? 0 : 1;
+  const face = fighter.face;
+  const volley = game.clock;
+  for (let i = 0; i < count; i++) {
+    const spread = pot ? 0 : i / (count - 1) - 0.5;
+    const offset = pot ? 32 : 48;
+    game.cutlets.push({
+      owner, face, volley, kind: pot ? 'hotpot' : ['tofu', 'duckBlood'][(i + first) % 2],
+      x: fighter.x + offset * face, y: fighter.y - (pot ? 132 : 107) + spread * 64,
+      remaining: pot ? reach - offset - potHalfWidth - target.w / 2 : reach,
+      slope: pot ? 0.32 : 0.12 + spread * 0.32,
+      rotation: spread, opacity: 1
+    });
+  }
+}
+
 export function hit(game,a,b) {
   if(a.falling||b.falling||a.attackDone||game.state!=='playing')return;
   a.attackDone=true;
   const move=moveData(a.action, a.characterId);
   if(!move)return;
   if (isDodgeSpecial(a)) return;
+  if (characters[a.characterId]?.specialEffect === 'hotpot') {
+    throwHotpotFood(game, a, b, move.reach);
+    return;
+  }
   if (a.action === 'special' && characters[a.characterId]?.specialEffect === 'soundWave') {
     const muzzle = 26;
     game.soundWaves.push({ owner: a.isCPU ? 'cpu' : 'player', face: a.face,
@@ -159,21 +190,30 @@ export function updateCutlets(game, dt) {
     if (shot.remaining > 0 && game.state === 'playing') {
       const owner = game[shot.owner];
       const target = shot.owner === 'player' ? game.cpu : game.player;
-      const step = Math.min(shot.remaining, 560 * dt);
+      const pot = shot.kind === 'hotpot';
+      const speed = pot ? 475 : 560;
+      const step = Math.min(shot.remaining, speed * dt);
       const gap = (target.x - shot.x) * shot.face;
-      const radius = target.w / 2 + 16;
+      const radius = target.w / 2 + (pot ? potHalfWidth : 16);
+      const halfHeight = pot ? 39 : 18;
       const touches = !isEvading(target) && !target.falling && target.hp > 0 && gap >= -radius && gap <= step + radius + 1e-9 &&
-        shot.y >= target.y - target.h - 18 && shot.y <= target.y + 18;
+        shot.y >= target.y - target.h - halfHeight && shot.y <= target.y + halfHeight;
       const travel = touches ? Math.min(step, Math.max(0, gap - radius)) : step;
       shot.x += shot.face * travel;
-      shot.y += travel * 0.12;
-      shot.rotation += travel * 0.018;
+      shot.y += travel * (shot.slope ?? 0.12);
+      shot.rotation += travel * (pot ? 0.006 : 0.018);
       shot.remaining -= travel;
       if (touches) {
         shot.remaining = 0;
-        applyHit(game, owner, target, 'kick', shot.face);
+        // One throw grants damage, combo and energy only once.
+        if (shot.volley != null) {
+          for (const other of game.cutlets) {
+            if (other.owner === shot.owner && other.volley === shot.volley) other.remaining = 0;
+          }
+        }
+        applyHit(game, owner, target, pot ? 'special' : 'kick', shot.face);
       }
-    } else {
+    } else if (shot.kind !== 'hotpot' || game.state !== 'playing' || game[shot.owner].action !== 'special') {
       shot.opacity -= dt / 0.2;
     }
   }

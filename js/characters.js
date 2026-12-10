@@ -11,6 +11,8 @@ export function normalAttackEnergy(stats) {
 
 const niulaiStyle = { size: { w: 128, h: 192 }, specialEffect: 'niulai' };
 
+const tongRoot = './assets/images/characters/統神';
+const throwReach = 180;
 const chaoRoot = './assets/images/characters/超哥';
 
 export const characters = {
@@ -28,7 +30,11 @@ export const characters = {
   },
   chaoge: {
     name: '超哥', menuBackground: chaoRoot + '/超哥背景.png', ...niulaiStyle, stats: { ...defaultStats },
-    sourceHeight: 1536, animateKick: true, throwsCutlet: true, kickReach: 180
+    sourceHeight: 1536, animateKick: true, throwsCutlet: true, kickReach: throwReach
+  },
+  tongshen: {
+    name: '統神', stats: { ...defaultStats }, size: niulaiStyle.size, sourceHeight: 1536,
+    kickReach: throwReach, specialEffect: 'hotpot'
   }
 };
 
@@ -39,6 +45,12 @@ const shanRoot = './assets/images/characters/閃身步';
 const shanAttack = [1, 2, 3].map(i => shanRoot + '/閃身步atk' + i + '.png');
 
 export const spritePaths={
+  tongshen: {
+    idle: tongRoot + '/統神待機 (1).png',
+    jump: tongRoot + '/統神_jump (1).png',
+    kick: [tongRoot + '/統神atk.png'],
+    special: [1, 2, 3].map(i => tongRoot + '/統神大招' + i + '.png')
+  },
   chaoge: {
     idle: chaoRoot + '/超哥_待機.png',
     jump: chaoRoot + '/超哥_jump.png',

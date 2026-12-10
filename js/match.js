@@ -2,7 +2,7 @@ import { advanceParticles, knockoutBurst, sampleTrail } from './hit-effects.js';
 import { itemIntervals, updateItems } from './items.js';
 import { characters, randomCpuCharacter } from './characters.js';
 import { fighter, updateF } from './player.js';
-import { hit, moveData, updateCutlets, updateSoundWaves } from './combat.js';
+import { actionFrame, hit, moveData, updateCutlets, updateSoundWaves } from './combat.js';
 
 export function createMatch(mode, playerCharacter, opponentCharacter = randomCpuCharacter()) {
   const game = {
@@ -62,7 +62,9 @@ export function updateMatch(game, dt, controlFighters){
     sampleTrail(game, f);
     const move=moveData(f.action);
     const active = f.action === 'kick' && characters[f.characterId]?.throwsCutlet ? move.duration / 2 : move?.active;
-    if(move&&f.actionTime>0&&!f.attackDone&&f.actionTime<=active){
+    const throwPot = f.action === 'special' && characters[f.characterId]?.specialEffect === 'hotpot';
+    const ready = throwPot ? actionFrame(f, 3) >= 1 : f.actionTime <= active;
+    if(move && f.actionTime > 0 && !f.attackDone && ready){
       if(game.mode==='knockout' && f.hp===0)continue;
       hit(game,f,f===p?c:p);
     }

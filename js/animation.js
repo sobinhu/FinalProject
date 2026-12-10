@@ -3,10 +3,15 @@ import { game, platforms } from './state.js';
 
 import { drawLightningWhip, drawParalysis } from './lightning-whip.js';
 import { drawNiulaiSpecial } from './niulai-effects.js';
-import { comboCount, isEvading, moveData, pixelationDuration, soundWaveRadius } from './combat.js';
+import { actionFrame, comboCount, isEvading, moveData, pixelationDuration, soundWaveRadius } from './combat.js';
 import { characters, spritePaths } from './characters.js';
 const loadImage=path=>{const image=new Image();image.src=path;return image};
-const cutletSprite = loadImage('./assets/images/items/雞排素材.png');
+const thrownFood = {
+  cutlet: loadImage('./assets/images/items/雞排素材.png'),
+  tofu: loadImage('./assets/images/items/豆腐.png'),
+  duckBlood: loadImage('./assets/images/items/鴨血.png'),
+  hotpot: loadImage('./assets/images/items/hotpot.png')
+};
 
 function drawSoundWaves(c) {
   for (const wave of game.soundWaves ?? []) {
@@ -32,14 +37,17 @@ function drawSoundWaves(c) {
 }
 
 function drawCutlets(c) {
-  if (!cutletSprite.complete || !cutletSprite.naturalWidth) return;
   for (const shot of game.cutlets ?? []) {
+    const image = thrownFood[shot.kind ?? 'cutlet'];
+    if (!image?.complete || !image.naturalWidth) continue;
+    const width = shot.kind === 'hotpot' ? 120 : 40;
+    const height = width * image.naturalHeight / image.naturalWidth;
     c.save();
     c.translate(shot.x, shot.y);
     c.scale(shot.face, 1);
     c.rotate(shot.rotation);
     c.globalAlpha = shot.opacity;
-    c.drawImage(cutletSprite, -20, -18.5, 40, 37);
+    c.drawImage(image, -width / 2, -height / 2, width, height);
     c.restore();
   }
 }
@@ -194,8 +202,7 @@ export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(
   const kickPose = f.action === 'kick' && (f.grounded || Array.isArray(kicks));
   const pose = kickPose ? 'kick' : f.grounded ? 'idle' : 'jump';
   const elapsed = f.actionDuration - f.actionTime;
-  const progress = f.actionDuration > 0 ? Math.max(0, Math.min(1, elapsed / f.actionDuration)) : 0;
-  const timedFrame = frames => Math.min(frames.length - 1, Math.floor(progress * frames.length));
+  const timedFrame = frames => actionFrame(f, frames.length);
   let frame = specialPose && specialFrames ? timedFrame(specialFrames) : 0;
   const character = characters[f.characterId];
   const specialMove = moveData('special', f.characterId);
