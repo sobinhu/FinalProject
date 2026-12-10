@@ -43,7 +43,7 @@ export function updateF(game, f, dt) {
     if (remaining > release && f.actionTime <= release) f.dodgeDirection = -f.face;
     const dashTime = Math.max(0, Math.min(remaining, release) - Math.max(f.actionTime, release - dashDuration));
     f.x += f.dodgeDirection * f.w * dashTime / dashDuration;
-    if (f.actionTime === 0) f.dodgeProtection = Math.max(0, 3 - (dt - remaining));
+    if (f.actionTime === 0) f.dodgeProtection = Math.max(0, 1 - (dt - remaining));
   }
   if (f.actionTime===0) f.action='idle';
   const previousY = f.y;

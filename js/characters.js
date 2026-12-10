@@ -34,7 +34,7 @@ export const characters = {
   },
   tongshen: {
     name: '統神', stats: { ...defaultStats }, size: niulaiStyle.size, sourceHeight: 1536,
-    kickReach: throwReach, specialEffect: 'hotpot'
+    kickReach: throwReach, specialEffect: 'hotpot', specialReach: 250
   }
 };
 
