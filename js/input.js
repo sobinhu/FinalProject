@@ -4,7 +4,7 @@ import { attack } from './combat.js';
 import { jump } from './player.js';
 
 export function setupInput(reset, online) {
-  const controls=new Set(['KeyA','KeyD','KeyW','KeyK','KeyU','KeyR','KeyP','Space']);
+  const controls=new Set(['KeyA','KeyD','KeyK','KeyU','KeyR','KeyP','Space']);
   document.addEventListener('keydown',e=>{
     // Preserve browser shortcuts such as Command + Shift + R for a hard reload.
     if(game.state==='menu'||e.metaKey||e.ctrlKey||e.altKey)return;
@@ -20,7 +20,7 @@ export function setupInput(reset, online) {
     }
     if (game.state === 'countdown' && e.code !== 'KeyR') return;
     game.keys.add(e.code);
-    if(e.code==='KeyW' && game.state==='playing' && !game.pendingResult && game.player) jump(game.player);
+    if(e.code==='Space' && game.state==='playing' && !game.pendingResult && game.player) jump(game.player);
     if(e.code==='KeyR')reset();
     if(e.code==='KeyP')game.state=game.state==='playing'?'paused':game.state==='paused'?'playing':game.state;
     if(e.code==='KeyK'&&game.player)attack(game,game.player,'kick');

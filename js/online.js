@@ -63,7 +63,7 @@ export function setupOnline(returnToMenu) {
           game.canvas.focus();
           offlineControls = footer.innerHTML;
           const seat = game.onlineSide === 'player' ? 'P1（左側出生）' : 'P2（右側出生）';
-          footer.textContent = '你控制 ' + seat + '　｜　A / D 移動　W 跳躍　K 普攻　U 大招';
+          footer.textContent = '你控制 ' + seat + '　｜　A / D 移動　空白鍵跳躍　K 普攻　U 大招';
           restart.textContent = '離開房間';
         }
         for (const fighter of [data.player, data.cpu]) {
@@ -105,7 +105,7 @@ export function setupOnline(returnToMenu) {
         if (down) held.add(code); else held.delete(code);
         send({ type: 'move', axis: Number(held.has('KeyD')) - Number(held.has('KeyA')) });
       } else if (down) {
-        const action = { KeyW: 'jump', KeyK: 'kick', KeyU: 'special' }[code];
+        const action = { Space: 'jump', KeyK: 'kick', KeyU: 'special' }[code];
         if (action) send({ type: 'action', action });
       }
     }

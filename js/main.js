@@ -1,6 +1,6 @@
 import { updateCutlets } from './combat.js';
 import { advanceParticles } from './hit-effects.js';
-import { setupPicker } from './picker.js';
+import { setupPicker, setupBackgroundPicker } from './picker.js';
 import { game } from './state.js';
 import { createMatch, moveFighter, updateMatch } from './match.js';
 import { setupOnline } from './online.js';
@@ -52,6 +52,14 @@ function startMode(mode){
     online.openLobby();
     return;
   }
+  if (mode === 'practice') {
+    openBackgroundPicker();
+    return;
+  }
+  startLocalMatch(mode);
+}
+
+function startLocalMatch(mode) {
   game.mode=mode;
   document.getElementById('main-menu').classList.add('is-hidden');
   reset();
@@ -93,9 +101,10 @@ targetToggle.addEventListener('change', () => {
 const online = setupOnline(returnToMenu);
 setupInput(()=>{ if(game.state!=='menu')reset(); }, online);
 setupPicker();
+const openBackgroundPicker = setupBackgroundPicker(() => startLocalMatch('practice'));
 for(const mode of ['online','knockout','practice']){
   document.getElementById('start-'+mode).addEventListener('click',()=>startMode(mode));
 }
 returnButton.addEventListener('click',()=> online.active ? online.leave() : returnToMenu());
-document.querySelector('.footer > div').innerHTML='移動 <kbd>A</kbd><kbd>D</kbd>　跳躍 <kbd>W</kbd>（空中再按一次可二段跳）　普通攻擊 <kbd>K</kbd>　大招 <kbd>U</kbd>　暫停 <kbd>P</kbd>';
+document.querySelector('.footer > div').innerHTML='移動 <kbd>A</kbd><kbd>D</kbd>　跳躍 <kbd>空白鍵</kbd>（空中再按一次可二段跳）　普通攻擊 <kbd>K</kbd>　大招 <kbd>U</kbd>　暫停 <kbd>P</kbd>';
 requestAnimationFrame(loop);
