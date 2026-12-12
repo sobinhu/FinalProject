@@ -115,7 +115,90 @@ function drawItems(c) {
 
 const sprites=Object.fromEntries(Object.entries(spritePaths).map(([character,poses])=>[character,Object.fromEntries(Object.entries(poses).map(([pose,path])=>[pose,Array.isArray(path)?path.map(loadImage):loadImage(path)]))]));
 
-export function bar(x,y,hp,color,flip=false){const c=game.ctx;c.fillStyle='#09101e';c.fillRect(x-4,y-4,366,30);c.strokeStyle='#aab8d6';c.lineWidth=2;c.strokeRect(x-4,y-4,366,30);c.fillStyle='#34405a';c.fillRect(x,y,358,22);c.fillStyle=color;const w=358*hp/100;c.fillRect(flip?x+358-w:x,y,w,22);}
+function healthColor(ratio) {
+  // Red, orange, yellow and light green at 0%, 25%, 50% and 100%.
+  const stops = [[255, 48, 63], [255, 138, 38], [255, 226, 60], [80, 255, 112]];
+  const position = ratio <= 0.5 ? ratio * 4 : 2 + (ratio - 0.5) * 2;
+  const i = Math.min(2, Math.floor(position));
+  const rgb = stops[i].map((v, channel) =>
+    Math.round(v + (stops[i + 1][channel] - v) * (position - i)));
+  return rgb.join(',');
+}
+
+// Online snapshots replace fighter objects, so keep the visual state per side.
+const damageTrails = [{}, {}];
+
+function damageTrailRatio(trail, ratio, now) {
+  const holdMs = 180, shrinkMs = 450;
+  if (trail.target == null || ratio > trail.target || game.state === 'countdown') {
+    trail.from = trail.target = ratio;
+    trail.start = now;
+    return ratio;
+  }
+
+  const t = Math.max(0, Math.min(1, (now - trail.start - holdMs) / shrinkMs));
+  const progress = t * t * (3 - 2 * t);
+  const edge = trail.from + (trail.target - trail.from) * progress;
+  if (ratio < trail.target) {
+    // Resume from the visible edge when another hit lands mid-animation.
+    trail.from = edge;
+    trail.target = ratio;
+    trail.start = now;
+  }
+  return edge;
+}
+
+function drawHealthBar(x, y, fighter, now, flip = false) {
+  const c = game.ctx;
+  const ratio = Math.max(0, Math.min(1, fighter.hp / fighter.stats.maxHp));
+  const width = 348, height = 22;
+  c.save();
+  c.translate(x + (flip ? width : 10), y);
+  c.scale(flip ? -1 : 1, 1);
+  // Shear both the frame and fill so the moving edge stays parallel to the ends.
+  c.transform(1, 0, -10 / height, 1, 0, 0);
+  c.beginPath();
+  c.moveTo(0, 0);
+  c.lineTo(width, 0);
+  c.lineTo(width, height / 2);
+  c.lineTo(width / 2, height / 2);
+  c.lineTo(width / 2, height);
+  c.lineTo(0, height);
+  c.closePath();
+
+  c.lineJoin = 'round';
+  c.strokeStyle = '#aab8d6';
+  c.lineWidth = 8;
+  c.stroke();
+  c.strokeStyle = '#09101e';
+  c.lineWidth = 5;
+  c.stroke();
+  c.clip();
+  const filled = width * ratio;
+  // Keep the dark track behind only the missing HP so the arena shows through.
+  c.fillStyle = 'rgba(18, 30, 51, 0.74)';
+  c.fillRect(filled, 0, width - filled, height);
+
+  const edge = damageTrailRatio(damageTrails[flip ? 1 : 0], ratio, now);
+  if (edge > ratio) {
+    c.fillStyle = '#ff5329';
+    c.fillRect(filled, 0, width * (edge - ratio), height);
+  }
+
+  const rgb = healthColor(ratio);
+  const tint = c.createLinearGradient(0, 0, 0, height);
+  tint.addColorStop(0, 'rgba(' + rgb + ',0.9)');
+  tint.addColorStop(0.5, 'rgba(' + rgb + ',0.85)');
+  tint.addColorStop(1, 'rgba(' + rgb + ',0.76)');
+  c.fillStyle = tint;
+  c.fillRect(0, 0, filled, height);
+  const gloss = c.createLinearGradient(0, 0, 0, height / 2);
+  gloss.addColorStop(0, 'rgba(255,255,255,0.35)');
+  gloss.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = gloss;
+  c.fillRect(0, 0, filled, height / 2);
+  c.restore();
+}
 
 function drawPlayerMarker(c, fighter, spriteTop) {
   if (fighter.ghost) return;
@@ -268,6 +351,44 @@ export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(
   drawPlayerMarker(c, f, -137);
   c.restore();}
 
+function drawEnergyBar(c, x, energy, flip = false) {
+  const cellWidth = 106, height = 12, gap = 8;
+  c.save();
+  c.translate(x, 74);
+  c.scale(flip ? -1 : 1, 1);
+  c.transform(1, 0, -0.5, 1, 6, 0);
+  const tint = c.createLinearGradient(0, 0, 2 * cellWidth + gap, 0);
+  tint.addColorStop(0, '#30baff');
+  tint.addColorStop(0.5, '#9257ff');
+  tint.addColorStop(1, '#ff62c4');
+  for (let i = 0; i < 2; i++) {
+    const start = i * (cellWidth + gap);
+    const charge = Math.max(0, Math.min(1, energy / 50 - i));
+    c.fillStyle = 'rgba(13, 21, 45, 0.82)';
+    c.fillRect(start, 0, cellWidth, height);
+    if (charge > 0) {
+      c.fillStyle = tint;
+      c.fillRect(start, 0, cellWidth * charge, height);
+      c.fillStyle = 'rgba(255,255,255,0.24)';
+      c.fillRect(start, 0, cellWidth * charge, 3);
+    }
+    c.strokeStyle = charge === 1 ? '#fff0ff' : '#7989ad';
+    c.shadowColor = '#cb73ff';
+    c.shadowBlur = charge === 1 ? 6 : 0;
+    c.lineWidth = charge === 1 ? 2 : 1;
+    c.strokeRect(start, 0, cellWidth, height);
+    c.shadowBlur = 0;
+  }
+  c.restore();
+
+  c.save();
+  c.font = 'bold 12px system-ui';
+  c.textAlign = flip ? 'right' : 'left';
+  c.fillStyle = '#d0deff';
+  c.fillText('ENERGY', x + (flip ? -236 : 236), 85);
+  c.restore();
+}
+
 function drawCombo(c, fighter, x, align, now) {
   const durationMs = 250;
   const remaining = fighter.comboHitAt == null ? 0 :
@@ -276,7 +397,7 @@ function drawCombo(c, fighter, x, align, now) {
   c.font = `bold ${size}px system-ui`;
   c.textAlign = align;
   c.fillStyle = fighter.color;
-  c.fillText('COMBO ' + comboCount(fighter), x, 87 + (size - 16) / 2);
+  c.fillText('COMBO ' + comboCount(fighter), x, 115 + (size - 16) / 2);
 }
 
 function drawEnemyGoal(c) {
@@ -379,12 +500,16 @@ export function draw(){const c=game.ctx;c.save();c.clearRect(0,0,game.W,game.H);
   drawItems(c);
   for (const p of game.particles) if (p.ghost) drawF(p);
   drawF(game.player);drawF(game.cpu);drawCutlets(c);drawSoundWaves(c);drawEnemyGoal(c);drawHitParticles(c, game.particles);
-  c.restore();bar(35,40,100*game.player.hp/game.player.stats.maxHp,'#35d9f3');bar(567,40,100*game.cpu.hp/game.cpu.stats.maxHp,'#ff547b',true);
+  c.restore();
   const now = performance.now();
+  drawHealthBar(35, 40, game.player, now);
+  drawHealthBar(567, 40, game.cpu, now, true);
+  drawEnergyBar(c, 35, game.player.energy);
+  drawEnergyBar(c, 925, game.cpu.energy, true);
   drawCombo(c, game.player, 35, 'left', now);
   drawCombo(c, game.cpu, 925, 'right', now);
   c.textAlign='left';
-  c.font='bold 17px system-ui';c.fillStyle='#e9f4ff';c.fillText(game.mode==='knockout'?'PLAYER　擊殺 '+game.kills.player:game.onlineSide ? (game.onlineSide==='player'?'P1 · 你':'P1') : 'PLAYER',35,30);c.textAlign='right';c.fillText(game.mode==='knockout'?'CPU　擊殺 '+game.kills.cpu:game.onlineSide ? (game.onlineSide==='cpu'?'P2 · 你':'P2') : 'CPU',925,30);c.textAlign='center';c.fillStyle='#0a1327';c.fillRect(447,20,66,68);c.strokeStyle='#e8b85a';c.strokeRect(447,20,66,68);c.fillStyle='#ffd17a';c.font='bold 35px system-ui';c.fillText(Math.ceil(game.clock),480,66);c.textAlign='left';c.font='bold 12px system-ui';c.fillStyle='#a8d7ef';c.fillText('ENERGY',35,105);c.fillText('ENERGY',567,105);c.fillStyle='#26344f';c.fillRect(35,112,220,9);c.fillRect(567,112,220,9);c.fillStyle='#f4c95d';c.fillRect(35,112,220*game.player.energy/100,9);c.fillRect(567,112,220*game.cpu.energy/100,9);c.textAlign='center';
+  c.font='bold 17px system-ui';c.fillStyle='#e9f4ff';c.fillText(game.mode==='knockout'?'PLAYER　擊殺 '+game.kills.player:game.onlineSide ? (game.onlineSide==='player'?'P1 · 你':'P1') : 'PLAYER',35,30);c.textAlign='right';c.fillText(game.mode==='knockout'?'CPU　擊殺 '+game.kills.cpu:game.onlineSide ? (game.onlineSide==='cpu'?'P2 · 你':'P2') : 'CPU',925,30);c.textAlign='center';c.fillStyle='#0a1327';c.fillRect(447,20,66,68);c.strokeStyle='#e8b85a';c.strokeRect(447,20,66,68);c.fillStyle='#ffd17a';c.font='bold 35px system-ui';c.fillText(Math.ceil(game.clock),480,66);
   const counting = game.state === 'countdown';
   if (counting || (game.state === 'playing' && game.openingRemaining > -0.65)) {
     const label = counting ? String(Math.ceil(game.openingRemaining)) : 'fight';
