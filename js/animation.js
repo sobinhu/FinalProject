@@ -1,3 +1,4 @@
+import { practiceArena } from './practice-arena.js';
 import { itemSize, previewDuration, sparkLifetime } from './items.js';
 import { game, platforms } from './state.js';
 
@@ -356,19 +357,9 @@ function drawHitParticles(c, particles) {
 }
 
 function drawArena(c) {
-  const image = game.practiceBackground;
-  if (game.mode === 'practice' && !game.onlineSide && game.state !== 'menu' && image?.complete && image.naturalWidth) {
-    const groundRatio = Number(image.dataset.groundRatio);
-    let scale = Math.max(game.W / image.naturalWidth, game.H / image.naturalHeight);
-    if (groundRatio > 0 && groundRatio < 1) {
-      // Cover the canvas above and below the painted platform.
-      scale = Math.max(scale, game.GROUND / (image.naturalHeight * groundRatio),
-        (game.H - game.GROUND) / (image.naturalHeight * (1 - groundRatio)));
-    }
-    const width = image.naturalWidth * scale;
-    const height = image.naturalHeight * scale;
-    const top = groundRatio > 0 && groundRatio < 1 ? game.GROUND - height * groundRatio : (game.H - height) / 2;
-    c.drawImage(image, (game.W - width) / 2, top, width, height);
+  const arena = practiceArena(game);
+  if (arena) {
+    c.drawImage(game.practiceBackground, arena.left, arena.top, arena.width, arena.height);
     return;
   }
   const bg=c.createLinearGradient(0,0,0,game.H);bg.addColorStop(0,'#0d1839');bg.addColorStop(1,'#25325a');c.fillStyle=bg;c.fillRect(0,0,game.W,game.H);c.fillStyle='#24365c';for(let i=0;i<15;i++){const x=i*74-20,h=80+(i*53)%150;c.fillRect(x,game.GROUND-90-h,58,h+90);c.fillStyle='#ffd27755';for(let j=0;j<5;j++)c.fillRect(x+12+(j%2)*22,game.GROUND-90-h+20+Math.floor(j/2)*38,9,17);c.fillStyle='#24365c';}if(game.mode==='knockout' && game.state!=='menu'){

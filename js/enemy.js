@@ -1,3 +1,4 @@
+import { practiceArena } from './practice-arena.js';
 import { jump, platforms } from './player.js';
 import { attack, moveData } from './combat.js';
 import { itemSize } from './items.js';
@@ -40,12 +41,13 @@ function approach(game, goal) {
   const knockout = game.mode === 'knockout';
   // Fighters collect items with their entire body, while platform heights use foot coordinates.
   const desiredFootY = goal.drop ? goal.y + cpu.h + itemSize / 2 : goal.y;
-  if (knockout) {
-    targetX = clamp(targetX, floor.left + 12, floor.right - 12);
-    const destination = !goal.drop && platforms.find(p => p !== floor && p.y === goal.y &&
+  if (knockout) targetX = clamp(targetX, floor.left + 12, floor.right - 12);
+  const ledges = knockout ? platforms : practiceArena(game)?.ledges;
+  if (ledges) {
+    const destination = !goal.drop && ledges.find(p => p !== floor && p.y === goal.y &&
       game.player.x >= p.left && game.player.x <= p.right);
     if (destination) targetX = clamp(targetX, destination.left + 8, destination.right - 8);
-    const ledge = platforms.find(p => p !== floor && cpu.grounded && cpu.y === p.y && cpu.x >= p.left && cpu.x <= p.right);
+    const ledge = ledges.find(p => p !== floor && cpu.grounded && cpu.y === p.y && cpu.x >= p.left && cpu.x <= p.right);
     if (ledge && goal.y > ledge.y + (goal.drop ? itemSize / 2 : 55) && targetX >= ledge.left && targetX <= ledge.right) {
       targetX = cpu.x < (ledge.left + ledge.right) / 2 ? ledge.left - 16 : ledge.right + 16;
     }

@@ -1,3 +1,5 @@
+import { practiceArena } from './practice-arena.js';
+
 export const platforms = [
   {left: 220, right: 390, y: 343},
   {left: 570, right: 740, y: 343},
@@ -7,8 +9,8 @@ export const platforms = [
 import { isDodgeSpecial, moveData } from './combat.js';
 import { characters, defaultStats } from './characters.js';
 
-const JUMP_SPEED = 635;
-const GRAVITY = 1550;
+const JUMP_SPEED = 615;
+const GRAVITY = 1060;
 const JUMP_HEIGHT = JUMP_SPEED ** 2 / (2 * GRAVITY);
 
 export function fighter(game, x, color, accent, isCPU, characterId) {
@@ -50,15 +52,15 @@ export function updateF(game, f, dt) {
   f.x += f.vx * dt;
   f.vy += GRAVITY * dt;
   f.y+=f.vy*dt;
-  let landingY;
-  if (game.mode === 'knockout') {
-    const landing = platforms.find(p => f.x >= p.left && f.x <= p.right &&
-      previousY <= p.y && f.y >= p.y && f.vy >= 0);
-    landingY = landing?.y;
-    if (!landing && f.y >= game.GROUND + JUMP_HEIGHT) f.falling = true;
-  } else {
-    f.x = Math.max(38, Math.min(game.W-38, f.x));
-    if (f.y >= game.GROUND) landingY = game.GROUND;
+  const knockout = game.mode === 'knockout';
+  if (!knockout) f.x = Math.max(38, Math.min(game.W - 38, f.x));
+  const ledges = knockout ? platforms : practiceArena(game)?.ledges;
+  const landing = ledges?.find(p => f.x >= p.left && f.x <= p.right &&
+    previousY <= p.y && f.y >= p.y && f.vy >= 0);
+  let landingY = landing?.y;
+  if (!landing) {
+    if (knockout && f.y >= game.GROUND + JUMP_HEIGHT) f.falling = true;
+    if (!knockout && f.y >= game.GROUND) landingY = game.GROUND;
   }
   f.grounded = landingY !== undefined;
   if (f.grounded) {
