@@ -46,9 +46,10 @@ function drawSoundWaves(c) {
 
 function drawCutlets(c) {
   for (const shot of game.cutlets ?? []) {
+    if (shot.delay > 0) continue;
     const image = thrownFood[shot.kind ?? 'cutlet'];
     if (!image?.complete || !image.naturalWidth) continue;
-    const width = shot.kind === 'hotpot' ? 120 : 40;
+    const width = shot.kind === 'hotpot' ? 102 : 40;
     const height = width * image.naturalHeight / image.naturalWidth;
     c.save();
     c.translate(shot.x, shot.y);

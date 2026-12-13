@@ -62,8 +62,8 @@ export function updateMatch(game, dt, controlFighters){
     sampleTrail(game, f);
     const move=moveData(f.action);
     const active = f.action === 'kick' && characters[f.characterId]?.throwsCutlet ? move.duration / 2 : move?.active;
-    const throwPot = f.action === 'special' && characters[f.characterId]?.specialEffect === 'hotpot';
-    const ready = throwPot ? actionFrame(f, 3) >= 1 : f.actionTime <= active;
+    const foodThrow = characters[f.characterId]?.specialEffect === 'hotpot';
+    const ready = foodThrow ? actionFrame(f, 3) >= 1 : f.actionTime <= active;
     if(move && f.actionTime > 0 && !f.attackDone && ready){
       if(game.mode==='knockout' && f.hp===0)continue;
       hit(game,f,f===p?c:p);

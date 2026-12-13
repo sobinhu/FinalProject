@@ -31,7 +31,7 @@ export const characters = {
   },
   tongshen: {
     name: '統神', stats: { ...defaultStats, attack: 10, defense: 8 }, size: niulaiStyle.size, sourceHeight: 1536,
-    kickReach: throwReach, specialEffect: 'hotpot', specialReach: 250
+    animateKick: true, kickReach: throwReach, specialEffect: 'hotpot', specialReach: 250
   }
 };
 
@@ -45,8 +45,8 @@ export const spritePaths={
   tongshen: {
     idle: tongRoot + '/統神待機 (1).png',
     jump: tongRoot + '/統神_jump (1).png',
-    kick: [tongRoot + '/統神atk.png'],
-    special: [1, 2, 3].map(i => tongRoot + '/統神大招' + i + '.png')
+    kick: [1, 2, 3].map(i => tongRoot + '/統神大招' + i + '.png'),
+    special: [tongRoot + '/統神atk.png']
   },
   chaoge: {
     idle: chaoRoot + '/超哥_待機.png',

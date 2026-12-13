@@ -4,7 +4,7 @@ import { characters } from './characters.js';
 
 export const pixelationDuration = 4;
 const weakenedAttackScale = 0.6;
-const potHalfWidth = 46;
+const potHalfWidth = 39;
 const knockoutMultiplier = 2.7;
 const MOVES={
   kick:{duration:.36,cooldown:.68,reach:112,active:.21,knockback:310},
@@ -60,21 +60,32 @@ export function attack(game,f,type) {
 
 function throwHotpotFood(game, fighter, target, reach) {
   const owner = fighter.isCPU ? 'cpu' : 'player';
-  const pot = fighter.action === 'special';
-  const count = pot ? 1 : 3 + Math.floor(Math.random() * 3);
-  const first = Math.random() < 0.5 ? 0 : 1;
   const face = fighter.face;
-  const volley = game.clock;
-  for (let i = 0; i < count; i++) {
-    const spread = pot ? 0 : i / (count - 1) - 0.5;
-    const offset = pot ? 32 : 48;
+  const halfTarget = target.w / 2;
+  if (fighter.action === 'kick') {
+    const offset = 32;
     game.cutlets.push({
-      owner, face, volley, kind: pot ? 'hotpot' : ['tofu', 'duckBlood'][(i + first) % 2],
-      x: fighter.x + offset * face, y: fighter.y - (pot ? 132 : 107) + spread * 64,
-      remaining: pot ? reach - offset - potHalfWidth - target.w / 2 : reach,
-      slope: pot ? 0.32 : 0.12 + spread * 0.32,
-      rotation: spread, opacity: 1
+      owner, face, kind: 'hotpot', x: fighter.x + offset * face, y: fighter.y - 132,
+      remaining: reach - offset - potHalfWidth - halfTarget,
+      slope: 0.32, rotation: 0, opacity: 1
     });
+    return;
+  }
+
+  const offset = 48;
+  const first = Math.random() < 0.5 ? 0 : 1;
+  for (let wave = 0; wave < 3; wave++) {
+    const count = 3 + Math.floor(Math.random() * 2);
+    for (let i = 0; i < count; i++) {
+      const spread = i / (count - 1) - 0.5;
+      game.cutlets.push({
+        owner, face, volley: game.clock, delay: wave * 0.1, spread,
+        kind: (i + first + wave) % 2 === 0 ? 'tofu' : 'duckBlood',
+        x: fighter.x + offset * face, y: fighter.y - 107 + spread * 64,
+        remaining: reach - offset - 16 - halfTarget,
+        slope: 0.12 + spread * 0.42, rotation: spread, opacity: 1
+      });
+    }
   }
 }
 
@@ -191,12 +202,27 @@ export function updateCutlets(game, dt) {
     if (shot.remaining > 0 && game.state === 'playing') {
       const owner = game[shot.owner];
       const target = shot.owner === 'player' ? game.cpu : game.player;
+      let flightTime = dt;
+      if (shot.delay > 0) {
+        if (owner.action !== 'special' || owner.falling) {
+          shot.opacity = 0;
+          continue;
+        }
+        // Start counting from the first wave's release, after this tick's clock update.
+        const elapsed = shot.volley - game.clock;
+        if (elapsed + 1e-9 < shot.delay) continue;
+        flightTime = Math.max(0, elapsed - shot.delay);
+        shot.delay = 0;
+        shot.face = owner.face;
+        shot.x = owner.x + shot.face * 48;
+        shot.y = owner.y - 107 + shot.spread * 64;
+      }
       const pot = shot.kind === 'hotpot';
       const speed = pot ? 475 : 560;
-      const step = Math.min(shot.remaining, speed * dt);
+      const step = Math.min(shot.remaining, speed * flightTime);
       const gap = (target.x - shot.x) * shot.face;
       const radius = target.w / 2 + (pot ? potHalfWidth : 16);
-      const halfHeight = pot ? 39 : 18;
+      const halfHeight = pot ? 33 : 18;
       const touches = !isEvading(target) && !target.falling && target.hp > 0 && gap >= -radius && gap <= step + radius + 1e-9 &&
         shot.y >= target.y - target.h - halfHeight && shot.y <= target.y + halfHeight;
       const travel = touches ? Math.min(step, Math.max(0, gap - radius)) : step;
@@ -206,15 +232,16 @@ export function updateCutlets(game, dt) {
       shot.remaining -= travel;
       if (touches) {
         shot.remaining = 0;
-        // One throw grants damage, combo and energy only once.
+        // The remaining waves stay visible after the first hit.
+        if (shot.struck) continue;
         if (shot.volley != null) {
           for (const other of game.cutlets) {
-            if (other.owner === shot.owner && other.volley === shot.volley) other.remaining = 0;
+            if (other.owner === shot.owner && other.volley === shot.volley) other.struck = true;
           }
         }
-        applyHit(game, owner, target, pot ? 'special' : 'kick', shot.face);
+        applyHit(game, owner, target, shot.volley != null ? 'special' : 'kick', shot.face);
       }
-    } else if (shot.kind !== 'hotpot' || game.state !== 'playing' || game[shot.owner].action !== 'special') {
+    } else if (shot.kind !== 'hotpot' || game.state !== 'playing' || game[shot.owner].action !== 'kick') {
       shot.opacity -= dt / 0.2;
     }
   }
