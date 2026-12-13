@@ -1,6 +1,6 @@
 import { updateCutlets } from './combat.js';
 import { advanceParticles } from './hit-effects.js';
-import { setupPicker, setupBackgroundPicker } from './picker.js';
+import { setupPicker, setupBackgroundPicker, setupKnockoutPicker } from './picker.js';
 import { game } from './state.js';
 import { createMatch, moveFighter, updateMatch } from './match.js';
 import { setupOnline } from './online.js';
@@ -40,6 +40,54 @@ function clearSelectionHint() {
 }
 document.getElementById('open-picker').addEventListener('click', clearSelectionHint);
 
+const mainModes = document.getElementById('main-modes');
+const soloModes = document.getElementById('solo-modes');
+const openSolo = document.getElementById('open-solo');
+const modeOptions = document.querySelector('.mode-options');
+
+function showModePage(solo) {
+  mainModes.hidden = solo;
+  soloModes.hidden = !solo;
+}
+
+function flyButtons(page, outgoing, clicked) {
+  const buttons = [...page.querySelectorAll('button')];
+  const frames = [{ translate: '0px' }, { translate: `${page.offsetWidth * 1.3}px` }];
+  if (!outgoing) frames.reverse();
+  const animations = buttons.map((button, index) => {
+    // The pressed button leaves last, including the smaller back button.
+    const delay = outgoing && button === clicked ? 160 : index * 65;
+    return button.animate(frames, {
+      duration: outgoing ? 320 : 380, delay, fill: 'both',
+      easing: outgoing ? 'ease-in' : 'ease-out'
+    });
+  });
+  return Promise.all(animations.map(animation => animation.finished));
+}
+
+async function switchModePage(solo, clicked) {
+  if (modeOptions.inert || solo === mainModes.hidden) return;
+  clearSelectionHint();
+  modeOptions.inert = true;
+  const outgoing = solo ? mainModes : soloModes;
+  const incoming = solo ? soloModes : mainModes;
+  try {
+    const leaving = await flyButtons(outgoing, true, clicked);
+    showModePage(solo);
+    leaving.forEach(animation => animation.cancel());
+    const arriving = await flyButtons(incoming, false);
+    arriving.forEach(animation => animation.cancel());
+  } finally {
+    modeOptions.inert = false;
+    if (document.activeElement === document.body) {
+      (solo ? document.getElementById('start-knockout') : openSolo).focus({ preventScroll: true });
+    }
+  }
+}
+
+openSolo.addEventListener('click', event => switchModePage(true, event.currentTarget));
+document.getElementById('back-to-modes').addEventListener('click', event => switchModePage(false, event.currentTarget));
+
 function startMode(mode){
   if (!game.selectedCharacter) {
     clearTimeout(hintTimer);
@@ -56,7 +104,7 @@ function startMode(mode){
     openBackgroundPicker();
     return;
   }
-  startLocalMatch(mode);
+  openKnockoutPicker();
 }
 
 function startLocalMatch(mode) {
@@ -66,6 +114,7 @@ function startLocalMatch(mode) {
 }
 
 function returnToMenu(){
+  showModePage(false);
   game.keys.clear();
   game.player=null;game.cpu=null;game.particles=[];game.state='menu';
   returnButton.hidden=true;
@@ -101,6 +150,7 @@ targetToggle.addEventListener('change', () => {
 const online = setupOnline(returnToMenu);
 setupInput(()=>{ if(game.state!=='menu')reset(); }, online);
 setupPicker();
+const openKnockoutPicker = setupKnockoutPicker(() => startLocalMatch('knockout'));
 const openBackgroundPicker = setupBackgroundPicker(() => startLocalMatch('practice'));
 for(const mode of ['online','knockout','practice']){
   document.getElementById('start-'+mode).addEventListener('click',()=>startMode(mode));

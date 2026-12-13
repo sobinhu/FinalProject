@@ -1,4 +1,4 @@
-import { platforms } from './player.js';
+import { knockoutArena } from './knockout-arena.js';
 
 export const itemSize = 40;
 export const itemIntervals = { hp: 30, energy: 25 };
@@ -13,6 +13,7 @@ export function updateItems(game, dt) {
     if (remaining > previewDuration + 1e-9) continue;
     let spawn = game.itemSpawns[type];
     if (!spawn) {
+      const { platforms } = knockoutArena(game);
       const floor = game.mode === 'knockout'
         ? platforms[Math.floor(Math.random() * platforms.length)]
         : { left: 38, right: game.W - 38, y: game.GROUND };

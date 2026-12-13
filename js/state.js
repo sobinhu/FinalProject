@@ -5,7 +5,5 @@ export const game = {
   keys: new Set(), player: null, cpu: null, particles: [],
   state: 'menu', clock: 90, last: 0, aiTimer: 0, shake: 0, pendingResult: null,
   mode: 'practice', kills: {player: 0, cpu: 0},
-  selectedCharacter: null, practiceBackground: null
+  selectedCharacter: null, practiceBackground: null, knockoutMap: 0
 };
-
-export { platforms } from './player.js';

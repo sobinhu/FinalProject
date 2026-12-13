@@ -1,4 +1,4 @@
-#open-picker, .selection-picker button {
+.selection-picker button {
   border: 1px solid #537597;
   background: #152a44;
   color: #ecf6ff;
@@ -7,13 +7,6 @@
   font: inherit;
   font-weight: 700;
   cursor: pointer;
-}
-#open-picker {
-  grid-column: 1;
-  grid-row: 2;
-  justify-self: start;
-  font-size: clamp(18px, 2vw, 22px);
-  padding: .8em 1.25em;
 }
 #selection-hint {
   position: absolute;
@@ -33,7 +26,6 @@
   font-weight: 700;
   box-shadow: 0 6px 20px #0006;
 }
-#selected-name { display: block; margin-top: .2em; color: #8fe2ef; text-align: left; }
 .selection-picker {
   width: min(780px, 94vw);
   max-height: 92dvh;
@@ -78,13 +70,19 @@
 .picker-position { font-variant-numeric: tabular-nums; }
 .selection-picker .picker-carousel button:hover { background: #22506c; }
 .selection-picker .picker-confirm { background: #f1c467; color: #11233b; }
-@media (max-width: 620px) {
-  .main-menu { grid-template-columns: auto 1fr; grid-template-rows: auto 1fr; padding: 14px; }
-  .menu-copy { grid-column: 1 / -1; }
-  .mode-options { grid-column: 2; grid-row: 2; justify-self: end; }
-  .mode-options .practice-button { min-width: 0; padding: 12px; }
-}
-
 .background-slide { flex: 0 0 100%; min-width: 0; }
 .background-slide img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; }
 .selection-picker .picker-carousel button:disabled { opacity: .35; cursor: default; }
+
+#knockout-picker .background-slide { position: relative; }
+#knockout-picker canvas { border-radius: 12px; }
+#knockout-picker strong {
+  position: absolute;
+  top: 5%;
+  left: 4%;
+  padding: .4em .85em;
+  background: #08152dcc;
+  border-left: 3px solid #4de5ff;
+  font-size: clamp(14px, 2vw, 22px);
+  letter-spacing: .12em;
+}

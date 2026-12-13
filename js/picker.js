@@ -1,5 +1,6 @@
 import { characters, spritePaths } from './characters.js';
 import { moveData } from './combat.js';
+import { knockoutMaps, drawKnockoutArena, islandMap } from './knockout-arena.js';
 import { game } from './state.js';
 
 function setupCarousel(dialog, slides, names) {
@@ -58,7 +59,7 @@ function setupCarousel(dialog, slides, names) {
 export function setupPicker() {
   const dialog = document.getElementById('fighter-picker');
   const template = document.getElementById('fighter-slide');
-  const menu = document.getElementById('main-menu');
+  const menuPortrait = document.getElementById('menu-portrait');
   const selectedName = document.getElementById('selected-name');
   const fields = [
     ['攻擊', 'attack', ''],
@@ -93,14 +94,11 @@ export function setupPicker() {
 
   const carousel = setupCarousel(dialog, slides, ids.map(id => characters[id].name));
   function updateMenu() {
-    const character = characters[game.selectedCharacter];
-    const menuBackground = character?.menuBackground;
-    selectedName.textContent = character?.name ?? '尚未選擇';
-    if (menuBackground) {
-      menu.style.setProperty('--fighter-background', `url("${menuBackground}")`);
-    } else {
-      menu.style.removeProperty('--fighter-background');
-    }
+    const index = ids.indexOf(game.selectedCharacter);
+    selectedName.textContent = characters[game.selectedCharacter]?.name ?? '';
+    // Reuse the idle sprite and orientation shown in the picker.
+    menuPortrait.replaceChildren();
+    if (index >= 0) menuPortrait.append(slides[index].querySelector('img').cloneNode());
   }
   updateMenu();
   document.getElementById('open-picker').addEventListener('click', () => {
@@ -122,4 +120,37 @@ export function setupBackgroundPicker(startPractice) {
     startPractice();
   });
   return () => carousel.open(images.indexOf(game.practiceBackground));
+}
+
+export function setupKnockoutPicker(startKnockout) {
+  const dialog = document.getElementById('knockout-picker');
+  for (const image of document.querySelectorAll('#background-picker img[data-knockout]')) {
+    knockoutMaps.push(islandMap(image));
+  }
+  const slides = knockoutMaps.map((map, index) => {
+    const slide = document.createElement('div');
+    slide.className = 'background-slide';
+    const preview = document.createElement('canvas');
+    preview.width = 960;
+    preview.height = 540;
+    preview.dataset.map = index;
+    preview.setAttribute('aria-label', map.name);
+    const caption = document.createElement('strong');
+    caption.textContent = map.name;
+    slide.append(preview, caption);
+    return slide;
+  });
+  const carousel = setupCarousel(dialog, slides, knockoutMaps.map(map => map.name));
+  // Cloned canvases start blank. Paint the two wraparound slides as well.
+  for (const canvas of dialog.querySelectorAll('canvas')) {
+    const map = knockoutMaps[canvas.dataset.map];
+    const paint = () => drawKnockoutArena(canvas.getContext('2d'), map);
+    paint();
+    if (map.image && !map.image.complete) map.image.addEventListener('load', paint, { once: true });
+  }
+  carousel.onConfirm(index => {
+    game.knockoutMap = index;
+    startKnockout();
+  });
+  return () => carousel.open(game.knockoutMap);
 }

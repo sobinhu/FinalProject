@@ -1,12 +1,18 @@
 import { practiceArena } from './practice-arena.js';
 import { itemSize, previewDuration, sparkLifetime } from './items.js';
-import { game, platforms } from './state.js';
+import { drawCity, drawKnockoutArena, knockoutArena } from './knockout-arena.js';
+import { game } from './state.js';
 
 import { drawLightningWhip, drawParalysis } from './lightning-whip.js';
 import { drawNiulaiSpecial } from './niulai-effects.js';
 import { actionFrame, comboCount, isEvading, moveData, pixelationDuration, soundWaveRadius } from './combat.js';
 import { characters, spritePaths } from './characters.js';
 const loadImage=path=>{const image=new Image();image.src=path;return image};
+const portraits = Object.fromEntries(Object.entries(characters).map(([id, { name }]) => {
+  const folder = id === 'stickman' ? id : name;
+  return [id, loadImage(`./assets/images/characters/${folder}/${name}頭像.png`)];
+}));
+
 const thrownFood = {
   cutlet: loadImage('./assets/images/items/雞排素材.png'),
   tofu: loadImage('./assets/images/items/豆腐.png'),
@@ -151,7 +157,7 @@ function damageTrailRatio(trail, ratio, now) {
 function drawHealthBar(x, y, fighter, now, flip = false) {
   const c = game.ctx;
   const ratio = Math.max(0, Math.min(1, fighter.hp / fighter.stats.maxHp));
-  const width = 348, height = 22;
+  const width = healthBarWidth - 10, height = 22;
   c.save();
   c.translate(x + (flip ? width : 10), y);
   c.scale(flip ? -1 : 1, 1);
@@ -483,17 +489,48 @@ function drawArena(c) {
     c.drawImage(game.practiceBackground, arena.left, arena.top, arena.width, arena.height);
     return;
   }
-  const bg=c.createLinearGradient(0,0,0,game.H);bg.addColorStop(0,'#0d1839');bg.addColorStop(1,'#25325a');c.fillStyle=bg;c.fillRect(0,0,game.W,game.H);c.fillStyle='#24365c';for(let i=0;i<15;i++){const x=i*74-20,h=80+(i*53)%150;c.fillRect(x,game.GROUND-90-h,58,h+90);c.fillStyle='#ffd27755';for(let j=0;j<5;j++)c.fillRect(x+12+(j%2)*22,game.GROUND-90-h+20+Math.floor(j/2)*38,9,17);c.fillStyle='#24365c';}if(game.mode==='knockout' && game.state!=='menu'){
-  for(const p of platforms){
-    const width=p.right-p.left;
-    c.fillStyle='#18263f';
-    c.fillRect(p.left,p.y,width,16);
-    c.fillStyle='#689bbc';
-    c.fillRect(p.left,p.y+12,width,3);
-    c.fillStyle='#8defff';
-    c.fillRect(p.left,p.y,width,3);
+  if (game.mode === 'knockout' && game.state !== 'menu') {
+    drawKnockoutArena(c, knockoutArena(game));
+    return;
   }
-}else{c.fillStyle='#17243d';c.fillRect(0,game.GROUND,game.W,game.H-game.GROUND);c.strokeStyle='#536f9c';c.lineWidth=2;c.beginPath();c.moveTo(0,game.GROUND);c.lineTo(game.W,game.GROUND);c.stroke();for(let i=0;i<14;i++){c.strokeStyle='#314664';c.beginPath();c.moveTo(i*80,game.GROUND);c.lineTo(480+(i-7)*140,game.H);c.stroke();}}
+  drawCity(c);
+  c.fillStyle='#17243d';c.fillRect(0,game.GROUND,game.W,game.H-game.GROUND);c.strokeStyle='#536f9c';c.lineWidth=2;c.beginPath();c.moveTo(0,game.GROUND);c.lineTo(game.W,game.GROUND);c.stroke();for(let i=0;i<14;i++){c.strokeStyle='#314664';c.beginPath();c.moveTo(i*80,game.GROUND);c.lineTo(480+(i-7)*140,game.H);c.stroke();}
+}
+
+const healthBarWidth = 336;
+
+function drawFighterHud(c, fighter, now, flip = false) {
+  const portrait = portraits[fighter.characterId];
+  const size = 56;
+  const x = flip ? game.W - 14 - size : 14;
+  const y = 53 - size / 2;
+  const anchor = flip ? x - 12 : x + size + 12;
+  c.save();
+  c.fillStyle = '#09101e';
+  c.fillRect(x - 3, y - 3, size + 6, size + 6);
+  if (portrait?.complete && portrait.naturalWidth) {
+    c.imageSmoothingEnabled = true;
+    c.imageSmoothingQuality = 'high';
+    c.drawImage(portrait, x, y, size, size);
+  }
+  c.strokeStyle = fighter.color;
+  c.lineWidth = 2;
+  c.strokeRect(x - 1, y - 1, size + 2, size + 2);
+
+  drawHealthBar(flip ? anchor - healthBarWidth : anchor, 40, fighter, now, flip);
+  drawEnergyBar(c, anchor, fighter.energy, flip);
+  const align = flip ? 'right' : 'left';
+  drawCombo(c, fighter, anchor, align, now);
+  const side = flip ? 'cpu' : 'player';
+  const label = flip ? 'CPU' : 'PLAYER';
+  let title = label;
+  if (game.mode === 'knockout') title += '　擊殺 ' + game.kills[side];
+  else if (game.onlineSide) title = (flip ? 'P2' : 'P1') + (game.onlineSide === side ? ' · 你' : '');
+  c.textAlign = align;
+  c.font = 'bold 17px system-ui';
+  c.fillStyle = '#e9f4ff';
+  c.fillText(title, anchor, 30);
+  c.restore();
 }
 
 export function draw(){const c=game.ctx;c.save();c.clearRect(0,0,game.W,game.H);drawArena(c);if(!game.player||!game.cpu){c.restore();return;}c.translate((Math.random()-.5)*game.shake,(Math.random()-.5)*game.shake);
@@ -502,14 +539,9 @@ export function draw(){const c=game.ctx;c.save();c.clearRect(0,0,game.W,game.H);
   drawF(game.player);drawF(game.cpu);drawCutlets(c);drawSoundWaves(c);drawEnemyGoal(c);drawHitParticles(c, game.particles);
   c.restore();
   const now = performance.now();
-  drawHealthBar(35, 40, game.player, now);
-  drawHealthBar(567, 40, game.cpu, now, true);
-  drawEnergyBar(c, 35, game.player.energy);
-  drawEnergyBar(c, 925, game.cpu.energy, true);
-  drawCombo(c, game.player, 35, 'left', now);
-  drawCombo(c, game.cpu, 925, 'right', now);
-  c.textAlign='left';
-  c.font='bold 17px system-ui';c.fillStyle='#e9f4ff';c.fillText(game.mode==='knockout'?'PLAYER　擊殺 '+game.kills.player:game.onlineSide ? (game.onlineSide==='player'?'P1 · 你':'P1') : 'PLAYER',35,30);c.textAlign='right';c.fillText(game.mode==='knockout'?'CPU　擊殺 '+game.kills.cpu:game.onlineSide ? (game.onlineSide==='cpu'?'P2 · 你':'P2') : 'CPU',925,30);c.textAlign='center';c.fillStyle='#0a1327';c.fillRect(447,20,66,68);c.strokeStyle='#e8b85a';c.strokeRect(447,20,66,68);c.fillStyle='#ffd17a';c.font='bold 35px system-ui';c.fillText(Math.ceil(game.clock),480,66);
+  drawFighterHud(c, game.player, now);
+  drawFighterHud(c, game.cpu, now, true);
+  c.textAlign='center';c.fillStyle='#0a1327';c.fillRect(447,20,66,68);c.strokeStyle='#e8b85a';c.strokeRect(447,20,66,68);c.fillStyle='#ffd17a';c.font='bold 35px system-ui';c.fillText(Math.ceil(game.clock),480,66);
   const counting = game.state === 'countdown';
   if (counting || (game.state === 'playing' && game.openingRemaining > -0.65)) {
     const label = counting ? String(Math.ceil(game.openingRemaining)) : 'fight';

@@ -1,11 +1,6 @@
 import { practiceArena } from './practice-arena.js';
 
-export const platforms = [
-  {left: 220, right: 390, y: 343},
-  {left: 570, right: 740, y: 343},
-  {left: 90, right: 870, y: 447}
-];
-
+import { knockoutArena } from './knockout-arena.js';
 import { isDodgeSpecial, moveData } from './combat.js';
 import { characters, defaultStats } from './characters.js';
 
@@ -54,7 +49,7 @@ export function updateF(game, f, dt) {
   f.y+=f.vy*dt;
   const knockout = game.mode === 'knockout';
   if (!knockout) f.x = Math.max(38, Math.min(game.W - 38, f.x));
-  const ledges = knockout ? platforms : practiceArena(game)?.ledges;
+  const ledges = knockout ? knockoutArena(game).platforms : practiceArena(game)?.ledges;
   const landing = ledges?.find(p => f.x >= p.left && f.x <= p.right &&
     previousY <= p.y && f.y >= p.y && f.vy >= 0);
   let landingY = landing?.y;

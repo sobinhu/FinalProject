@@ -14,23 +14,23 @@ const chaoRoot = './assets/images/characters/超哥';
 
 export const characters = {
   stickman: { name: '火柴人', menuBackground: './assets/images/characters/stickman/stickman_背景.png', stats: { ...defaultStats } },
-  niulai: { name: '牛來', menuBackground: './assets/images/characters/牛來/牛來_背景.jpg', ...niulaiStyle, specialReach: 250, stats: { ...defaultStats } },
-  guanzhang: { name: '館長', menuBackground: './assets/images/characters/館長/館長_背景.jpg', stats: { ...defaultStats } },
-  naiwa: { name: '奶蛙', menuBackground: './assets/images/characters/奶蛙/奶蛙背景.png', ...niulaiStyle, stats: { ...defaultStats, specialDamage: 35 }, specialEffect: 'soundWave', specialReach: 219.5 },
+  niulai: { name: '牛來', menuBackground: './assets/images/characters/牛來/牛來_背景.jpg', ...niulaiStyle, specialReach: 250, stats: { ...defaultStats, attack: 12, defense: 7 } },
+  guanzhang: { name: '館長', menuBackground: './assets/images/characters/館長/館長_背景.jpg', stats: { ...defaultStats, attack: 11, defense: 8 } },
+  naiwa: { name: '奶蛙', menuBackground: './assets/images/characters/奶蛙/奶蛙背景.png', ...niulaiStyle, stats: { ...defaultStats, attack: 12, defense: 7, specialDamage: 35 }, specialEffect: 'soundWave', specialReach: 219.5 },
   shanshenbu: {
-    name: '閃身步', menuBackground: './assets/images/characters/閃身步/閃身步_背景.png', ...niulaiStyle, stats: { ...defaultStats, normalAttackEnergy: 15, specialDamage: 0 },
+    name: '閃身步', menuBackground: './assets/images/characters/閃身步/閃身步_背景.png', ...niulaiStyle, stats: { ...defaultStats, attack: 15, defense: 5, normalAttackEnergy: 15, specialDamage: 0 },
     specialEffect: 'dodge', sourceHeight: 1536, animateKick: true, mirroredPoses: ['idle', 'jump']
   },
   mabaoguo: {
-    name: '馬保國', menuBackground: './assets/images/characters/馬保國/馬保國_背景.png', ...niulaiStyle, stats: { ...defaultStats },
+    name: '馬保國', menuBackground: './assets/images/characters/馬保國/馬保國_背景.png', ...niulaiStyle, stats: { ...defaultStats, attack: 11, defense: 5 },
     sourceHeight: 1536, facesLeft: true, specialEffect: 'lightningWhip', specialReach: 250, specialParalysis: 2
   },
   chaoge: {
-    name: '超哥', menuBackground: chaoRoot + '/超哥背景.png', ...niulaiStyle, stats: { ...defaultStats },
+    name: '超哥', menuBackground: chaoRoot + '/超哥背景.png', ...niulaiStyle, stats: { ...defaultStats, attack: 9, defense: 5 },
     sourceHeight: 1536, animateKick: true, throwsCutlet: true, kickReach: throwReach
   },
   tongshen: {
-    name: '統神', stats: { ...defaultStats }, size: niulaiStyle.size, sourceHeight: 1536,
+    name: '統神', stats: { ...defaultStats, attack: 10, defense: 8 }, size: niulaiStyle.size, sourceHeight: 1536,
     kickReach: throwReach, specialEffect: 'hotpot', specialReach: 250
   }
 };

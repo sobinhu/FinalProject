@@ -1,3 +1,4 @@
+import { characters, spritePaths } from './characters.js';
 import { game } from './state.js';
 import { productionServer } from './online-config.js';
 
@@ -5,6 +6,11 @@ export function setupOnline(returnToMenu) {
   const lobby = document.querySelector('#lobby');
   const form = document.querySelector('#room-form');
   const status = document.querySelector('#room-status');
+  const actions = lobby.querySelector('#room-actions');
+  const code = lobby.querySelector('#room-code');
+  const number = lobby.querySelector('#room-number');
+  const back = lobby.querySelector('#close-lobby');
+  const title = lobby.querySelector('#lobby-title');
   const restart = document.querySelector('#restart');
   const held = new Set();
   let socket = null;
@@ -13,38 +19,65 @@ export function setupOnline(returnToMenu) {
   let offlineControls;
 
   function leave() {
-    const previous = socket;
-    socket = null;
-    previous?.close();
+    disconnect();
     held.clear();
     finished = false;
-    game.onlineSide = null;
     restart.textContent = '重新開始 ↻';
     if (offlineControls !== undefined) footer.innerHTML = offlineControls;
     lobby.close();
     returnToMenu();
   }
 
-  function message(text) {
+  function showPage(page, text = '', roomCode = '') {
+    lobby.dataset.page = page;
+    actions.hidden = page !== 'home';
+    form.hidden = page !== 'join';
+    number.hidden = !roomCode;
+    number.querySelector('strong').textContent = roomCode;
+    title.textContent = { home: '線上對戰', join: '加入房間', host: '建立房間', joining: '加入房間' }[page];
+    if (page === 'host') {
+      const id = game.selectedCharacter;
+      const background = characters[id].menuBackground;
+      lobby.style.setProperty('--room-art', `url("${background || spritePaths[id].idle}")`);
+      lobby.style.setProperty('--art-size', background ? 'cover' : 'auto 90%');
+      if (roomCode) title.textContent = characters[id].name;
+    }
     status.textContent = text;
-    form.hidden = false;
+    back.textContent = page === 'home' ? '返回主畫面' : page === 'host' && roomCode ? '離開房間' : '返回上一層';
     if (!lobby.open) lobby.showModal();
+    if (page === 'join') { code.focus(); code.select(); }
+    else if (page === 'home') actions.querySelector('button').focus();
+    else back.focus();
+  }
+
+  function goBack() {
+    if (lobby.dataset.page === 'home') return leave();
+    disconnect();
+    showPage('home');
+  }
+
+  function disconnect() {
+    const previous = socket;
+    socket = null;
+    previous?.close();
+    game.onlineSide = null;
   }
 
   function connect(type) {
+    if (socket) return;
+    const retryPage = type === 'join' ? 'join' : 'home';
     const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
     const endpoint = local ? 'ws://' + location.hostname + ':3001' : productionServer;
-    if (!endpoint) return message('線上伺服器尚未設定，請先填入 Render 網址。');
+    if (!endpoint) return showPage(retryPage, '線上伺服器尚未設定，請先填入 Render 網址。');
     let current;
     try {
       current = new WebSocket(endpoint.replace(/^http/, 'ws'));
-    } catch { return message('伺服器網址無效，請檢查連線設定。'); }
+    } catch { return showPage(retryPage, '伺服器網址無效，請檢查連線設定。'); }
     socket = current;
-    form.hidden = true;
-    status.textContent = '正在連線，伺服器首次啟動可能需要一分鐘…';
+    showPage(type === 'create' ? 'host' : 'joining', '正在連線，伺服器首次啟動可能需要一分鐘…');
     current.onopen = () => {
       if (socket === current) current.send(JSON.stringify({
-        type, code: document.querySelector('#room-code').value.trim(), character: game.selectedCharacter
+        type, code: type === 'join' ? code.value.trim() : '', character: game.selectedCharacter
       }));
     };
     current.onmessage = event => {
@@ -52,10 +85,10 @@ export function setupOnline(returnToMenu) {
       const data = JSON.parse(event.data);
       if (data.type === 'error' || data.type === 'left') {
         leave();
-        message(data.message || '對手已離開，可以重新建立或加入房間。');
+        showPage(data.type === 'error' ? retryPage : 'home', data.message || '對手已離開，可以重新建立或加入房間。');
       } else if (data.type === 'seat') {
         game.onlineSide = data.side;
-        status.textContent = '房號 ' + data.code + '，等待對手加入…';
+        if (type === 'create') showPage('host', '正在等待對手加入…', data.code);
       } else if (data.type === 'frame') {
         if (game.state === 'menu') {
           lobby.close();
@@ -80,8 +113,9 @@ export function setupOnline(returnToMenu) {
     };
     current.onclose = () => {
       if (socket !== current || finished) return;
+      const page = lobby.open ? retryPage : 'home';
       leave();
-      message('與伺服器的連線已中斷，請確認伺服器已啟動後再試。');
+      showPage(page, '與伺服器的連線已中斷，請確認伺服器已啟動後再試。');
     };
   }
 
@@ -93,11 +127,12 @@ export function setupOnline(returnToMenu) {
     send({ type: 'move', axis: 0 });
   }
   document.querySelector('#create-room').onclick = () => connect('create');
+  lobby.querySelector('#join-room').onclick = () => showPage('join');
   form.onsubmit = event => { event.preventDefault(); connect('join'); };
-  document.querySelector('#close-lobby').onclick = leave;
-  lobby.oncancel = event => { event.preventDefault(); leave(); };
+  back.onclick = goBack;
+  lobby.oncancel = event => { event.preventDefault(); goBack(); };
   return {
-    openLobby() { message('建立房間，或輸入朋友的六位數房號。'); },
+    openLobby() { code.value = ''; showPage('home'); },
     get active() { return socket !== null; }, leave, release,
     key(code, down) {
       if (game.state !== 'playing') return;

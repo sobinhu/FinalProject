@@ -1,12 +1,13 @@
 import { practiceArena } from './practice-arena.js';
-import { jump, platforms } from './player.js';
+import { knockoutArena } from './knockout-arena.js';
+import { jump } from './player.js';
 import { attack, moveData } from './combat.js';
 import { itemSize } from './items.js';
 
-const floor = platforms[platforms.length - 1];
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
 function chooseGoal(game) {
+  const floor = knockoutArena(game).platforms.at(-1);
   const { cpu, player } = game;
   const gap = Math.abs(player.x - cpu.x);
   const knockout = game.mode === 'knockout';
@@ -36,13 +37,14 @@ function chooseGoal(game) {
 }
 
 function approach(game, goal) {
+  const floor = knockoutArena(game).platforms.at(-1);
   const { cpu } = game;
   let targetX = goal.x;
   const knockout = game.mode === 'knockout';
   // Fighters collect items with their entire body, while platform heights use foot coordinates.
   const desiredFootY = goal.drop ? goal.y + cpu.h + itemSize / 2 : goal.y;
   if (knockout) targetX = clamp(targetX, floor.left + 12, floor.right - 12);
-  const ledges = knockout ? platforms : practiceArena(game)?.ledges;
+  const ledges = knockout ? knockoutArena(game).platforms : practiceArena(game)?.ledges;
   if (ledges) {
     const destination = !goal.drop && ledges.find(p => p !== floor && p.y === goal.y &&
       game.player.x >= p.left && game.player.x <= p.right);
@@ -67,6 +69,7 @@ function approach(game, goal) {
 }
 
 export function updateEnemyAI(game, dt) {
+  const floor = knockoutArena(game).platforms.at(-1);
   const { cpu, player } = game;
   if (cpu.falling || cpu.hitStun > 0) {
     cpu.aiGoal = null;
