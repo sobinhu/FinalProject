@@ -134,7 +134,7 @@ export function loop(t){
   });
   targetControl.hidden = online.active || !game.cpu;
   syncCanvasResolution();
-  draw();
+  draw(dt);
   returnButton.hidden = !['paused', 'win', 'lose', 'draw'].includes(game.state);
   requestAnimationFrame(loop);
 }

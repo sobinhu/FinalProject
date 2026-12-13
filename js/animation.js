@@ -1,3 +1,4 @@
+import { updateCamera, drawExtendedArena } from './camera.js';
 import { practiceArena } from './practice-arena.js';
 import { itemSize, previewDuration, sparkLifetime } from './items.js';
 import { drawCity, drawKnockoutArena, knockoutArena } from './knockout-arena.js';
@@ -533,7 +534,21 @@ function drawFighterHud(c, fighter, now, flip = false) {
   c.restore();
 }
 
-export function draw(){const c=game.ctx;c.save();c.clearRect(0,0,game.W,game.H);drawArena(c);if(!game.player||!game.cpu){c.restore();return;}c.translate((Math.random()-.5)*game.shake,(Math.random()-.5)*game.shake);
+const camera = { x: game.W / 2, y: game.H / 2, zoom: 1 };
+
+export function draw(dt) {
+  const c = game.ctx;
+  updateCamera(camera, game, dt);
+  c.clearRect(0, 0, game.W, game.H);
+  if (!game.player || !game.cpu) return;
+  c.save();
+  c.translate(game.W / 2, game.H / 2);
+  c.scale(camera.zoom, camera.zoom);
+  c.translate(-camera.x, -camera.y);
+  const map = game.mode === 'knockout' ? knockoutArena(game) : null;
+  const scene = map?.image?.naturalWidth ? map.image : map ?? practiceArena(game);
+  drawExtendedArena(c, game, camera, scene, drawArena);
+  c.translate((Math.random() - .5) * game.shake, (Math.random() - .5) * game.shake);
   drawItems(c);
   for (const p of game.particles) if (p.ghost) drawF(p);
   drawF(game.player);drawF(game.cpu);drawCutlets(c);drawSoundWaves(c);drawEnemyGoal(c);drawHitParticles(c, game.particles);
