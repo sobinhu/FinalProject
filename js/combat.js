@@ -11,6 +11,23 @@ const MOVES={
   special:{duration:1.35,cooldown:1.5,reach:155,active:.45,knockback:440}
 };
 const dodgeMove = { ...MOVES.special, duration: 0.60 + MOVES.special.active };
+const sequence = [1, 2, 3, 4, 5, 3, 4, 5, 3, 4, 5];
+const frameTime = MOVES.special.duration / sequence.length;
+const frameStarts = [];
+let strikeDuration = 0;
+for (const [index, image] of sequence.entries()) {
+  if (sequence[index - 1] === 5 && image === 3) strikeDuration += 0.1;
+  frameStarts.push(strikeDuration);
+  strikeDuration += frameTime;
+}
+const tripleStrike = {
+  ...MOVES.special, sequence, duration: strikeDuration, cooldown: Math.max(MOVES.special.cooldown, strikeDuration),
+  frameIndex(fighter) {
+    const elapsed = fighter.actionDuration - fighter.actionTime;
+    return frameStarts.findLastIndex(start => start <= elapsed + 1e-9);
+  },
+  hitFrames: sequence.flatMap((image, index) => image === 4 ? [index] : [])
+};
 
 export function actionFrame(fighter, frameCount) {
   if (!fighter.actionDuration) return 0;
@@ -22,7 +39,13 @@ export function moveData(type, characterId) {
   if (type === 'special' && characters[characterId]?.specialEffect === 'dodge') return dodgeMove;
   const move = MOVES[type];
   const character = characters[characterId];
+  if (type === 'special' && character?.specialEffect === 'tripleStrike') return { ...tripleStrike, reach: character.specialReach };
   if (type === 'kick' && character?.kickReach != null) return { ...move, reach: character.kickReach };
+  if (type === 'special' && character?.specialEffect === 'roar') {
+    const duration = 1.6;
+    return { ...move, duration, cooldown: duration, reach: character.specialReach,
+      active: duration - move.duration / 3, frameInterval: 0.1 };
+  }
   if (type === 'special' && character?.specialReach != null) return { ...move, reach: character.specialReach };
   return move;
 }
@@ -40,6 +63,7 @@ export function comboCount(fighter) {
 }
 
 export function attack(game,f,type) {
+  if (game.pendingResult || f.hp <= 0 || f.action === 'down') return false;
   if(f.falling||game.state!=='playing'||f.cooldown>0||f.hitStun>0)return false;
   if (f.paralysisTime > 0) return false;
   const move=moveData(type, f.characterId);
@@ -55,6 +79,10 @@ export function attack(game,f,type) {
   f.actionDuration=move.duration;
   f.cooldown=move.cooldown;
   f.attackDone=isDodgeSpecial(f);
+  if (move.hitFrames) {
+    f.nextStrike = 0;
+    f.strikeHits = 0;
+  }
   return true;
 }
 
@@ -90,10 +118,15 @@ function throwHotpotFood(game, fighter, target, reach) {
 }
 
 export function hit(game,a,b) {
+  if (game.pendingResult || a.hp <= 0 || b.hp <= 0) return;
   if(a.falling||b.falling||a.attackDone||game.state!=='playing')return;
-  a.attackDone=true;
   const move=moveData(a.action, a.characterId);
   if(!move)return;
+  a.attackDone = true;
+  if (move.hitFrames) {
+    a.nextStrike++;
+    a.attackDone = a.nextStrike >= move.hitFrames.length;
+  }
   if (isDodgeSpecial(a)) return;
   if (characters[a.characterId]?.specialEffect === 'hotpot') {
     throwHotpotFood(game, a, b, move.reach);
@@ -103,6 +136,15 @@ export function hit(game,a,b) {
     const muzzle = 26;
     game.soundWaves.push({ owner: a.isCPU ? 'cpu' : 'player', face: a.face,
       x: a.x + muzzle * a.face, y: a.y - 95, distance: 0, range: move.reach - muzzle, struck: false });
+    return;
+  }
+  if (a.action === 'kick' && characters[a.characterId]?.throwsCross) {
+    // atk4 hand position at full scale, measured from the sprite's bottom center.
+    const scale = characters[a.characterId].poseScale?.kick ?? 1;
+    const offset = Math.min(60 * scale, Math.max(0, (b.x - a.x) * a.face));
+    game.cutlets.push({ owner: a.isCPU ? 'cpu' : 'player', face: a.face, kind: 'cross',
+      x: a.x + a.face * offset, y: a.y + 5 - 156 * scale, remaining: move.reach - offset - 16 - b.w / 2,
+      rotation: 0, opacity: 1 });
     return;
   }
   if (a.action === 'kick' && characters[a.characterId]?.throwsCutlet) {
@@ -115,10 +157,22 @@ export function hit(game,a,b) {
     a.normalHitStreak = 0;
     return;
   }
-  applyHit(game, a, b, a.action, a.face);
+  if (move.hitFrames) a.strikeHits++;
+  applyHit(game, a, b, a.action, a.face, 1, a.attackDone);
+  if (move.hitFrames && a.strikeHits === move.hitFrames.length && b.hp > 0) {
+    knockDown(b, 1.3);
+  }
 }
 
-function applyHit(game, a, b, action, face, damageScale = 1) {
+export function knockDown(f, duration = 0) {
+  f.action = 'down';
+  f.actionTime = f.actionDuration = duration;
+  f.attackDone = true;
+  f.aiGoal = null;
+}
+
+function applyHit(game, a, b, action, face, damageScale = 1, knockback = true) {
+  if (game.pendingResult || a.hp <= 0 || b.hp <= 0) return;
   const move = MOVES[action];
   const attackPower = a.stats.attack * (a.pixelationTime > 0 ? weakenedAttackScale : 1);
   const baseDamage = action === 'special' ? a.stats.specialDamage : attackPower;
@@ -147,13 +201,15 @@ function applyHit(game, a, b, action, face, damageScale = 1) {
   }
   if ((action === 'special' || comboWhip) && paralysis) {
     b.paralysisTime = paralysis;
-    b.action = 'idle';
-    b.actionTime = 0;
+    if (b.action !== 'down') {
+      b.action = 'idle';
+      b.actionTime = 0;
+    }
     b.attackDone = true;
   }
   const lostHpRatio = 1 - a.hp / a.stats.maxHp;
-  b.vx = face * move.knockback * (1 + 0.5 * lostHpRatio);
-  if(game.mode==='knockout'){
+  b.vx = knockback ? face * move.knockback * (1 + 0.5 * lostHpRatio) : 0;
+  if(knockback && game.mode==='knockout'){
     b.vx *= knockoutMultiplier;
     b.vy = action==='special' ? -340 : -185;
     b.grounded = false;
@@ -164,11 +220,12 @@ function applyHit(game, a, b, action, face, damageScale = 1) {
   b.energy=Math.min(100,b.energy+7);
   game.shake=action==='special'?12:7;
   impactEffects(game, { ...a, face }, b, MOVES.kick.knockback * (game.mode === 'knockout' ? knockoutMultiplier : 1));
-  if(b.hp<=0 && game.mode!=='knockout'){
-    knockoutBurst(game, b);
-    const result=a.isCPU?'lose':'win';
-    if(action==='special' || comboWhip)game.pendingResult=result;
-    else game.state=result;
+  if (b.hp <= 0) {
+    knockDown(b);
+    if (game.mode !== 'knockout') {
+      knockoutBurst(game, b);
+      game.pendingResult = a.isCPU ? 'lose' : 'win';
+    }
   }
 }
 

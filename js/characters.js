@@ -9,13 +9,17 @@ export const defaultStats = {
 const niulaiStyle = { size: { w: 128, h: 192 }, specialEffect: 'niulai' };
 
 const tongRoot = './assets/images/characters/統神';
+const nikeRoot = './assets/images/characters/尼克星';
 const throwReach = 180;
 const chaoRoot = './assets/images/characters/超哥';
 
 export const characters = {
   stickman: { name: '火柴人', menuBackground: './assets/images/characters/stickman/stickman_背景.png', stats: { ...defaultStats } },
   niulai: { name: '牛來', menuBackground: './assets/images/characters/牛來/牛來_背景.jpg', ...niulaiStyle, specialReach: 250, stats: { ...defaultStats, attack: 12, defense: 7 } },
-  guanzhang: { name: '館長', menuBackground: './assets/images/characters/館長/館長_背景.jpg', stats: { ...defaultStats, attack: 11, defense: 8 } },
+  guanzhang: {
+    name: '館長', menuBackground: './assets/images/characters/館長/館長_背景.jpg',
+    stats: { ...defaultStats, attack: 11, defense: 8, specialDamage: 10 }, specialEffect: 'tripleStrike', specialReach: 250
+  },
   naiwa: { name: '奶蛙', menuBackground: './assets/images/characters/奶蛙/奶蛙背景.png', ...niulaiStyle, stats: { ...defaultStats, attack: 12, defense: 7, specialDamage: 35 }, specialEffect: 'soundWave', specialReach: 219.5 },
   shanshenbu: {
     name: '閃身步', menuBackground: './assets/images/characters/閃身步/閃身步_背景.png', ...niulaiStyle, stats: { ...defaultStats, attack: 15, defense: 5, normalAttackEnergy: 15, specialDamage: 0 },
@@ -28,6 +32,12 @@ export const characters = {
   chaoge: {
     name: '超哥', menuBackground: chaoRoot + '/超哥背景.png', ...niulaiStyle, stats: { ...defaultStats, attack: 9, defense: 5 },
     sourceHeight: 1536, animateKick: true, throwsCutlet: true, kickReach: throwReach
+  },
+  nikexing: {
+    name: '尼克星', stats: { ...defaultStats, attack: 9, defense: 6 }, size: niulaiStyle.size,
+    fitSpriteHeight: true, poseScale: { kick: 0.8, jump: 0.8 },
+    animateKick: true, kickReach: throwReach, throwsCross: true,
+    specialEffect: 'roar', specialReach: 250
   },
   tongshen: {
     name: '統神', stats: { ...defaultStats, attack: 10, defense: 8 }, size: niulaiStyle.size, sourceHeight: 1536,
@@ -42,6 +52,12 @@ const shanRoot = './assets/images/characters/閃身步';
 const shanAttack = [1, 2, 3].map(i => shanRoot + '/閃身步atk' + i + '.png');
 
 export const spritePaths={
+  nikexing: {
+    idle: nikeRoot + '/尼克星待機.png',
+    jump: nikeRoot + '/尼克星jump.png',
+    kick: [1, 2, 3, 4].map(i => nikeRoot + '/尼克星atk' + i + '.png'),
+    special: [1, 2].map(i => nikeRoot + '/尼克星大招/尼克星大招' + i + '.png')
+  },
   tongshen: {
     idle: tongRoot + '/統神待機 (1).png',
     jump: tongRoot + '/統神_jump (1).png',
@@ -79,7 +95,8 @@ export const spritePaths={
   guanzhang:{
     idle:'./assets/images/characters/館長/館長待機.png',
     jump:'./assets/images/characters/館長/館長_jump.png',
-    kick:'./assets/images/characters/館長/館長_atk.png'
+    kick:'./assets/images/characters/館長/館長_atk.png',
+    special: [1, 2, 3, 4, 5].map(i => './assets/images/characters/館長/館長大招/館長大招' + i + '.png')
   },
   niulai:{
     idle:'./assets/images/characters/牛來/牛來_待機1.png',
@@ -98,6 +115,10 @@ export const spritePaths={
     ]
   }
 };
+
+for (const [id, { name }] of Object.entries(characters)) {
+  if (id !== 'stickman') spritePaths[id].down = `./assets/images/characters/${name}/${name}倒地.png`;
+}
 
 const cpuRoster = Object.keys(characters).filter(id => spritePaths[id]?.idle);
 

@@ -16,7 +16,7 @@ export function fighter(game, x, color, accent, isCPU, characterId) {
 }
 
 export function jump(f) {
-  if (f.falling || f.hitStun > 0 || f.actionTime > 0) return;
+  if (f.hp <= 0 || f.falling || f.hitStun > 0 || f.actionTime > 0) return;
   if (f.grounded) {
     f.grounded = false;
     f.vy = -JUMP_SPEED;
@@ -42,7 +42,7 @@ export function updateF(game, f, dt) {
     f.x += f.dodgeDirection * f.w * dashTime / dashDuration;
     if (f.actionTime === 0) f.dodgeProtection = Math.max(0, 1 - (dt - remaining));
   }
-  if (f.actionTime===0) f.action='idle';
+  if (f.actionTime === 0 && f.hp > 0) f.action = 'idle';
   const previousY = f.y;
   f.x += f.vx * dt;
   f.vy += GRAVITY * dt;

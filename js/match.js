@@ -2,7 +2,7 @@ import { advanceParticles, knockoutBurst, sampleTrail } from './hit-effects.js';
 import { itemIntervals, updateItems } from './items.js';
 import { characters, randomCpuCharacter } from './characters.js';
 import { fighter, updateF } from './player.js';
-import { actionFrame, hit, moveData, updateCutlets, updateSoundWaves } from './combat.js';
+import { actionFrame, hit, knockDown, moveData, updateCutlets, updateSoundWaves } from './combat.js';
 
 export function createMatch(mode, playerCharacter, opponentCharacter = randomCpuCharacter()) {
   const game = {
@@ -16,7 +16,7 @@ export function createMatch(mode, playerCharacter, opponentCharacter = randomCpu
 }
 
 export function moveFighter(f, axis) {
-  if (axis && !f.falling && f.hitStun <= 0 && f.actionTime <= 0) f.vx = axis * 270;
+  if (axis && f.hp > 0 && !f.falling && f.hitStun <= 0 && f.actionTime <= 0) f.vx = axis * 270;
 }
 
 export function updateMatch(game, dt, controlFighters){
@@ -38,18 +38,24 @@ export function updateMatch(game, dt, controlFighters){
   }
   const p=game.player,c=game.cpu;
   p.face=c.x>=p.x?1:-1;c.face=-p.face;
-  controlFighters(p, c, dt);
+  if (!game.pendingResult) controlFighters(p, c, dt);
   updateF(game,p,dt);updateF(game,c,dt);
-  if(game.pendingResult&&p.action!=='special'&&c.action!=='special'){
-    game.state=game.pendingResult;
-    game.pendingResult=null;
+  if (game.pendingResult) {
+    const lost = p.hp <= 0 ? p : c;
+    if (lost.grounded) lost.koGroundTime = (lost.koGroundTime ?? 0) + dt;
+    if (lost.koGroundTime >= 0.35 && p.action !== 'special' && c.action !== 'special') {
+      game.state = game.pendingResult;
+      game.pendingResult = null;
+    }
+    advanceParticles(game, dt);
+    game.shake = Math.max(0, game.shake - 30 * dt);
     return;
   }
   const minDist=48;
   const higherFighter = p.y < c.y ? p : c;
   const canJumpOver = !higherFighter.airJumpAvailable && Math.abs(p.y-c.y) >= 90;
   const onDifferentLevels = p.grounded && c.grounded && p.y !== c.y;
-  if(!p.falling && !c.falling && Math.abs(p.x-c.x)<minDist && !canJumpOver && !onDifferentLevels){
+  if(p.hp > 0 && c.hp > 0 && !p.falling && !c.falling && Math.abs(p.x-c.x)<minDist && !canJumpOver && !onDifferentLevels){
     const mid=(p.x+c.x)/2,dir=p.x<=c.x?1:-1;
     p.x=mid-dir*minDist/2;
     c.x=mid+dir*minDist/2;
@@ -60,10 +66,15 @@ export function updateMatch(game, dt, controlFighters){
   }
   for(const f of [p,c]){
     sampleTrail(game, f);
-    const move=moveData(f.action);
+    const move=moveData(f.action, f.characterId);
     const active = f.action === 'kick' && characters[f.characterId]?.throwsCutlet ? move.duration / 2 : move?.active;
     const foodThrow = characters[f.characterId]?.specialEffect === 'hotpot';
-    const ready = foodThrow ? actionFrame(f, 3) >= 1 : f.actionTime <= active;
+    let ready = foodThrow ? actionFrame(f, 3) >= 1 : f.actionTime <= active;
+    if (move?.hitFrames) {
+      ready = move.frameIndex(f) >= move.hitFrames[f.nextStrike];
+    } else if (f.action === 'kick' && characters[f.characterId]?.throwsCross) {
+      ready = actionFrame(f, 4) === 3;
+    }
     if(move && f.actionTime > 0 && !f.attackDone && ready){
       if(game.mode==='knockout' && f.hp===0)continue;
       hit(game,f,f===p?c:p);
@@ -82,11 +93,20 @@ export function updateMatch(game, dt, controlFighters){
         game[opponent].normalHitStreak = 0;
         lost.koCounted=true;
         lost.hp=0;
+        knockDown(lost);
+        lost.respawnDelay = 0.65;
+        game[opponent].attackDone = true;
+        game.soundWaves = game.soundWaves.filter(wave => wave.owner !== side);
+        for (const shot of game.cutlets) if (shot.owner === side) shot.remaining = 0;
       }
-      if(lost.falling && lost.y<game.H+100)continue;
-      game.soundWaves = game.soundWaves.filter(wave => wave.owner !== side);
+      if (lost.falling) {
+        if (lost.y < game.H + 100) continue;
+      } else {
+        if (!lost.grounded) continue;
+        lost.respawnDelay -= dt;
+        if (lost.respawnDelay > 0) continue;
+      }
       const spawnX=game[opponent].x<game.W/2?725:235;
-      for (const shot of game.cutlets) if (shot.owner === side) shot.remaining = 0;
       game[side]=fighter(game,spawnX,lost.color,lost.accent,lost.isCPU,lost.characterId);
     }
   }

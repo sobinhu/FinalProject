@@ -15,6 +15,7 @@ const portraits = Object.fromEntries(Object.entries(characters).map(([id, { name
 }));
 
 const thrownFood = {
+  cross: loadImage('./assets/images/items/十字架素材.png'),
   cutlet: loadImage('./assets/images/items/雞排素材.png'),
   tofu: loadImage('./assets/images/items/豆腐.png'),
   duckBlood: loadImage('./assets/images/items/鴨血.png'),
@@ -275,8 +276,36 @@ function delayedHeight(history, time) {
   return a.y + (b.y - a.y) * fraction;
 }
 
+function drawDown(c, f) {
+  const poses = sprites[f.characterId];
+  const down = poses?.down;
+  const useIdle = !down?.complete || !down.naturalWidth;
+  const image = useIdle ? poses?.idle : down;
+  if (!image?.complete || !image.naturalWidth) return;
+  const length = characters[f.characterId].size?.h ?? 184;
+  const scale = length / Math.max(image.naturalWidth, image.naturalHeight);
+  const w = image.naturalWidth * scale;
+  const h = image.naturalHeight * scale;
+  c.save();
+  if (useIdle) {
+    // Characters without a down pose lie on their side.
+    c.translate(0, 5 - w / 2);
+    c.rotate(-Math.PI / 2);
+    c.drawImage(image, -w / 2, -h / 2, w, h);
+  } else {
+    c.drawImage(image, -w / 2, 5 - h, w, h);
+  }
+  c.restore();
+  drawPlayerMarker(c, f, 5 - (useIdle ? w : h));
+}
+
 export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(f.face,1);const bob=f.grounded&&Math.abs(f.vx)>30?Math.sin(f.step)*3:0;c.translate(0,bob);if(f.ghost)c.globalAlpha=Math.min(0.38,f.life*1.5);
   if(f.hitStun>0)c.globalAlpha=.65;if(!f.ghost){c.fillStyle='#0005';c.beginPath();c.ellipse(0,3,35,9,0,0,Math.PI*2);c.fill();}
+  if (f.action === 'down' || f.hp === 0) {
+    drawDown(c, f);
+    c.restore();
+    return;
+  }
   const history = dodgeHistory[f.isCPU ? 'cpu' : 'player'];
   const evading = !f.ghost && isEvading(f);
   const time = -game.clock;
@@ -298,7 +327,11 @@ export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(
   let frame = specialPose && specialFrames ? timedFrame(specialFrames) : 0;
   const character = characters[f.characterId];
   const specialMove = moveData('special', f.characterId);
-  if (specialPose && specialFrames?.length === 2) {
+  if (specialPose && specialMove.sequence) {
+    frame = specialMove.sequence[specialMove.frameIndex(f)] - 1;
+  } else if (specialPose && specialMove.frameInterval) {
+    frame = Math.floor(elapsed / specialMove.frameInterval + 1e-9) % specialFrames.length;
+  } else if (specialPose && specialFrames?.length === 2) {
     frame = f.actionTime <= specialMove.active ? 1 : 0;
   }
   let kick = kicks;
@@ -313,9 +346,12 @@ export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(
   if (localCpu && !(sprite?.complete && sprite.naturalWidth)) sprite = characterSprites?.idle;
   if (sprite?.complete && sprite.naturalWidth) {
     const size = character?.size ?? { w:94, h:184 };
-    const scale = character?.sourceHeight ? size.h / character.sourceHeight : 0;
-    const width = scale ? sprite.naturalWidth * scale : size.w;
-    const height = scale ? sprite.naturalHeight * scale : size.h;
+    const fitHeight = character?.fitSpriteHeight || (specialPose && specialMove.sequence);
+    const sourceHeight = fitHeight ? sprite.naturalHeight : character?.sourceHeight;
+    const scale = sourceHeight ? size.h / sourceHeight : 0;
+    const poseScale = character?.poseScale?.[specialPose ? 'special' : pose] ?? 1;
+    const width = (scale ? sprite.naturalWidth * scale : size.w) * poseScale;
+    const height = (scale ? sprite.naturalHeight * scale : size.h) * poseScale;
     c.save();
     const mirrorPose = character?.mirroredPoses?.some(poseName => characterSprites[poseName] === sprite);
     if (character?.facesLeft || mirrorPose || (specialPose && character?.specialEffect === 'dodge')) c.scale(-1, 1);

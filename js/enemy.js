@@ -71,7 +71,7 @@ function approach(game, goal) {
 export function updateEnemyAI(game, dt) {
   const floor = knockoutArena(game).platforms.at(-1);
   const { cpu, player } = game;
-  if (cpu.falling || cpu.hitStun > 0) {
+  if (cpu.hp <= 0 || cpu.falling || cpu.hitStun > 0) {
     cpu.aiGoal = null;
     return;
   }
