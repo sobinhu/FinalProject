@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="./character-picker.css">
 </head>
 <body>
-<div class="wrap"><div class="panel"><div class="game-stage"><canvas id="game" width="960" height="540" tabindex="0" aria-label="2D 格鬥遊戲"></canvas><section id="main-menu" class="main-menu" aria-labelledby="menu-title">
+<div class="wrap"><div class="panel"><div class="stage-space"><div class="game-stage"><canvas id="game" width="960" height="540" tabindex="0" aria-label="2D 格鬥遊戲"></canvas><section id="main-menu" class="main-menu" aria-labelledby="menu-title">
   <svg class="floor" viewBox="0 0 960 72" preserveAspectRatio="none" aria-hidden="true">
     <path d="M0 50L480 0 960 50M30 72L480 0 930 72M200 72L480 0 760 72M340 72L480 0 620 72M480 0V72"/>
   </svg>
@@ -103,5 +103,5 @@
       <button type="button" id="back-to-modes">← 返回上一層</button>
     </div>
   </div>
-</section></div><div class="footer"><div>移動 <kbd>A</kbd><kbd>D</kbd>　跳躍 <kbd>空白鍵</kbd>（空中再按一次可二段跳）　普通攻擊 <kbd>K</kbd>　大招 <kbd>U</kbd>　暫停 <kbd>P</kbd></div><label id="target-control" hidden><input id="target-toggle" type="checkbox"> 顯示電腦目標 <kbd>T</kbd></label><button id="restart">重新開始 ↻</button></div></div></div>
+</section></div></div><div class="footer"><div>移動 <kbd>A</kbd><kbd>D</kbd>　跳躍 <kbd>空白鍵</kbd>（空中再按一次可二段跳）　普通攻擊 <kbd>K</kbd>　大招 <kbd>U</kbd>　暫停 <kbd>P</kbd></div><label id="target-control" hidden><input id="target-toggle" type="checkbox"> 顯示電腦目標 <kbd>T</kbd></label><button id="restart">重新開始 ↻</button></div></div></div>
 <script type="module" src="./js/main.js"></script></body></html>
