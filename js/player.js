@@ -12,10 +12,15 @@ export function fighter(game, x, color, accent, isCPU, characterId) {
   const stats = characters[characterId]?.stats ?? defaultStats;
   return { characterId, stats, x, y:game.GROUND, vx:0, vy:0, w:46, h:112, hp:stats.maxHp, energy:0, combo:0, normalHitStreak:0, comboHitAt:null,
     color, accent, isCPU, face:isCPU?-1:1, action:'idle', actionTime:0, actionDuration:0,
+    jumpLock:0, jumpFlash:0, chainBreak:0,
     grounded:true, falling:false, cooldown:0, hitStun:0, paralysisTime:0, pixelationTime:0, dodgeProtection:0, dodgeDirection:0, airJumpAvailable:true, attackDone:false, step:0 };
 }
 
 export function jump(f) {
+  if (f.jumpLock > 0) {
+    if (f.jumpFlash <= 0) f.jumpFlash = 0.24;
+    return;
+  }
   if (f.hp <= 0 || f.falling || f.hitStun > 0 || f.actionTime > 0) return;
   if (f.grounded) {
     f.grounded = false;
@@ -27,6 +32,15 @@ export function jump(f) {
 }
 
 export function updateF(game, f, dt) {
+  f.jumpFlash = Math.max(0, f.jumpFlash - dt);
+  f.chainBreak = Math.max(0, f.chainBreak - dt);
+  if (f.jumpLock > 0) {
+    f.jumpLock = Math.max(0, f.jumpLock - dt);
+    if (f.jumpLock < 1e-9) {
+      f.jumpLock = f.jumpFlash = 0;
+      f.chainBreak = 0.32;
+    }
+  }
   f.cooldown=Math.max(0,f.cooldown-dt);
   f.pixelationTime = Math.max(0, f.pixelationTime - dt);
   f.paralysisTime = Math.max(0, f.paralysisTime - dt);

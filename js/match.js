@@ -1,4 +1,5 @@
 import { advanceParticles, knockoutBurst, sampleTrail } from './hit-effects.js';
+import { koWritingDuration } from './ko-lettering.js';
 import { itemIntervals, updateItems } from './items.js';
 import { characters, randomCpuCharacter } from './characters.js';
 import { fighter, updateF } from './player.js';
@@ -6,7 +7,7 @@ import { actionFrame, hit, knockDown, moveData, updateCutlets, updateSoundWaves 
 
 export function createMatch(mode, playerCharacter, opponentCharacter = randomCpuCharacter()) {
   const game = {
-    W: 960, H: 540, GROUND: 447, mode, kills: {player: 0, cpu: 0},
+    W: 960, H: 540, GROUND: 447, mode, koElapsed: null, kills: {player: 0, cpu: 0},
     cutlets: [], soundWaves: [], items: [], itemSpawns: {}, itemTimers: { ...itemIntervals },
     clock: 90, state: 'countdown', fightAt: performance.now() + 3000, openingRemaining: 3, pendingResult: null, aiTimer: 0, shake: 0, particles: []
   };
@@ -39,11 +40,12 @@ export function updateMatch(game, dt, controlFighters){
   const p=game.player,c=game.cpu;
   p.face=c.x>=p.x?1:-1;c.face=-p.face;
   if (!game.pendingResult) controlFighters(p, c, dt);
+  const lost = game.pendingResult ? (p.hp <= 0 ? p : c) : null;
+  const wasGrounded = lost?.grounded;
   updateF(game,p,dt);updateF(game,c,dt);
-  if (game.pendingResult) {
-    const lost = p.hp <= 0 ? p : c;
-    if (lost.grounded) lost.koGroundTime = (lost.koGroundTime ?? 0) + dt;
-    if (lost.koGroundTime >= 0.35 && p.action !== 'special' && c.action !== 'special') {
+  if (lost) {
+    lost.koGroundTime = wasGrounded && lost.grounded ? (lost.koGroundTime ?? 0) + dt : 0;
+    if (lost.koGroundTime + 1e-9 >= koWritingDuration + 1.5) {
       game.state = game.pendingResult;
       game.pendingResult = null;
     }
@@ -84,11 +86,13 @@ export function updateMatch(game, dt, controlFighters){
   updateSoundWaves(game, dt);
   if (!game.pendingResult) updateItems(game, dt);
   if(game.mode==='knockout'){
+    if (game.koElapsed !== null) game.koElapsed += dt;
     for(const [side,opponent] of [['player','cpu'],['cpu','player']]){
       const lost=game[side];
       if(lost.hp>0 && !lost.falling)continue;
       if(!lost.koCounted){
         knockoutBurst(game, lost);
+        game.koElapsed = 0;
         game.kills[opponent]++;
         game[opponent].normalHitStreak = 0;
         lost.koCounted=true;

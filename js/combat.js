@@ -185,6 +185,11 @@ function applyHit(game, a, b, action, face, damageScale = 1, knockback = true) {
   b.normalHitStreak = 0;
   b.comboHitAt = null;
   b.hitStun=.23;
+  const jumpLock = characters[a.characterId]?.jumpLockDuration;
+  if (action === 'special' && jumpLock && b.hp > 0) {
+    b.jumpLock = jumpLock;
+    b.jumpFlash = b.chainBreak = 0;
+  }
   const paralysis = characters[a.characterId]?.specialParalysis;
   let comboWhip = false;
   if (action === 'kick' && a.characterId === 'mabaoguo') {

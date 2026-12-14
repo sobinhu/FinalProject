@@ -37,7 +37,7 @@ export const characters = {
     name: '尼克星', stats: { ...defaultStats, attack: 9, defense: 6 }, size: niulaiStyle.size,
     fitSpriteHeight: true, poseScale: { kick: 0.8, jump: 0.8 },
     animateKick: true, kickReach: throwReach, throwsCross: true,
-    specialEffect: 'roar', specialReach: 250
+    specialEffect: 'roar', specialReach: 250, jumpLockDuration: 3
   },
   tongshen: {
     name: '統神', stats: { ...defaultStats, attack: 10, defense: 8 }, size: niulaiStyle.size, sourceHeight: 1536,

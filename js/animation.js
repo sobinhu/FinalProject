@@ -1,8 +1,10 @@
+import { drawKO } from './ko-lettering.js';
 import { updateCamera, drawExtendedArena } from './camera.js';
 import { practiceArena } from './practice-arena.js';
 import { itemSize, previewDuration, sparkLifetime } from './items.js';
 import { drawCity, drawKnockoutArena, knockoutArena } from './knockout-arena.js';
 import { game } from './state.js';
+import { drawJumpLock } from './jump-lock.js';
 
 import { drawLightningWhip, drawParalysis } from './lightning-whip.js';
 import { drawNiulaiSpecial } from './niulai-effects.js';
@@ -211,6 +213,9 @@ function drawHealthBar(x, y, fighter, now, flip = false) {
 
 function drawPlayerMarker(c, fighter, spriteTop) {
   if (fighter.ghost) return;
+  if (fighter.hp > 0 && (fighter.jumpLock > 0 || fighter.chainBreak > 0)) {
+    drawJumpLock(c, fighter, spriteTop);
+  }
   const tip = spriteTop - 8 + Math.sin(performance.now() / 220) * 2.5;
   c.save();
   c.globalAlpha = 1;
@@ -282,7 +287,7 @@ function drawDown(c, f) {
   const useIdle = !down?.complete || !down.naturalWidth;
   const image = useIdle ? poses?.idle : down;
   if (!image?.complete || !image.naturalWidth) return;
-  const length = characters[f.characterId].size?.h ?? 184;
+  const length = (characters[f.characterId].size?.h ?? 184) * 0.85;
   const scale = length / Math.max(image.naturalWidth, image.naturalHeight);
   const w = image.naturalWidth * scale;
   const h = image.naturalHeight * scale;
@@ -594,6 +599,7 @@ export function draw(dt) {
   drawFighterHud(c, game.player, now);
   drawFighterHud(c, game.cpu, now, true);
   c.textAlign='center';c.fillStyle='#0a1327';c.fillRect(447,20,66,68);c.strokeStyle='#e8b85a';c.strokeRect(447,20,66,68);c.fillStyle='#ffd17a';c.font='bold 35px system-ui';c.fillText(Math.ceil(game.clock),480,66);
+  drawKO(c, game);
   const counting = game.state === 'countdown';
   if (counting || (game.state === 'playing' && game.openingRemaining > -0.65)) {
     const label = counting ? String(Math.ceil(game.openingRemaining)) : 'fight';
