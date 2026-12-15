@@ -63,7 +63,8 @@ function handle(client, msg) {
     if (msg.action === 'jump') jump(fighter);
     if (msg.action === 'kick' || msg.action === 'special') attack(match, fighter, msg.action);
     if (match.cutscene) {
-      room.resumeAt = performance.now() + cutsceneTiming.enter + match.cutscene.duration * 1000 + cutsceneTiming.exit;
+      const timing = characters[fighter.characterId].specialVideo.timing ?? cutsceneTiming;
+      room.resumeAt = performance.now() + timing.enter + match.cutscene.duration * 1000 + timing.exit;
       for (const peer of room.clients) peer.pendingAxis = 0;
       broadcast(room);
     }

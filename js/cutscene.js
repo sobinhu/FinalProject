@@ -1,4 +1,5 @@
-import { characters, cutsceneTiming as timing } from './characters.js';
+import { characters, cutsceneTiming } from './characters.js';
+import { drawBurst } from './burst.js';
 import { finishCutscene } from './combat.js';
 
 const stage = document.querySelector('.game-stage');
@@ -9,7 +10,12 @@ const panel = document.createElement('div');
 panel.className = 'special-panel';
 const title = document.createElement('div');
 title.className = 'special-title';
-layer.append(panel, title);
+const burst = document.createElement('canvas');
+burst.width = 1920;
+burst.height = 1080;
+burst.className = 'special-burst';
+burst.hidden = true;
+layer.append(burst, panel, title);
 stage.append(layer);
 const clips = new Map();
 let active = null;
@@ -34,18 +40,26 @@ function stop() {
   for (const animation of animations) animation.cancel();
   video.onended = video.onerror = null;
   video.pause();
-  video.hidden = layer.hidden = true;
+  burst.hidden = video.hidden = layer.hidden = true;
 }
 
-function start(game, online) {
+function start(game, online, focus) {
   const scene = game.cutscene;
   const id = game[scene.side].characterId;
   preload(id);
   const video = clips.get(id);
-  const session = { video, animations: [] };
+  const config = characters[id].specialVideo;
+  const timing = config.timing ?? cutsceneTiming;
+  const session = { video, animations: [], timing };
+  layer.dataset.style = config.style ?? 'slash';
+  if (config.style === 'burst') {
+    session.focus = focus(game[scene.side]);
+    session.started = performance.now();
+    burst.hidden = false;
+  }
   active = session;
-  const closed = 'skewY(-5deg) scaleY(0)';
-  const open = 'skewY(-5deg) scaleY(1)';
+  const closed = 'skewY(calc(0deg - var(--cut-angle))) scaleY(0)';
+  const open = 'skewY(calc(0deg - var(--cut-angle))) scaleY(1)';
   function animate(target, frames, duration, delay = 0, fill = 'both') {
     const animation = target.animate(frames, { duration, delay, fill, easing: 'ease-out' });
     session.animations.push(animation);
@@ -57,17 +71,22 @@ function start(game, online) {
     clearTimeout(session.timer);
     video.pause();
     animate(title, [{ opacity: 1 }, { opacity: 0 }], 80);
-    animate(panel, [
-      { transform: open },
-      { transform: 'translate(0.8%, -1%) skewY(-5deg) scaleY(1.04)', offset: .22 },
-      { transform: 'translate(-0.5%, 1%) skewY(-5deg) scaleY(.96)', offset: .43 },
-      { transform: closed }
-    ], timing.exit - 100);
-    animate(layer, [
-      { backgroundColor: 'rgba(0,0,0,.65)' },
-      { backgroundColor: '#fff5cd', offset: .2 },
-      { backgroundColor: 'transparent' }
-    ], 100, timing.exit - 100, 'forwards');
+    if (session.focus) {
+      session.exitAt = performance.now();
+      animate(panel, [{ opacity: 1 }, { opacity: 0 }], 85);
+    } else {
+      animate(panel, [
+        { transform: open },
+        { transform: 'translate(0.8%, -1%) skewY(calc(0deg - var(--cut-angle))) scaleY(1.04)', offset: .22 },
+        { transform: 'translate(-0.5%, 1%) skewY(calc(0deg - var(--cut-angle))) scaleY(.96)', offset: .43 },
+        { transform: closed }
+      ], timing.exit - 100);
+      animate(layer, [
+        { backgroundColor: 'rgba(0,0,0,.65)' },
+        { backgroundColor: '#fff5cd', offset: .2 },
+        { backgroundColor: 'transparent' }
+      ], 100, timing.exit - 100, 'forwards');
+    }
     // Online matches resume when the server sends the next gameplay frame.
     if (!online) session.timer = setTimeout(() => {
       if (active !== session || game.cutscene !== scene) return;
@@ -80,15 +99,18 @@ function start(game, online) {
   video.currentTime = 0;
   video.muted = false;
   video.hidden = layer.hidden = false;
-  const config = characters[id].specialVideo;
   panel.dataset.framing = config.framing ?? 'default';
   title.textContent = config.title;
-  animate(layer, [{ backgroundColor: '#fff1bbbc' }, { backgroundColor: 'rgba(0,0,0,.65)' }], 80);
-  animate(panel, [
-    { transform: 'skewY(-5deg) translateX(-50%) scale(0,.012)' },
-    { transform: 'skewY(-5deg) translateX(0) scale(1,.012)', offset: .65 },
-    { transform: open }
-  ], timing.enter - 80, 80);
+  if (session.focus) {
+    animate(panel, [{ opacity: 0 }, { opacity: 1 }], 70, timing.enter - 70);
+  } else {
+    animate(layer, [{ backgroundColor: '#fff1bbbc' }, { backgroundColor: 'rgba(0,0,0,.65)' }], 80);
+    animate(panel, [
+      { transform: 'skewY(calc(0deg - var(--cut-angle))) translateX(-50%) scale(0,.012)' },
+      { transform: 'skewY(calc(0deg - var(--cut-angle))) translateX(0) scale(1,.012)', offset: .65 },
+      { transform: open }
+    ], timing.enter - 80, 80);
+  }
   animate(title, [
     { opacity: 0, transform: 'translateX(55%) rotate(-8deg) scale(1.5)' },
     { opacity: 1, transform: 'rotate(-8deg) scale(.94)', offset: .75 },
@@ -107,9 +129,17 @@ function start(game, online) {
   }, timing.enter);
 }
 
-export function syncCutscene(game, online) {
+export function syncCutscene(game, online, focus) {
   if (game.state === 'cutscene') {
-    if (!active) start(game, online);
+    if (!active) start(game, online, focus);
+    if (active.focus) {
+      const { started, exitAt, timing } = active;
+      const elapsed = performance.now() - (exitAt ?? started);
+      const duration = active.exiting ? timing.exit : timing.enter;
+      if (active.exiting || elapsed <= duration) {
+        drawBurst(burst, game.canvas, active.focus, Math.min(1, elapsed / duration), active.exiting);
+      }
+    }
     return true;
   }
   if (active) stop();

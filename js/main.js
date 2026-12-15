@@ -6,7 +6,7 @@ import { game } from './state.js';
 import { createMatch, moveFighter, updateMatch } from './match.js';
 import { setupOnline } from './online.js';
 import { updateEnemyAI } from './enemy.js';
-import { draw } from './animation.js';
+import { draw, cutsceneFocus } from './animation.js';
 import { setupInput } from './input.js';
 
 let displaySize = game.canvas.getBoundingClientRect();
@@ -136,7 +136,7 @@ export function loop(t){
   });
   targetControl.hidden = online.active || !game.cpu;
   // Freeze the canvas during playback, but keep scheduling frames for resume and reset.
-  if (!syncCutscene(game, online.active)) {
+  if (!syncCutscene(game, online.active, cutsceneFocus)) {
     syncCanvasResolution();
     draw(dt);
   }

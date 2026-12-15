@@ -30,7 +30,7 @@ export const characters = {
     stats: { ...defaultStats, attack: 11, defense: 8, specialDamage: 10 }, specialEffect: 'tripleStrike', specialReach: 250
   },
   naiwa: {
-    specialVideo: { title: '超音波咆哮', src: './assets/videos/奶蛙大招影片.mp4', duration: 4.668 },
+    specialVideo: { title: '超音波咆哮', style: 'burst', timing: { enter: 900, exit: 440 }, src: './assets/videos/奶蛙大招影片.mp4', duration: 4.668 },
     name: '奶蛙', menuBackground: './assets/images/characters/奶蛙/奶蛙背景.png', ...niulaiStyle, stats: { ...defaultStats, attack: 12, defense: 7, specialDamage: 35 }, specialEffect: 'soundWave', specialReach: 219.5
   },
   shanshenbu: {
@@ -39,7 +39,7 @@ export const characters = {
     specialEffect: 'dodge', sourceHeight: 1536, animateKick: true, mirroredPoses: ['idle', 'jump']
   },
   mabaoguo: {
-    specialVideo: { title: '閃電五連鞭', src: './assets/videos/馬保國大招影片.mp4', duration: 4.784 },
+    specialVideo: { title: '閃電五連鞭', src: './assets/videos/馬保國大招影片.mp4', duration: 4.784, framing: 'high' },
     name: '馬保國', menuBackground: './assets/images/characters/馬保國/馬保國_背景.png', ...niulaiStyle, stats: { ...defaultStats, attack: 11, defense: 5 },
     sourceHeight: 1536, facesLeft: true, specialEffect: 'lightningWhip', specialReach: 250, specialParalysis: 2
   },

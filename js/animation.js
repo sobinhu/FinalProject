@@ -578,6 +578,18 @@ function drawFighterHud(c, fighter, now, flip = false) {
 
 const camera = { x: game.W / 2, y: game.H / 2, zoom: 1 };
 
+// Project the caster into the frozen frame using the last rendered camera.
+export function cutsceneFocus(f) {
+  const { w, h } = characters[f.characterId].size;
+  const poses = sprites[f.characterId];
+  return {
+    x: game.W / 2 + (f.x - camera.x) * camera.zoom,
+    y: game.H / 2 + (f.y + 5 - h / 2 - camera.y) * camera.zoom,
+    width: w * camera.zoom, height: h * camera.zoom, face: f.face,
+    sprite: f.grounded ? poses.idle : poses.jump, portrait: poses.idle
+  };
+}
+
 export function draw(dt) {
   const c = game.ctx;
   updateCamera(camera, game, dt);
