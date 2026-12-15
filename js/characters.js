@@ -1,3 +1,8 @@
+// Milliseconds shared by browser animations and the online match clock.
+export const cutsceneTiming = {
+  enter: 350, exit: 250
+};
+
 export const defaultStats = {
   attack: 10,
   normalAttackEnergy: 10,
@@ -20,26 +25,34 @@ export const characters = {
     name: '館長', menuBackground: './assets/images/characters/館長/館長_背景.jpg',
     stats: { ...defaultStats, attack: 11, defense: 8, specialDamage: 10 }, specialEffect: 'tripleStrike', specialReach: 250
   },
-  naiwa: { name: '奶蛙', menuBackground: './assets/images/characters/奶蛙/奶蛙背景.png', ...niulaiStyle, stats: { ...defaultStats, attack: 12, defense: 7, specialDamage: 35 }, specialEffect: 'soundWave', specialReach: 219.5 },
+  naiwa: {
+    specialVideo: { title: '超音波咆哮', src: './assets/videos/奶蛙大招影片.mp4', duration: 4.668 },
+    name: '奶蛙', menuBackground: './assets/images/characters/奶蛙/奶蛙背景.png', ...niulaiStyle, stats: { ...defaultStats, attack: 12, defense: 7, specialDamage: 35 }, specialEffect: 'soundWave', specialReach: 219.5
+  },
   shanshenbu: {
+    specialVideo: { title: '極限閃避', src: './assets/videos/閃身步大招影片.mp4', duration: 2.2 },
     name: '閃身步', menuBackground: './assets/images/characters/閃身步/閃身步_背景.png', ...niulaiStyle, stats: { ...defaultStats, attack: 15, defense: 5, normalAttackEnergy: 15, specialDamage: 0 },
     specialEffect: 'dodge', sourceHeight: 1536, animateKick: true, mirroredPoses: ['idle', 'jump']
   },
   mabaoguo: {
+    specialVideo: { title: '閃電五連鞭', src: './assets/videos/馬保國大招影片.mp4', duration: 4.784 },
     name: '馬保國', menuBackground: './assets/images/characters/馬保國/馬保國_背景.png', ...niulaiStyle, stats: { ...defaultStats, attack: 11, defense: 5 },
     sourceHeight: 1536, facesLeft: true, specialEffect: 'lightningWhip', specialReach: 250, specialParalysis: 2
   },
   chaoge: {
+    specialVideo: { title: '超派鐵拳', src: './assets/videos/超哥大招影片.mp4', duration: 2.867, square: true },
     name: '超哥', menuBackground: chaoRoot + '/超哥背景.png', ...niulaiStyle, stats: { ...defaultStats, attack: 9, defense: 5 },
     sourceHeight: 1536, animateKick: true, throwsCutlet: true, kickReach: throwReach
   },
   nikexing: {
-    name: '尼克星', stats: { ...defaultStats, attack: 9, defense: 6 }, size: niulaiStyle.size,
+    specialVideo: { title: '禁空怒吼', src: './assets/videos/尼克星大招影片.mp4', duration: 3.925 },
+    name: '尼克星', menuBackground: nikeRoot + '/尼克星背景.png', stats: { ...defaultStats, attack: 9, defense: 6 }, size: niulaiStyle.size,
     fitSpriteHeight: true, poseScale: { kick: 0.8, jump: 0.8 },
     animateKick: true, kickReach: throwReach, throwsCross: true,
     specialEffect: 'roar', specialReach: 250, jumpLockDuration: 3
   },
   tongshen: {
+    specialVideo: { title: '豆腐鴨血', src: './assets/videos/統神大招影片.mp4', duration: 1.036 },
     name: '統神', stats: { ...defaultStats, attack: 10, defense: 8 }, size: niulaiStyle.size, sourceHeight: 1536,
     animateKick: true, kickReach: throwReach, specialEffect: 'hotpot', specialReach: 250
   }

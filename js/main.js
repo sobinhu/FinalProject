@@ -1,3 +1,4 @@
+import { syncCutscene } from './cutscene.js';
 import { updateCutlets } from './combat.js';
 import { advanceParticles } from './hit-effects.js';
 import { setupPicker, setupBackgroundPicker, setupKnockoutPicker } from './picker.js';
@@ -116,6 +117,7 @@ function startLocalMatch(mode) {
 function returnToMenu(){
   showModePage(false);
   game.keys.clear();
+  game.cutscene=null;
   game.player=null;game.cpu=null;game.particles=[];game.state='menu';
   returnButton.hidden=true;
   document.getElementById('main-menu').classList.remove('is-hidden');
@@ -133,8 +135,11 @@ export function loop(t){
     updateEnemyAI(game, step);
   });
   targetControl.hidden = online.active || !game.cpu;
-  syncCanvasResolution();
-  draw(dt);
+  // Freeze the canvas during playback, but keep scheduling frames for resume and reset.
+  if (!syncCutscene(game, online.active)) {
+    syncCanvasResolution();
+    draw(dt);
+  }
   returnButton.hidden = !['paused', 'win', 'lose', 'draw'].includes(game.state);
   requestAnimationFrame(loop);
 }

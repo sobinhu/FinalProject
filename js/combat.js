@@ -72,7 +72,25 @@ export function attack(game,f,type) {
     if(f.energy<50)return false;
     f.energy-=50;
     f.normalHitStreak = 0;
+    const video = characters[f.characterId]?.specialVideo;
+    if (video) {
+      game.state = 'cutscene';
+      game.cutscene = { side: f === game.player ? 'player' : 'cpu', duration: video.duration };
+      return true;
+    }
   }
+  return startMove(f, type, move);
+}
+
+export function finishCutscene(game) {
+  if (game.state !== 'cutscene') return;
+  const fighter = game[game.cutscene.side];
+  game.cutscene = null;
+  game.state = 'playing';
+  startMove(fighter, 'special', moveData('special', fighter.characterId));
+}
+
+function startMove(f, type, move) {
   if (type === 'kick') f.comboAtAttack = comboCount(f);
   f.action=type;
   f.actionTime=move.duration;

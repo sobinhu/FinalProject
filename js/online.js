@@ -107,7 +107,7 @@ export function setupOnline(returnToMenu) {
           result = result === 'win' ? 'lose' : 'win';
         }
         Object.assign(game, { mode: 'practice', player: data.player, cpu: data.cpu,
-          state: result, openingRemaining: data.openingRemaining, clock: data.clock, itemSpawns: data.itemSpawns ?? {}, items: data.items ?? [], cutlets: data.cutlets ?? [], soundWaves: data.soundWaves ?? [], particles: data.particles, shake: data.shake });
+          state: result, cutscene: data.cutscene ?? null, openingRemaining: data.openingRemaining, clock: data.clock, itemSpawns: data.itemSpawns ?? {}, items: data.items ?? [], cutlets: data.cutlets ?? [], soundWaves: data.soundWaves ?? [], particles: data.particles, shake: data.shake });
         finished = ['win', 'lose', 'draw'].includes(result);
       }
     };
@@ -135,7 +135,7 @@ export function setupOnline(returnToMenu) {
     openLobby() { code.value = ''; showPage('home'); },
     get active() { return socket !== null; }, leave, release,
     key(code, down) {
-      if (game.state !== 'playing') return;
+      if (game.state !== 'playing' && !(game.state === 'cutscene' && !down)) return;
       if (code === 'KeyA' || code === 'KeyD') {
         if (down) held.add(code); else held.delete(code);
         send({ type: 'move', axis: Number(held.has('KeyD')) - Number(held.has('KeyA')) });

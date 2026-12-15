@@ -1,10 +1,10 @@
 import { createServer } from 'node:http';
 import { randomInt } from 'node:crypto';
 import { WebSocketServer, WebSocket } from 'ws';
-import { characters } from '../js/characters.js';
+import { characters, cutsceneTiming } from '../js/characters.js';
 import { createMatch, moveFighter, updateMatch } from '../js/match.js';
 import { jump } from '../js/player.js';
-import { attack } from '../js/combat.js';
+import { attack, finishCutscene } from '../js/combat.js';
 
 const http = createServer((_req, res) => res.end('NEON CLASH online'));
 const sockets = new WebSocketServer({ server: http, maxPayload: 1024 });
@@ -15,7 +15,7 @@ const send = (client, data) => {
 
 function broadcast(room) {
   const { player, cpu, clock, state, openingRemaining, shake, itemSpawns, items, cutlets, soundWaves, particles } = room.match;
-  const data = { type: 'frame', player, cpu, clock, state, openingRemaining, shake, itemSpawns, items, cutlets, soundWaves, particles, now: performance.now() };
+  const data = { type: 'frame', cutscene: room.match.cutscene, player, cpu, clock, state, openingRemaining, shake, itemSpawns, items, cutlets, soundWaves, particles, now: performance.now() };
   for (const client of room.clients) send(client, data);
 }
 
@@ -48,6 +48,10 @@ function handle(client, msg) {
     return;
   }
   const match = room.match;
+  if (match?.state === 'cutscene' && msg.type === 'move' && [-1, 0, 1].includes(msg.axis)) {
+    client.axis = msg.axis;
+    return;
+  }
   if (match?.state !== 'playing' || match.pendingResult) return;
   const fighter = match[client.side];
   if (msg.type === 'move' && [-1, 0, 1].includes(msg.axis)) {
@@ -58,6 +62,11 @@ function handle(client, msg) {
   if (msg.type === 'action') {
     if (msg.action === 'jump') jump(fighter);
     if (msg.action === 'kick' || msg.action === 'special') attack(match, fighter, msg.action);
+    if (match.cutscene) {
+      room.resumeAt = performance.now() + cutsceneTiming.enter + match.cutscene.duration * 1000 + cutsceneTiming.exit;
+      for (const peer of room.clients) peer.pendingAxis = 0;
+      broadcast(room);
+    }
   }
 }
 
@@ -78,7 +87,7 @@ sockets.on('connection', client => {
     rooms.delete(room.code);
     for (const other of room.clients) {
       if (other === client) continue;
-      if (['countdown', 'playing'].includes(room.match?.state)) send(other, { type: 'left' });
+      if (['countdown', 'playing', 'cutscene'].includes(room.match?.state)) send(other, { type: 'left' });
       other.close();
     }
   });
@@ -88,6 +97,12 @@ let tick = 0;
 setInterval(() => {
   tick++;
   for (const room of rooms.values()) {
+    if (room.match?.state === 'cutscene') {
+      if (performance.now() < room.resumeAt) continue;
+      finishCutscene(room.match);
+      broadcast(room);
+      continue;
+    }
     if (!['countdown', 'playing'].includes(room.match?.state)) continue;
     updateMatch(room.match, 1 / 60, () => {
       for (const client of room.clients) {

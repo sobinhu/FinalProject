@@ -7,7 +7,7 @@ import { actionFrame, hit, knockDown, moveData, updateCutlets, updateSoundWaves 
 
 export function createMatch(mode, playerCharacter, opponentCharacter = randomCpuCharacter()) {
   const game = {
-    W: 960, H: 540, GROUND: 447, mode, koElapsed: null, kills: {player: 0, cpu: 0},
+    cutscene: null, W: 960, H: 540, GROUND: 447, mode, koElapsed: null, kills: {player: 0, cpu: 0},
     cutlets: [], soundWaves: [], items: [], itemSpawns: {}, itemTimers: { ...itemIntervals },
     clock: 90, state: 'countdown', fightAt: performance.now() + 3000, openingRemaining: 3, pendingResult: null, aiTimer: 0, shake: 0, particles: []
   };
@@ -40,6 +40,7 @@ export function updateMatch(game, dt, controlFighters){
   const p=game.player,c=game.cpu;
   p.face=c.x>=p.x?1:-1;c.face=-p.face;
   if (!game.pendingResult) controlFighters(p, c, dt);
+  if (game.state === 'cutscene') return; // AI can trigger a video during this tick.
   const lost = game.pendingResult ? (p.hp <= 0 ? p : c) : null;
   const wasGrounded = lost?.grounded;
   updateF(game,p,dt);updateF(game,c,dt);
