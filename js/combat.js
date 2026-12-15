@@ -10,7 +10,7 @@ const MOVES={
   kick:{duration:.36,cooldown:.68,reach:112,active:.21,knockback:310},
   special:{duration:1.35,cooldown:1.5,reach:155,active:.45,knockback:440}
 };
-const dodgeMove = { ...MOVES.special, duration: 0.60 + MOVES.special.active };
+const dodgeMove = { ...MOVES.special, duration: 0.30 + MOVES.special.active };
 const sequence = [1, 2, 3, 4, 5, 3, 4, 5, 3, 4, 5];
 const frameTime = MOVES.special.duration / sequence.length;
 const frameStarts = [];
