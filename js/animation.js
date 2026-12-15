@@ -238,6 +238,10 @@ function drawPlayerMarker(c, fighter, spriteTop) {
   c.lineTo(0, tip);
   c.closePath();
   c.fill();
+  if (fighter === game.cpu && showEnemyGoal()) {
+    c.globalAlpha = 1;
+    drawGoalCaption(c, spriteTop);
+  }
   c.restore();
 }
 
@@ -449,10 +453,14 @@ function drawCombo(c, fighter, x, align, now) {
   c.fillText('COMBO ' + comboCount(fighter), x, 115 + (size - 16) / 2);
 }
 
+function showEnemyGoal() {
+  return game.showEnemyGoal && !game.onlineSide && game.cpu.aiGoal && game.state === 'playing';
+}
+
 function drawEnemyGoal(c) {
+  if (!showEnemyGoal()) return;
   const { cpu } = game;
-  if (!game.showEnemyGoal || game.onlineSide || !cpu.aiGoal || game.state !== 'playing') return;
-  const { x, y, label } = cpu.aiGoal;
+  const { x, y } = cpu.aiGoal;
   c.save();
   c.strokeStyle = '#ffdd89';
   c.lineWidth = 2;
@@ -465,11 +473,20 @@ function drawEnemyGoal(c) {
   c.beginPath();
   c.arc(x, y, 7, 0, Math.PI * 2);
   c.stroke();
+  c.restore();
+}
+
+function drawGoalCaption(c, spriteTop) {
+  c.save();
   c.font = 'bold 15px system-ui';
-  const caption = 'CPU · ' + label;
+  const caption = 'CPU · ' + game.cpu.aiGoal.label;
   const width = c.measureText(caption).width + 16;
-  const left = Math.max(4, Math.min(game.W - width - 4, cpu.x - width / 2));
-  const top = Math.max(128, cpu.y - cpu.h - 55);
+  // The marker's origin is at the fighter's feet, with facing already undone.
+  const screenX = game.W / 2 + (game.cpu.x - camera.x) * camera.zoom;
+  const screenY = game.H / 2 + (game.cpu.y - camera.y) * camera.zoom;
+  const left = Math.max((4 - screenX) / camera.zoom,
+    Math.min((game.W - 4 - screenX) / camera.zoom - width, -width / 2));
+  const top = Math.max((8 - screenY) / camera.zoom, spriteTop - 54);
   c.fillStyle = '#10182eec';
   c.fillRect(left, top, width, 24);
   c.fillStyle = '#ffdd89';

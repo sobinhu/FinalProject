@@ -341,3 +341,12 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; backgr
 .special-layer[data-style="burst"] .special-title::before {
   background: linear-gradient(170deg, #008779, #180b3a 65%, #9e25d2);
 }
+
+/* Keep the video decoder in the stage. The comic canvas paints the full page. */
+.special-layer[data-style="comic"] .special-panel {
+  opacity: 0;
+  box-shadow: none;
+}
+.special-layer[data-style="comic"] .special-panel::before,
+.special-layer[data-style="comic"] .special-panel::after,
+.special-layer[data-style="comic"] .special-title { display: none; }

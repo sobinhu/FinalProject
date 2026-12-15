@@ -34,7 +34,7 @@ export const characters = {
     name: '奶蛙', menuBackground: './assets/images/characters/奶蛙/奶蛙背景.png', ...niulaiStyle, stats: { ...defaultStats, attack: 12, defense: 7, specialDamage: 35 }, specialEffect: 'soundWave', specialReach: 219.5
   },
   shanshenbu: {
-    specialVideo: { title: '閃身步', src: './assets/videos/閃身步大招影片.mp4', duration: 2.2 },
+    specialVideo: { title: '閃身步', style: 'comic', timing: { enter: 400, exit: 560 }, src: './assets/videos/閃身步大招影片.mp4', duration: 2.2 },
     name: '閃身步', menuBackground: './assets/images/characters/閃身步/閃身步_背景.png', ...niulaiStyle, stats: { ...defaultStats, attack: 15, defense: 5, normalAttackEnergy: 15, specialDamage: 0 },
     specialEffect: 'dodge', sourceHeight: 1536, animateKick: true, mirroredPoses: ['idle', 'jump']
   },

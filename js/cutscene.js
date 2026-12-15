@@ -1,3 +1,4 @@
+import { createComic } from './comic.js';
 import { characters, cutsceneTiming } from './characters.js';
 import { drawBurst } from './burst.js';
 import { finishCutscene } from './combat.js';
@@ -57,6 +58,11 @@ function start(game, online, focus) {
     session.started = performance.now();
     burst.hidden = false;
   }
+  if (config.style === 'comic') {
+    session.comic = createComic(burst, game.canvas, video, config.title, timing);
+    session.started = performance.now();
+    burst.hidden = false;
+  }
   active = session;
   const closed = 'skewY(calc(0deg - var(--cut-angle))) scaleY(0)';
   const open = 'skewY(calc(0deg - var(--cut-angle))) scaleY(1)';
@@ -70,9 +76,11 @@ function start(game, online, focus) {
     session.exiting = true;
     clearTimeout(session.timer);
     video.pause();
-    animate(title, [{ opacity: 1 }, { opacity: 0 }], 80);
-    if (session.focus) {
-      session.exitAt = performance.now();
+    session.exitAt = performance.now();
+    if (!session.comic) animate(title, [{ opacity: 1 }, { opacity: 0 }], 80);
+    if (session.comic) {
+      session.comic.freeze();
+    } else if (session.focus) {
       animate(panel, [{ opacity: 1 }, { opacity: 0 }], 85);
     } else {
       animate(panel, [
@@ -103,7 +111,7 @@ function start(game, online, focus) {
   title.textContent = config.title;
   if (session.focus) {
     animate(panel, [{ opacity: 0 }, { opacity: 1 }], 70, timing.enter - 70);
-  } else {
+  } else if (!session.comic) {
     animate(layer, [{ backgroundColor: '#fff1bbbc' }, { backgroundColor: 'rgba(0,0,0,.65)' }], 80);
     animate(panel, [
       { transform: 'skewY(calc(0deg - var(--cut-angle))) translateX(-50%) scale(0,.012)' },
@@ -111,7 +119,7 @@ function start(game, online, focus) {
       { transform: open }
     ], timing.enter - 80, 80);
   }
-  animate(title, [
+  if (!session.comic) animate(title, [
     { opacity: 0, transform: 'translateX(55%) rotate(-8deg) scale(1.5)' },
     { opacity: 1, transform: 'rotate(-8deg) scale(.94)', offset: .75 },
     { opacity: 1, transform: 'rotate(-8deg)' }
@@ -132,7 +140,10 @@ function start(game, online, focus) {
 export function syncCutscene(game, online, focus) {
   if (game.state === 'cutscene') {
     if (!active) start(game, online, focus);
-    if (active.focus) {
+    if (active.comic) {
+      const now = performance.now();
+      active.comic.draw(now - active.started, active.exiting ? now - active.exitAt : null);
+    } else if (active.focus) {
       const { started, exitAt, timing } = active;
       const elapsed = performance.now() - (exitAt ?? started);
       const duration = active.exiting ? timing.exit : timing.enter;
