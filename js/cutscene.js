@@ -80,7 +80,9 @@ function start(game, online) {
   video.currentTime = 0;
   video.muted = false;
   video.hidden = layer.hidden = false;
-  title.textContent = characters[id].specialVideo.title;
+  const config = characters[id].specialVideo;
+  panel.dataset.framing = config.framing ?? 'default';
+  title.textContent = config.title;
   animate(layer, [{ backgroundColor: '#fff1bbbc' }, { backgroundColor: 'rgba(0,0,0,.65)' }], 80);
   animate(panel, [
     { transform: 'skewY(-5deg) translateX(-50%) scale(0,.012)' },

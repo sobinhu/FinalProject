@@ -243,6 +243,26 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; backgr
   object-fit: contain;
   background: linear-gradient(100deg, #170804, #ac3400 22%, #ffad19 50%, #ac3400 78%, #170804);
 }
+/* Remove the baked-in margins before the panel's diagonal crop.
+   Both sources are 16:9. Auto height keeps their pixels proportional. */
+.special-panel[data-framing="inset"],
+.special-panel[data-framing="portrait"] {
+  background: linear-gradient(105deg, #170804, #a63204 24%, #ffb326 50%, #a63204 76%, #170804);
+}
+.special-panel[data-framing="inset"] .special-video {
+  width: 114%;
+  height: auto;
+  left: -8.5%;
+  top: -34%;
+  clip-path: inset(11% 8% 11% 10%);
+}
+.special-panel[data-framing="portrait"] .special-video {
+  width: 184%;
+  height: auto;
+  left: -54%;
+  top: -62%;
+  clip-path: inset(1% 36.5% 3% 36.8%);
+}
 .special-panel::before, .special-panel::after {
   content: "";
   position: absolute;
