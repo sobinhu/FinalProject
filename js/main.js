@@ -1,7 +1,8 @@
 import { syncCutscene } from './cutscene.js';
 import { updateCutlets } from './combat.js';
 import { advanceParticles } from './hit-effects.js';
-import { setupPicker, setupBackgroundPicker, setupKnockoutPicker } from './picker.js';
+import { setupPicker } from './picker.js';
+import { knockoutMaps, islandMap } from './knockout-arena.js';
 import { game } from './state.js';
 import { createMatch, moveFighter, updateMatch } from './match.js';
 import { setupOnline } from './online.js';
@@ -26,20 +27,22 @@ function syncCanvasResolution() {
   ctx.setTransform(width / W, 0, 0, height / H, 0, 0);
 }
 
+const practiceMaps = [...document.querySelectorAll('#arena-images img')];
+for (const image of practiceMaps) {
+  if (image.dataset.knockout) knockoutMaps.push(islandMap(image));
+}
+
 export function reset(){
+  if (game.mode === 'knockout') {
+    game.knockoutMap = Math.floor(Math.random() * knockoutMaps.length);
+  } else {
+    game.practiceBackground = practiceMaps[Math.floor(Math.random() * practiceMaps.length)];
+  }
   Object.assign(game, createMatch(game.mode, game.selectedCharacter));
   game.keys.clear();
   returnButton.hidden=true;
   game.last=performance.now();game.canvas.focus();
 }
-
-const selectionHint = document.getElementById('selection-hint');
-let hintTimer;
-function clearSelectionHint() {
-  clearTimeout(hintTimer);
-  selectionHint.textContent = '';
-}
-document.getElementById('open-picker').addEventListener('click', clearSelectionHint);
 
 const mainModes = document.getElementById('main-modes');
 const soloModes = document.getElementById('solo-modes');
@@ -68,7 +71,6 @@ function flyButtons(page, outgoing, clicked) {
 
 async function switchModePage(solo, clicked) {
   if (modeOptions.inert || solo === mainModes.hidden) return;
-  clearSelectionHint();
   modeOptions.inert = true;
   const outgoing = solo ? mainModes : soloModes;
   const incoming = solo ? soloModes : mainModes;
@@ -88,25 +90,6 @@ async function switchModePage(solo, clicked) {
 
 openSolo.addEventListener('click', event => switchModePage(true, event.currentTarget));
 document.getElementById('back-to-modes').addEventListener('click', event => switchModePage(false, event.currentTarget));
-
-function startMode(mode){
-  if (!game.selectedCharacter) {
-    clearTimeout(hintTimer);
-    selectionHint.textContent = '請先選擇角色';
-    hintTimer = setTimeout(clearSelectionHint, 2200);
-    document.getElementById('open-picker').focus();
-    return;
-  }
-  if (mode === 'online') {
-    online.openLobby();
-    return;
-  }
-  if (mode === 'practice') {
-    openBackgroundPicker();
-    return;
-  }
-  openKnockoutPicker();
-}
 
 function startLocalMatch(mode) {
   game.mode=mode;
@@ -154,11 +137,12 @@ targetToggle.addEventListener('change', () => {
 });
 const online = setupOnline(returnToMenu);
 setupInput(()=>{ if(game.state!=='menu')reset(); }, online);
-setupPicker();
-const openKnockoutPicker = setupKnockoutPicker(() => startLocalMatch('knockout'));
-const openBackgroundPicker = setupBackgroundPicker(() => startLocalMatch('practice'));
+const openPicker = setupPicker(mode => {
+  if (mode === 'online') online.openLobby();
+  else startLocalMatch(mode);
+});
 for(const mode of ['online','knockout','practice']){
-  document.getElementById('start-'+mode).addEventListener('click',()=>startMode(mode));
+  document.getElementById('start-'+mode).addEventListener('click',()=>openPicker(mode));
 }
 returnButton.addEventListener('click',()=> online.active ? online.leave() : returnToMenu());
 document.querySelector('.footer > div').innerHTML='移動 <kbd>A</kbd><kbd>D</kbd>　跳躍 <kbd>空白鍵</kbd>（空中再按一次可二段跳）　普通攻擊 <kbd>K</kbd>　大招 <kbd>U</kbd>　暫停 <kbd>P</kbd>';

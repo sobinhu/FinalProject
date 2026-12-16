@@ -1,36 +1,104 @@
 import { characters, spritePaths } from './characters.js';
 import { moveData } from './combat.js';
-import { knockoutMaps, drawKnockoutArena, islandMap } from './knockout-arena.js';
 import { game } from './state.js';
+
+function guanzhangCard() {
+  const { stats, specialReach } = characters.guanzhang;
+  const hits = moveData('special', 'guanzhang').hitFrames.length;
+  const card = document.createElement('article');
+  card.className = 'guan-card';
+  card.setAttribute('role', 'img');
+  card.setAttribute('aria-label', `館長，惡名昭彰。攻擊 ${stats.attack}，防禦 ${stats.defense}，大招 ${stats.specialDamage} × ${hits}，血量 ${stats.maxHp}，普攻蓄能 ${stats.normalAttackEnergy}，大招距離 ${specialReach} px`);
+
+  // All transparent PNGs share the same 1448 × 1086 coordinate system.
+  function layer(name, parent = card) {
+    const img = new Image();
+    img.src = `./assets/images/characters/館長/layers/${name}.png`;
+    img.alt = '';
+    img.draggable = false;
+    img.className = name;
+    parent.append(img);
+    return img;
+  }
+  function group(name) {
+    const box = document.createElement('div');
+    box.className = name + '-group';
+    card.append(box);
+    layer(name, box);
+    return box;
+  }
+  layer('background');
+  // Isolate the four strokes from the shared transparent effects sheet.
+  for (let i = 0; i < 4; i++) {
+    const spark = layer('effect');
+    spark.classList.add('spark-' + i);
+    spark.style.setProperty('--delay', (240 + i * 310) + 'ms');
+  }
+  layer('character');
+  layer('attribute');
+  layer('slogan');
+  const rank = group('rank');
+  for (let i = 0; i < 8; i++) {
+    const star = layer('star' + (i + 1), rank);
+    star.className = 'star';
+    star.style.transformOrigin = `${58.8 + 3.58 * i}% ${55.3 + .32 * i}%`;
+    star.style.animationDelay = (870 + 85 * i) + 'ms';
+  }
+  const panel = group('stats');
+  const rows = [
+    [stats.attack, 15, stats.attack],
+    [stats.defense, 15, stats.defense],
+    [stats.specialDamage * hits, 35, `${stats.specialDamage} × ${hits}`]
+  ];
+  rows.forEach(([amount, scale, label], i) => {
+    const row = document.createElement('div');
+    row.className = 'meter meter-' + i;
+    const fill = document.createElement('span');
+    fill.style.width = Math.min(100, amount / scale * 100) + '%';
+    fill.style.animationDelay = (1100 + i * 165) + 'ms';
+    const value = document.createElement('b');
+    value.textContent = label;
+    row.append(fill, value);
+    panel.append(row);
+  });
+  layer('power', group('nameplate'));
+  return card;
+}
+
+function prepareCardArt(track) {
+  const art = track.querySelector('.guan-card');
+  if (!art) return;
+  const images = [...art.querySelectorAll('img')];
+  Promise.all(images.map(img => img.decode())).then(() => {
+    track.classList.add('art-ready');
+  }).catch(() => {
+    // Keep the character selectable even if a layer is unavailable.
+    track.querySelectorAll('.guan-card').forEach(card => {
+      card.replaceChildren(card.querySelector('.character'), card.getAttribute('aria-label'));
+      card.classList.add('art-fallback');
+    });
+  });
+}
 
 function setupCarousel(dialog, slides, names) {
   const track = dialog.querySelector('.picker-track');
   const position = dialog.querySelector('.picker-position');
   const [previous, next] = dialog.querySelectorAll('.picker-carousel button');
   const confirm = dialog.querySelector('.picker-confirm');
-  // The two edge copies let the last and first slides slide past each other.
-  const pages = [slides.at(-1).cloneNode(true), ...slides, slides[0].cloneNode(true)];
-  track.replaceChildren(...pages);
+  track.replaceChildren(...slides);
   let index;
-  let page;
-  function place(nextPage, animate) {
-    page = nextPage;
-    track.classList.toggle('is-sliding', animate);
-    track.style.transform = `translateX(${-100 * page}%)`;
-    if (!animate) track.getBoundingClientRect(); // Commit the position before the next transition.
-  }
-  function updatePreview() {
-    index = (page - 1 + slides.length) % slides.length;
-    pages.forEach((slide, i) => slide.setAttribute('aria-hidden', String(i !== page)));
+  function showSlide(nextIndex) {
+    index = (nextIndex + slides.length) % slides.length;
+    slides.forEach((slide, i) => {
+      slide.hidden = i !== index;
+      slide.setAttribute('aria-hidden', String(slide.hidden));
+    });
     position.textContent = `${index + 1} / ${slides.length}`;
     position.setAttribute('aria-label', `${names[index]}，${position.textContent}`);
   }
   previous.disabled = next.disabled = slides.length === 1;
   function shift(direction) {
-    if (slides.length === 1) return;
-    if (page + direction < 0 || page + direction >= pages.length) place(index + 1, false);
-    place(page + direction, true);
-    updatePreview();
+    if (slides.length > 1) showSlide(index + direction);
   }
   previous.addEventListener('click', () => shift(-1));
   next.addEventListener('click', () => shift(1));
@@ -43,8 +111,7 @@ function setupCarousel(dialog, slides, names) {
   return {
     open(selectedIndex) {
       dialog.showModal();
-      place(Math.max(0, selectedIndex) + 1, false);
-      updatePreview();
+      showSlide(Math.max(0, selectedIndex));
       (next.disabled ? confirm : next).focus();
     },
     onConfirm(callback) {
@@ -56,11 +123,9 @@ function setupCarousel(dialog, slides, names) {
   };
 }
 
-export function setupPicker() {
+export function setupPicker(onSelected) {
   const dialog = document.getElementById('fighter-picker');
   const template = document.getElementById('fighter-slide');
-  const menuPortrait = document.getElementById('menu-portrait');
-  const selectedName = document.getElementById('selected-name');
   const fields = [
     ['攻擊', 'attack', ''],
     ['防禦', 'defense', ''],
@@ -69,8 +134,9 @@ export function setupPicker() {
     ['大招傷害', 'specialDamage', ' HP'],
     ['大招攻擊距離', 'specialReach', '']
   ];
-  const ids = Object.keys(characters);
+  const ids = ['stickman', 'guanzhang'];
   const slides = ids.map(id => {
+    if (id === 'guanzhang') return guanzhangCard();
     const { name, stats, facesLeft, mirroredPoses, specialEffect } = characters[id];
     const slide = template.content.firstElementChild.cloneNode(true);
     slide.querySelector('h3').textContent = name;
@@ -93,64 +159,14 @@ export function setupPicker() {
   });
 
   const carousel = setupCarousel(dialog, slides, ids.map(id => characters[id].name));
-  function updateMenu() {
-    const index = ids.indexOf(game.selectedCharacter);
-    selectedName.textContent = characters[game.selectedCharacter]?.name ?? '';
-    // Reuse the idle sprite and orientation shown in the picker.
-    menuPortrait.replaceChildren();
-    if (index >= 0) menuPortrait.append(slides[index].querySelector('img').cloneNode());
-  }
-  updateMenu();
-  document.getElementById('open-picker').addEventListener('click', () => {
-    carousel.open(ids.indexOf(game.selectedCharacter));
-  });
+  prepareCardArt(dialog.querySelector('.picker-track'));
+  let pendingMode;
   carousel.onConfirm(index => {
     game.selectedCharacter = ids[index];
-    updateMenu();
+    onSelected(pendingMode);
   });
-}
-
-export function setupBackgroundPicker(startPractice) {
-  const dialog = document.getElementById('background-picker');
-  const slides = [...dialog.querySelectorAll('.background-slide')];
-  const images = slides.map(slide => slide.querySelector('img'));
-  const carousel = setupCarousel(dialog, slides, images.map(image => image.alt));
-  carousel.onConfirm(index => {
-    game.practiceBackground = images[index];
-    startPractice();
-  });
-  return () => carousel.open(images.indexOf(game.practiceBackground));
-}
-
-export function setupKnockoutPicker(startKnockout) {
-  const dialog = document.getElementById('knockout-picker');
-  for (const image of document.querySelectorAll('#background-picker img[data-knockout]')) {
-    knockoutMaps.push(islandMap(image));
-  }
-  const slides = knockoutMaps.map((map, index) => {
-    const slide = document.createElement('div');
-    slide.className = 'background-slide';
-    const preview = document.createElement('canvas');
-    preview.width = 960;
-    preview.height = 540;
-    preview.dataset.map = index;
-    preview.setAttribute('aria-label', map.name);
-    const caption = document.createElement('strong');
-    caption.textContent = map.name;
-    slide.append(preview, caption);
-    return slide;
-  });
-  const carousel = setupCarousel(dialog, slides, knockoutMaps.map(map => map.name));
-  // Cloned canvases start blank. Paint the two wraparound slides as well.
-  for (const canvas of dialog.querySelectorAll('canvas')) {
-    const map = knockoutMaps[canvas.dataset.map];
-    const paint = () => drawKnockoutArena(canvas.getContext('2d'), map);
-    paint();
-    if (map.image && !map.image.complete) map.image.addEventListener('load', paint, { once: true });
-  }
-  carousel.onConfirm(index => {
-    game.knockoutMap = index;
-    startKnockout();
-  });
-  return () => carousel.open(game.knockoutMap);
+  return mode => {
+    pendingMode = mode;
+    carousel.open(ids.indexOf(game.selectedCharacter));
+  };
 }
