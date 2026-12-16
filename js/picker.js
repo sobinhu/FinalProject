@@ -2,18 +2,21 @@ import { characters, spritePaths } from './characters.js';
 import { moveData } from './combat.js';
 import { game } from './state.js';
 
-function guanzhangCard() {
-  const { stats, specialReach } = characters.guanzhang;
-  const hits = moveData('special', 'guanzhang').hitFrames.length;
+const cardTitles = { guanzhang: '惡名昭彰', naiwa: '捧腹大笑', niulai: '媽媽', mabaoguo: '渾元形意太極門' };
+
+function fighterCard(id) {
+  const { name: fighterName, stats, specialReach } = characters[id];
+  const hits = id === 'guanzhang' ? moveData('special', id).hitFrames.length : 1;
+  const damage = hits > 1 ? `${stats.specialDamage} × ${hits}` : String(stats.specialDamage);
   const card = document.createElement('article');
-  card.className = 'guan-card';
+  card.className = 'fighter-card ' + id;
   card.setAttribute('role', 'img');
-  card.setAttribute('aria-label', `館長，惡名昭彰。攻擊 ${stats.attack}，防禦 ${stats.defense}，大招 ${stats.specialDamage} × ${hits}，血量 ${stats.maxHp}，普攻蓄能 ${stats.normalAttackEnergy}，大招距離 ${specialReach} px`);
+  card.setAttribute('aria-label', `${fighterName}，${cardTitles[id]}。攻擊 ${stats.attack}，防禦 ${stats.defense}，大招 ${damage}，血量 ${stats.maxHp}，普攻蓄能 ${stats.normalAttackEnergy}，大招距離 ${specialReach} px`);
 
   // All transparent PNGs share the same 1448 × 1086 coordinate system.
   function layer(name, parent = card) {
     const img = new Image();
-    img.src = `./assets/images/characters/館長/layers/${name}.png`;
+    img.src = `./assets/images/characters/${fighterName}/layers/${name}.png`;
     img.alt = '';
     img.draggable = false;
     img.className = name;
@@ -38,17 +41,20 @@ function guanzhangCard() {
   layer('attribute');
   layer('slogan');
   const rank = group('rank');
-  for (let i = 0; i < 8; i++) {
+  const starCount = id === 'mabaoguo' ? 10 : 8;
+  for (let i = 0; i < starCount; i++) {
     const star = layer('star' + (i + 1), rank);
     star.className = 'star';
-    star.style.transformOrigin = `${58.8 + 3.58 * i}% ${55.3 + .32 * i}%`;
+    star.style.transformOrigin = id === 'mabaoguo'
+      ? `${58.89 + 2.88 * i}% ${55.34 + .326 * i}%`
+      : `${58.8 + 3.58 * i}% ${55.3 + .32 * i}%`;
     star.style.animationDelay = (870 + 85 * i) + 'ms';
   }
   const panel = group('stats');
   const rows = [
     [stats.attack, 15, stats.attack],
     [stats.defense, 15, stats.defense],
-    [stats.specialDamage * hits, 35, `${stats.specialDamage} × ${hits}`]
+    [stats.specialDamage * hits, 35, damage]
   ];
   rows.forEach(([amount, scale, label], i) => {
     const row = document.createElement('div');
@@ -65,19 +71,15 @@ function guanzhangCard() {
   return card;
 }
 
-function prepareCardArt(track) {
-  const art = track.querySelector('.guan-card');
-  if (!art) return;
-  const images = [...art.querySelectorAll('img')];
-  Promise.all(images.map(img => img.decode())).then(() => {
-    track.classList.add('art-ready');
-  }).catch(() => {
-    // Keep the character selectable even if a layer is unavailable.
-    track.querySelectorAll('.guan-card').forEach(card => {
-      card.replaceChildren(card.querySelector('.character'), card.getAttribute('aria-label'));
-      card.classList.add('art-fallback');
-    });
-  });
+async function prepareCardArt(card) {
+  try {
+    await Promise.all([...card.querySelectorAll('img')].map(img => img.decode()));
+    card.classList.add('art-ready');
+  } catch {
+    // A missing layer only affects its own fighter.
+    card.replaceChildren(card.querySelector('.character'), card.getAttribute('aria-label'));
+    card.classList.add('art-fallback');
+  }
 }
 
 function setupCarousel(dialog, slides, names) {
@@ -86,12 +88,31 @@ function setupCarousel(dialog, slides, names) {
   const [previous, next] = dialog.querySelectorAll('.picker-carousel button');
   const confirm = dialog.querySelector('.picker-confirm');
   track.replaceChildren(...slides);
+  const ready = slides.map(slide => slide.classList.contains('fighter-card')
+    ? prepareCardArt(slide) : null);
   let index;
+  let activation = 0;
+  function stopReveal() {
+    activation++;
+    slides[index]?.classList.remove('revealing');
+  }
+  dialog.addEventListener('close', () => {
+    if (!dialog.open) stopReveal();
+  });
   function showSlide(nextIndex) {
+    stopReveal();
     index = (nextIndex + slides.length) % slides.length;
     slides.forEach((slide, i) => {
       slide.hidden = i !== index;
       slide.setAttribute('aria-hidden', String(slide.hidden));
+    });
+    const card = slides[index];
+    const current = activation;
+    ready[index]?.then(() => {
+      if (current !== activation || !dialog.open || !card.classList.contains('art-ready')) return;
+      // Commit the reset before replaying, even on fast switches or reopen.
+      void card.offsetWidth;
+      card.classList.add('revealing');
     });
     position.textContent = `${index + 1} / ${slides.length}`;
     position.setAttribute('aria-label', `${names[index]}，${position.textContent}`);
@@ -134,9 +155,9 @@ export function setupPicker(onSelected) {
     ['大招傷害', 'specialDamage', ' HP'],
     ['大招攻擊距離', 'specialReach', '']
   ];
-  const ids = ['stickman', 'guanzhang'];
+  const ids = ['stickman', ...Object.keys(cardTitles)];
   const slides = ids.map(id => {
-    if (id === 'guanzhang') return guanzhangCard();
+    if (cardTitles[id]) return fighterCard(id);
     const { name, stats, facesLeft, mirroredPoses, specialEffect } = characters[id];
     const slide = template.content.firstElementChild.cloneNode(true);
     slide.querySelector('h3').textContent = name;
@@ -159,7 +180,6 @@ export function setupPicker(onSelected) {
   });
 
   const carousel = setupCarousel(dialog, slides, ids.map(id => characters[id].name));
-  prepareCardArt(dialog.querySelector('.picker-track'));
   let pendingMode;
   carousel.onConfirm(index => {
     game.selectedCharacter = ids[index];

@@ -67,7 +67,7 @@
 .fighter-stats { display: grid; grid-template-columns: 1fr auto; font-size: clamp(10px, 2vw, 16px); }
 .fighter-stats > * { padding: min(.65em, 1dvh) 0; border-bottom: 1px solid #ffffff40; }
 .fighter-stats dd { margin: 0; color: #ffe600; text-align: right; }
-.guan-card {
+.fighter-card {
   width: 100%;
   position: relative;
   overflow: hidden;
@@ -77,36 +77,36 @@
   background: #340655;
   isolation: isolate;
 }
-.guan-card img, .guan-card > div {
+.fighter-card img, .fighter-card > div {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
-.guan-card.art-fallback {
+.fighter-card.art-fallback {
   padding: 8% 5% 0 45%;
   font-size: clamp(12px, 2vw, 20px);
 }
-.picker-track:not(.art-ready) .guan-card:not(.art-fallback) > :not(.background) { visibility: hidden; }
-.guan-card .meter {
+.fighter-card:not(.revealing):not(.art-fallback) > :not(.background) { visibility: hidden; }
+.fighter-card .meter {
   position: absolute;
   width: 16%;
   height: 2.35%;
   transform-origin: left center;
 }
-.guan-card .meter-0 { left: 60%; top: 64.5%; transform: skewX(-8deg) rotate(5deg); }
-.guan-card .meter-1 { left: 59.2%; top: 69.1%; transform: skewX(-8deg) rotate(6deg); }
-.guan-card .meter-2 { left: 58.4%; top: 73.9%; transform: skewX(-8deg) rotate(7deg); }
-.guan-card .meter span {
+.fighter-card .meter-0 { left: 60%; top: 64.5%; transform: skewX(-8deg) rotate(5deg); }
+.fighter-card .meter-1 { left: 59.2%; top: 69.1%; transform: skewX(-8deg) rotate(6deg); }
+.fighter-card .meter-2 { left: 58.4%; top: 73.9%; transform: skewX(-8deg) rotate(7deg); }
+.fighter-card .meter span {
   display: block;
   height: 100%;
   transform-origin: left;
   background: linear-gradient(90deg,#ff001b,#ff8776);
 }
-.guan-card .meter-1 span { background: linear-gradient(90deg,#00cfe3,#50ffff); }
-.guan-card .meter-2 span { background: linear-gradient(90deg,#8100ff,#d983ff 72%,#fff000 73%); }
-.guan-card .meter b {
+.fighter-card .meter-1 span { background: linear-gradient(90deg,#00cfe3,#50ffff); }
+.fighter-card .meter-2 span { background: linear-gradient(90deg,#8100ff,#d983ff 72%,#fff000 73%); }
+.fighter-card .meter b {
   position: absolute;
   top: 50%;
   left: 119%;
@@ -117,66 +117,122 @@
   font: 900 3.2cqw/1 Arial,sans-serif;
   color: white;
 }
-.guan-card .meter-2 b { left: 115%; font-size: 2.75cqw; }
+.fighter-card .meter-2 b { left: 115%; font-size: 2.75cqw; }
+
+/* Align the live meters and spark pivots to the naiwa artwork. */
+.fighter-card.naiwa { background: #00b95a; }
+.naiwa .meter { width: 17.3%; height: 2.85%; }
+.naiwa .meter-0 { left: 60.5%; top: 63.6%; transform: skewX(-15deg) rotate(4deg); }
+.naiwa .meter-1 { left: 59.3%; top: 69.2%; transform: skewX(-15deg) rotate(4.5deg); }
+.naiwa .meter-2 { left: 58%; top: 75%; transform: skewX(-12deg) rotate(6deg); }
+.naiwa .meter b { left: 116%; font-size: 2.65cqw; }
+.naiwa .meter-2 span { background: linear-gradient(90deg,#ff9800,#ffed00); }
+.fighter-card.naiwa .spark-1 { clip-path: inset(20% 77% 50% 0); transform-origin: 9% 35%; }
+.fighter-card.naiwa .spark-3 { clip-path: inset(55% 77% 0 0); transform-origin: 7% 75%; }
+
+/* Keep the horns in front of the crown and the lower banner over the legs. */
+.fighter-card.niulai { background: #f53b00; }
+.niulai .character { z-index: 1; }
+.niulai .stats-group { z-index: 2; }
+.niulai .slogan { z-index: 3; }
+.niulai .meter { width: 17.7%; height: 2.35%; }
+.niulai .meter-0 { left: 59.28%; top: 64.56%; transform: skewX(-8deg) rotate(4.4deg); }
+.niulai .meter-1 { left: 58.35%; top: 70.36%; transform: skewX(-7deg) rotate(5.4deg); }
+.niulai .meter-2 { left: 57.42%; top: 76.29%; transform: skewX(-6deg) rotate(7deg); }
+.niulai .meter b { left: 110%; font-size: 2.7cqw; }
+.niulai .meter-2 span { background: linear-gradient(90deg,#ff9900,#fff300); }
+.fighter-card.niulai .spark-1 { clip-path: inset(34% 84% 49% 0); }
+.fighter-card.niulai .spark-2 { clip-path: inset(0 82% 66% 0); transform-origin: 10% 29%; }
+.fighter-card.niulai .spark-3 { clip-path: inset(48% 81% 18% 0); transform-origin: 4% 77%; }
+.fighter-card.niulai.revealing .spark-3 {
+  animation: flame-pulse 650ms ease-in-out infinite alternate;
+}
+@keyframes flame-pulse {
+  from { transform: scaleY(.91); }
+  to { transform: scaleY(1.06); filter: brightness(1.32); }
+}
+
+/* The striped shirt portrait reaches the bottom edge throughout the entrance. */
+.fighter-card.mabaoguo { background: #0054ba; }
+.fighter-card.mabaoguo .character { transform-origin: 24% 100%; }
+.mabaoguo .meter { width: 19.6%; height: 2.34%; }
+.mabaoguo .meter-0 { left: 60.2%; top: 64.2%; transform: skewX(-5deg) rotate(4.1deg); }
+.mabaoguo .meter-1 { left: 59.3%; top: 69.73%; transform: skewX(-4deg) rotate(5.4deg); }
+.mabaoguo .meter-2 { left: 58.35%; top: 75.39%; transform: skewX(-3deg) rotate(7deg); }
+.fighter-card.mabaoguo .meter b { left: 97%; font-size: 2.65cqw; }
+.mabaoguo .meter-2 span { background: linear-gradient(90deg,#ff9000,#ffdf00); }
+.fighter-card.mabaoguo .spark-0 { clip-path: inset(0 46% 65% 35%); transform-origin: 44% 25%; }
+.fighter-card.mabaoguo .spark-1 { clip-path: inset(18% 80% 58% 0); transform-origin: 10% 30%; }
+.fighter-card.mabaoguo .spark-2 { clip-path: inset(40% 46% 18% 35%); transform-origin: 45% 58%; }
+.fighter-card.mabaoguo .spark-3 { clip-path: inset(42% 80% 15% 0); transform-origin: 6% 63%; }
 
 /* Start only after decoding and replay on each selection. */
-.guan-card .character { transform-origin: 24% 65%; }
-.guan-card .attribute { --x: -28%; --y: -24%; }
-.guan-card .slogan { --x: -44%; --y: 18%; }
-.guan-card .rank-group { --x: 56%; --y: 0%; }
-.guan-card .stats-group { --x: 45%; --y: 32%; }
-.guan-card .spark-0 { clip-path: inset(0 45% 65% 35%); transform-origin: 45% 26%; }
-.guan-card .spark-1 { clip-path: inset(30% 80% 45% 0); transform-origin: 8% 42%; }
-.guan-card .spark-2 { clip-path: inset(47% 45% 20% 35%); transform-origin: 44% 64%; }
-.guan-card .spark-3 { clip-path: inset(56% 80% 12% 0); transform-origin: 5% 72%; }
+.fighter-card .character { transform-origin: 24% 65%; }
+.fighter-card .attribute { --x: -28%; --y: -24%; }
+.fighter-card .slogan { --x: -44%; --y: 18%; }
+.fighter-card .rank-group { --x: 56%; --y: 0%; }
+.fighter-card .stats-group { --x: 45%; --y: 32%; }
+.fighter-card .spark-0 { clip-path: inset(0 45% 65% 35%); transform-origin: 45% 26%; }
+.fighter-card .spark-1 { clip-path: inset(30% 80% 45% 0); transform-origin: 8% 42%; }
+.fighter-card .spark-2 { clip-path: inset(47% 45% 20% 35%); transform-origin: 44% 64%; }
+.fighter-card .spark-3 { clip-path: inset(56% 80% 12% 0); transform-origin: 5% 72%; }
 
-.selection-picker[open] .art-ready .guan-card:not([hidden]) {
-  & .character { animation: guan-fighter 480ms ease-out backwards; }
-  & .effect { animation: guan-spark 1.85s var(--delay) ease-out infinite backwards; }
-  & .attribute { animation: guan-entry 340ms 230ms backwards; }
-  & .slogan { animation: guan-entry 370ms 390ms backwards; }
-  & .nameplate-group { animation: guan-strike 420ms 320ms ease-out backwards; }
-  & .power { animation: guan-fill 520ms 670ms ease-out backwards; }
-  & .rank-group { animation: guan-entry 340ms 600ms backwards; }
-  & .stats-group { animation: guan-entry 350ms 820ms backwards; }
-  & .star { animation: guan-pop 310ms ease-out backwards; }
-  & .meter span { animation: guan-grow 510ms ease-out backwards; }
-  & .meter b { animation: guan-pop 260ms ease-out backwards; transform-origin: center; }
-  & .meter-0 b { animation-delay: 1430ms; }
-  & .meter-1 b { animation-delay: 1595ms; }
-  & .meter-2 b { animation-delay: 1760ms; }
-}
-@keyframes guan-spark {
+/* Animate individual layers only. The card and background stay anchored. */
+.fighter-card.revealing .character { animation: card-fighter 480ms ease-out backwards; }
+.fighter-card.revealing .effect { animation: card-spark 1.85s var(--delay) ease-out infinite backwards; }
+.fighter-card.revealing .attribute { animation: card-entry 340ms 230ms backwards; }
+.fighter-card.revealing .slogan { animation: card-entry 370ms 390ms backwards; }
+.fighter-card.revealing .nameplate-group { animation: card-strike 420ms 320ms ease-out backwards; }
+.fighter-card.revealing .power { animation: card-fill 520ms 670ms ease-out backwards; }
+.fighter-card.revealing .rank-group { animation: card-entry 340ms 600ms backwards; }
+.fighter-card.revealing .stats-group { animation: card-entry 350ms 820ms backwards; }
+.fighter-card.revealing .star { animation: card-pop 310ms ease-out backwards; }
+.fighter-card.revealing .meter span { animation: card-grow 510ms ease-out backwards; }
+.fighter-card.revealing .meter b { animation: card-pop 260ms ease-out backwards; transform-origin: center; }
+.fighter-card.revealing .meter-0 b { animation-delay: 1430ms; }
+.fighter-card.revealing .meter-1 b { animation-delay: 1595ms; }
+.fighter-card.revealing .meter-2 b { animation-delay: 1760ms; }
+@keyframes card-spark {
   0%, 100% { opacity: 0; transform: scale(.4) rotate(-25deg); }
   15% { opacity: 1; transform: scale(1.15) rotate(6deg); filter: brightness(1.65); }
   30%, 65% { opacity: 1; transform: scale(1); }
   85% { opacity: 0; transform: scale(.75) rotate(22deg); }
 }
-@keyframes guan-fighter {
+@keyframes card-fighter {
   from { transform: translateX(-46%) scale(.83); }
   68% { transform: translateX(1%) scale(1.065); }
   85% { transform: scale(.985); }
 }
-@keyframes guan-strike {
+@keyframes card-strike {
   from { transform: translateX(63%); }
   62% { transform: translateX(-1.6%); }
   75% { transform: translate(1%, -.6%); }
   88% { transform: translateX(-.45%); }
 }
-@keyframes guan-entry {
+@keyframes card-entry {
   from { transform: translate(var(--x),var(--y)); opacity: 0; }
   80% { transform: translate(calc(var(--x) * -.04),calc(var(--y) * -.04)); opacity: 1; }
 }
-@keyframes guan-fill {
+@keyframes card-fill {
   from { clip-path: inset(0 47% 0 0); }
   to { clip-path: inset(0 16% 0 0); }
 }
-@keyframes guan-pop {
+@keyframes card-pop {
   from { scale: 0; opacity: 0; }
   65% { scale: 1.36; filter: brightness(1.65); }
 }
-@keyframes guan-grow { from { transform: scaleX(0); } }
+@keyframes card-grow { from { transform: scaleX(0); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .selection-picker[open] .art-ready .guan-card:not([hidden]) * { animation: none; }
+  /* Keep the stagger and inline delays, without translation, zoom or looping. */
+  .fighter-card.revealing :is(.character, .attribute, .slogan, .nameplate-group,
+    .power, .rank-group, .stats-group, .star, .meter span, .meter b),
+  .fighter-card.revealing .effect,
+  .fighter-card.niulai.revealing .spark-3 {
+    animation-name: card-fade;
+    animation-duration: 250ms;
+    animation-iteration-count: 1;
+    animation-fill-mode: backwards;
+  }
 }
+@keyframes card-fade { from { opacity: 0; } to { opacity: 1; } }
