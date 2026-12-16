@@ -1,22 +1,26 @@
-import { characters, spritePaths } from './characters.js';
+import { characters } from './characters.js';
 import { moveData } from './combat.js';
 import { game } from './state.js';
 
-const cardTitles = { guanzhang: '惡名昭彰', naiwa: '捧腹大笑', niulai: '媽媽', mabaoguo: '渾元形意太極門' };
+const cardTitles = { stickman: 'not alan becker', guanzhang: '惡名昭彰', naiwa: '捧腹大笑', niulai: '媽媽', mabaoguo: '渾元形意太極門', chaoge: '超派鐵拳', shanshenbu: '浪子踢球', nikexing: '', tongshen: '我一步都沒有退誒' };
 
 function fighterCard(id) {
-  const { name: fighterName, stats, specialReach } = characters[id];
+  const { name: fighterName, stats } = characters[id];
+  const folder = id === 'stickman' ? id : fighterName;
+  const specialReach = characters[id].specialEffect === 'dodge'
+    ? '自身（無攻擊）' : `${moveData('special', id).reach} px`;
   const hits = id === 'guanzhang' ? moveData('special', id).hitFrames.length : 1;
   const damage = hits > 1 ? `${stats.specialDamage} × ${hits}` : String(stats.specialDamage);
   const card = document.createElement('article');
   card.className = 'fighter-card ' + id;
   card.setAttribute('role', 'img');
-  card.setAttribute('aria-label', `${fighterName}，${cardTitles[id]}。攻擊 ${stats.attack}，防禦 ${stats.defense}，大招 ${damage}，血量 ${stats.maxHp}，普攻蓄能 ${stats.normalAttackEnergy}，大招距離 ${specialReach} px`);
+  const heading = [fighterName, cardTitles[id]].filter(Boolean).join('，');
+  card.setAttribute('aria-label', `${heading}。攻擊 ${stats.attack}，防禦 ${stats.defense}，大招 ${damage}，血量 ${stats.maxHp}，普攻蓄能 ${stats.normalAttackEnergy}，大招距離 ${specialReach}`);
 
   // All transparent PNGs share the same 1448 × 1086 coordinate system.
   function layer(name, parent = card) {
     const img = new Image();
-    img.src = `./assets/images/characters/${fighterName}/layers/${name}.png`;
+    img.src = `./assets/images/characters/${folder}/layers/${name}.png`;
     img.alt = '';
     img.draggable = false;
     img.className = name;
@@ -41,20 +45,28 @@ function fighterCard(id) {
   layer('attribute');
   layer('slogan');
   const rank = group('rank');
-  const starCount = id === 'mabaoguo' ? 10 : 8;
+  const starCount = { stickman: 9, mabaoguo: 10, chaoge: 10, shanshenbu: 9, nikexing: 10, tongshen: 10 }[id] ?? 8;
+  const [startX, startY, stepX, stepY] = {
+    nikexing: [58.74, 55.27, 3.003, .215],
+    tongshen: [58.45, 54.92, 3.062, .326]
+  }[id] ?? {
+    8: [58.8, 55.3, 3.58, .32],
+    9: [58.89, 55.34, 3.174, .358],
+    10: [58.89, 55.34, 2.88, .326]
+  }[starCount];
   for (let i = 0; i < starCount; i++) {
     const star = layer('star' + (i + 1), rank);
     star.className = 'star';
-    star.style.transformOrigin = id === 'mabaoguo'
-      ? `${58.89 + 2.88 * i}% ${55.34 + .326 * i}%`
-      : `${58.8 + 3.58 * i}% ${55.3 + .32 * i}%`;
+    star.style.transformOrigin = `${startX + stepX * i}% ${startY + stepY * i}%`;
     star.style.animationDelay = (870 + 85 * i) + 'ms';
   }
   const panel = group('stats');
   const rows = [
     [stats.attack, 15, stats.attack],
     [stats.defense, 15, stats.defense],
-    [stats.specialDamage * hits, 35, damage]
+    id === 'nikexing'
+      ? [stats.normalAttackEnergy, 15, `${stats.normalAttackEnergy} 點`]
+      : [stats.specialDamage * hits, 35, damage]
   ];
   rows.forEach(([amount, scale, label], i) => {
     const row = document.createElement('div');
@@ -88,8 +100,7 @@ function setupCarousel(dialog, slides, names) {
   const [previous, next] = dialog.querySelectorAll('.picker-carousel button');
   const confirm = dialog.querySelector('.picker-confirm');
   track.replaceChildren(...slides);
-  const ready = slides.map(slide => slide.classList.contains('fighter-card')
-    ? prepareCardArt(slide) : null);
+  const ready = slides.map(prepareCardArt);
   let index;
   let activation = 0;
   function stopReveal() {
@@ -146,39 +157,8 @@ function setupCarousel(dialog, slides, names) {
 
 export function setupPicker(onSelected) {
   const dialog = document.getElementById('fighter-picker');
-  const template = document.getElementById('fighter-slide');
-  const fields = [
-    ['攻擊', 'attack', ''],
-    ['防禦', 'defense', ''],
-    ['血量', 'maxHp', ' HP'],
-    ['普攻蓄能', 'normalAttackEnergy', ' 點'],
-    ['大招傷害', 'specialDamage', ' HP'],
-    ['大招攻擊距離', 'specialReach', '']
-  ];
-  const ids = ['stickman', ...Object.keys(cardTitles)];
-  const slides = ids.map(id => {
-    if (cardTitles[id]) return fighterCard(id);
-    const { name, stats, facesLeft, mirroredPoses, specialEffect } = characters[id];
-    const slide = template.content.firstElementChild.cloneNode(true);
-    slide.querySelector('h3').textContent = name;
-    const portrait = slide.querySelector('img');
-    portrait.src = spritePaths[id].idle;
-    if (facesLeft || mirroredPoses?.includes('idle')) portrait.style.transform = 'scaleX(-1)';
-    const values = {
-      ...stats,
-      specialReach: specialEffect === 'dodge' ? '自身（無攻擊）' : `${moveData('special', id).reach} px`
-    };
-    const rows = fields.flatMap(([label, key, unit]) => {
-      const term = document.createElement('dt');
-      const value = document.createElement('dd');
-      term.textContent = label;
-      value.textContent = values[key] + unit;
-      return [term, value];
-    });
-    slide.querySelector('dl').replaceChildren(...rows);
-    return slide;
-  });
-
+  const ids = Object.keys(cardTitles);
+  const slides = ids.map(fighterCard);
   const carousel = setupCarousel(dialog, slides, ids.map(id => characters[id].name));
   let pendingMode;
   carousel.onConfirm(index => {

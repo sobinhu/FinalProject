@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>超哥選角卡｜圖層預覽</title>
+<style>body{background:#16131c;color:#fff;font:16px system-ui;margin:3vw}main{display:flex;gap:2rem;flex-wrap:wrap}section{background:repeating-conic-gradient(#333 0 25%,#444 0 50%) 0 0/24px 24px;position:relative;width:min(72vw,110vh);aspect-ratio:4/3;align-self:start}img{position:absolute;width:100%;inset:0}label{display:block;cursor:pointer}input{accent-color:#ff8800}button{margin:0 6px 12px 0;padding:6px 12px}h2{color:#ffe045}</style>
+<h2>超哥選角卡 · 1448 × 1086</h2><main><section></section><aside><button onclick="toggleAll(true)">全選</button><button onclick="toggleAll(false)">清空</button></aside></main>
+<script>
+const layers={background:'漫畫背景',effect:'閃電',character:'超哥',attribute:'超屬性',slogan:'WORLD PEACE',rank:'EX 等級框'}
+for(let i=1;i<=10;i++)layers['star'+i]='星星 '+i
+layers.stats='能力底框'
+for(let [i,n] of ['攻擊','防禦','大招'].entries()){layers['bar'+(i+1)]=n+'條';layers['value'+(i+1)]=n+'數值'}
+layers.nameplate='姓名框與稱號'
+layers.power='稱號漸層條'
+for(let [id,name] of Object.entries(layers)){const im=new Image;im.src=id+'.png';im.alt=name;document.querySelector('section').append(im);const l=document.createElement('label'),box=document.createElement('input');box.type='checkbox';box.checked=true;box.onchange=()=>im.hidden=!box.checked;l.append(box,name);l.title=im.getAttribute('src');document.querySelector('aside').append(l)}
+function toggleAll(on){for(let box of document.querySelectorAll('input')){box.checked=on;box.onchange()}}
+</script></html>

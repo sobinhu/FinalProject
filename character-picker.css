@@ -54,19 +54,6 @@
   background: #ffe600;
 }
 .selection-picker .picker-confirm:is(:hover,:focus-visible) { background: white; }
-.picker-body {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: 4%;
-  aspect-ratio: 4 / 3;
-  background: radial-gradient(ellipse at 25% 50%, #692082, transparent 63%);
-}
-.portrait img { width: 100%; height: min(55vw, 59dvh); object-fit: contain; }
-.fighter-name { margin: 0; font-size: clamp(22px, 4vw, 36px); }
-.fighter-stats { display: grid; grid-template-columns: 1fr auto; font-size: clamp(10px, 2vw, 16px); }
-.fighter-stats > * { padding: min(.65em, 1dvh) 0; border-bottom: 1px solid #ffffff40; }
-.fighter-stats dd { margin: 0; color: #ffe600; text-align: right; }
 .fighter-card {
   width: 100%;
   position: relative;
@@ -152,19 +139,62 @@
   to { transform: scaleY(1.06); filter: brightness(1.32); }
 }
 
-/* The striped shirt portrait reaches the bottom edge throughout the entrance. */
+/* The two portraits share a bottom anchor and the same meter alignment. */
 .fighter-card.mabaoguo { background: #0054ba; }
-.fighter-card.mabaoguo .character { transform-origin: 24% 100%; }
-.mabaoguo .meter { width: 19.6%; height: 2.34%; }
-.mabaoguo .meter-0 { left: 60.2%; top: 64.2%; transform: skewX(-5deg) rotate(4.1deg); }
-.mabaoguo .meter-1 { left: 59.3%; top: 69.73%; transform: skewX(-4deg) rotate(5.4deg); }
-.mabaoguo .meter-2 { left: 58.35%; top: 75.39%; transform: skewX(-3deg) rotate(7deg); }
-.fighter-card.mabaoguo .meter b { left: 97%; font-size: 2.65cqw; }
-.mabaoguo .meter-2 span { background: linear-gradient(90deg,#ff9000,#ffdf00); }
+.fighter-card:is(.mabaoguo, .chaoge) .character { transform-origin: 24% 100%; }
+:is(.mabaoguo, .chaoge, .shanshenbu, .tongshen, .stickman) .meter { width: 19.6%; height: 2.34%; }
+:is(.mabaoguo, .chaoge, .shanshenbu, .tongshen, .stickman) .meter-0 { left: 60.2%; top: 64.2%; transform: skewX(-5deg) rotate(4.1deg); }
+:is(.mabaoguo, .chaoge, .shanshenbu, .tongshen, .stickman) .meter-1 { left: 59.3%; top: 69.73%; transform: skewX(-4deg) rotate(5.4deg); }
+:is(.mabaoguo, .chaoge, .shanshenbu, .tongshen, .stickman) .meter-2 { left: 58.35%; top: 75.39%; transform: skewX(-3deg) rotate(7deg); }
+.fighter-card:is(.mabaoguo, .chaoge, .shanshenbu, .tongshen, .stickman) .meter b { left: 97%; font-size: 2.65cqw; }
+:is(.mabaoguo, .chaoge, .shanshenbu, .tongshen, .stickman) .meter-2 span { background: linear-gradient(90deg,#ff9000,#ffdf00); }
 .fighter-card.mabaoguo .spark-0 { clip-path: inset(0 46% 65% 35%); transform-origin: 44% 25%; }
 .fighter-card.mabaoguo .spark-1 { clip-path: inset(18% 80% 58% 0); transform-origin: 10% 30%; }
 .fighter-card.mabaoguo .spark-2 { clip-path: inset(40% 46% 18% 35%); transform-origin: 45% 58%; }
 .fighter-card.mabaoguo .spark-3 { clip-path: inset(42% 80% 15% 0); transform-origin: 6% 63%; }
+
+.fighter-card.chaoge { background: #ff9600; }
+.chaoge .meter-2, .tongshen .meter-2, .stickman .meter-2 { top: 74.4%; }
+.chaoge .meter-2 span { background: linear-gradient(90deg,#ffc400,#fff450); }
+.fighter-card.chaoge .spark-0 { clip-path: inset(0 48% 57% 34%); transform-origin: 43% 31%; }
+.fighter-card.chaoge .spark-1 { clip-path: inset(20% 82% 47% 0); transform-origin: 8% 38%; }
+.fighter-card.chaoge .spark-2 { clip-path: inset(43% 47% 10% 34%); transform-origin: 44% 59%; }
+.fighter-card.chaoge .spark-3 { clip-path: inset(52.5% 82% 20% 0); transform-origin: 7% 62%; }
+
+.fighter-card.shanshenbu { background: #0645d1; }
+.fighter-card.shanshenbu .meter b { color: #00faff; }
+.shanshenbu .meter-0 span { background: linear-gradient(90deg,#00d6ff,#00ffff); }
+.shanshenbu .meter-1 span { background: linear-gradient(90deg,#006fff,#00eaff); }
+.fighter-card.shanshenbu .meter-2 b { color: #dd99ff; }
+.fighter-card.shanshenbu .spark-0 { clip-path: inset(15% 44% 65% 37%); transform-origin: 46% 25%; }
+.fighter-card.shanshenbu .spark-1 { clip-path: inset(20% 81% 49% 0); transform-origin: 10% 36%; }
+.fighter-card.shanshenbu .spark-2 { clip-path: inset(43% 53% 17% 33%); transform-origin: 40% 63%; }
+.fighter-card.shanshenbu .spark-3 { clip-path: inset(52% 77% 19% 4%); transform-origin: 12% 66%; }
+
+.fighter-card.stickman { background: #fa006d; }
+.fighter-card.stickman .character { transform-origin: 25% 80%; }
+.fighter-card.stickman .spark-1 { clip-path: inset(40% 82% 40% 0); transform-origin: 6% 50%; }
+.fighter-card.stickman .spark-2 { clip-path: inset(54% 52% 26% 31%); transform-origin: 40% 64%; }
+.fighter-card.stickman .spark-3 { clip-path: inset(60% 81% 16% 0); transform-origin: 9% 72%; }
+
+.fighter-card.tongshen { background: #ff7900; }
+.fighter-card.tongshen .character { transform-origin: 27% 84%; }
+.fighter-card.tongshen .spark-1 { clip-path: inset(23% 85% 42% 0); transform-origin: 6% 41%; }
+.fighter-card.tongshen .spark-2 { clip-path: inset(44% 52% 42% 37%); transform-origin: 43% 51%; }
+.fighter-card.tongshen .spark-3 { clip-path: inset(59% 82% 18% 0); transform-origin: 8% 70%; }
+
+.fighter-card.nikexing { background: #007f87; }
+.nikexing .meter { width: 16.1%; height: 2.34%; }
+.nikexing .meter-0 { left: 60%; top: 64.37%; transform: skewX(-8deg) rotate(4.3deg); }
+.nikexing .meter-1 { left: 58.89%; top: 70.29%; transform: skewX(-7deg) rotate(5.5deg); }
+.nikexing .meter-2 { left: 57.81%; top: 76.79%; transform: skewX(-6deg) rotate(6.7deg); }
+.fighter-card.nikexing .meter b { left: 124%; font-size: 2.8cqw; }
+.fighter-card.nikexing .meter-2 b { left: 117%; font-size: 2.5cqw; }
+.nikexing .meter-2 span { background: linear-gradient(90deg,#ffa500,#ffeb49); }
+.fighter-card.nikexing .spark-0 { clip-path: inset(18% 47% 66% 35%); transform-origin: 44% 26%; }
+.fighter-card.nikexing .spark-1 { clip-path: inset(33% 83% 45% 0); transform-origin: 8% 44%; }
+.fighter-card.nikexing .spark-2 { clip-path: inset(56% 50% 23% 35%); transform-origin: 43% 66%; }
+.fighter-card.nikexing .spark-3 { clip-path: inset(60% 83% 15% 0); transform-origin: 7% 73%; }
 
 /* Start only after decoding and replay on each selection. */
 .fighter-card .character { transform-origin: 24% 65%; }
