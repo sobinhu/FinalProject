@@ -8,7 +8,18 @@ const crops = await fetch(new URL('../assets/images/characters/picker-layers.jso
   .then(response => response.json())
   .catch(() => ({})); // Original layers still work if the manifest is unavailable.
 
-const cardTitles = { stickman: 'not alan becker', guanzhang: '惡名昭彰', naiwa: '捧腹大笑', niulai: '媽媽', mabaoguo: '渾元形意太極門', chaoge: '超派鐵拳', shanshenbu: '浪子踢球', nikexing: characters.nikexing.specialVideo.title, tongshen: '我一步都沒有退誒' };
+// Keep insertion order aligned with the RANK printed on each card.
+const cardTitles = {
+  stickman: 'not alan becker',
+  niulai: '媽媽',
+  naiwa: '捧腹大笑',
+  shanshenbu: '浪子踢球',
+  guanzhang: '惡名昭彰',
+  mabaoguo: '渾元形意太極門',
+  chaoge: '超派鐵拳',
+  tongshen: '我一步都沒有退誒',
+  nikexing: characters.nikexing.specialVideo.title
+};
 
 function fighterCard(id) {
   const { name: fighterName, stats } = characters[id];
