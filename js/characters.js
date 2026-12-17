@@ -44,7 +44,7 @@ export const characters = {
     sourceHeight: 1536, facesLeft: true, specialEffect: 'lightningWhip', specialReach: 250, specialParalysis: 2
   },
   chaoge: {
-    specialVideo: { title: '超派鐵拳', src: './assets/videos/超哥大招影片.mp4', duration: 2.867, square: true },
+    specialVideo: { title: '超派鐵拳', src: './assets/videos/超哥大招影片.mp4', sound: './assets/sounds/超哥大招音效.mp3', duration: 2.867, square: true },
     name: '超哥', menuBackground: chaoRoot + '/超哥背景.png', ...niulaiStyle, stats: { ...defaultStats, attack: 9, defense: 5 },
     sourceHeight: 1536, animateKick: true, throwsCutlet: true, kickReach: throwReach
   },

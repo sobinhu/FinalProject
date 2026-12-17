@@ -31,16 +31,28 @@ function preload(id) {
   video.hidden = true;
   video.src = config.src;
   panel.append(video);
-  clips.set(id, video);
+  const sound = config.sound ? new Audio(config.sound) : null;
+  if (sound) {
+    sound.preload = 'auto';
+    // Follow actual playback, including resumes after buffering.
+    video.onplaying = () => {
+      if (video.paused || active?.video !== video || active.exiting) return;
+      sound.currentTime = video.currentTime;
+      sound.play().catch(() => {}); // Audio restrictions must not block the match.
+    };
+    video.onwaiting = video.onpause = () => sound.pause();
+  }
+  clips.set(id, { video, sound });
 }
 
 function stop() {
-  const { video, animations, timer } = active;
+  const { video, sound, animations, timer } = active;
   active = null;
   clearTimeout(timer);
   for (const animation of animations) animation.cancel();
   video.onended = video.onerror = null;
   video.pause();
+  sound?.pause();
   burst.hidden = video.hidden = layer.hidden = true;
 }
 
@@ -48,10 +60,10 @@ function start(game, online, focus) {
   const scene = game.cutscene;
   const id = game[scene.side].characterId;
   preload(id);
-  const video = clips.get(id);
+  const { video, sound } = clips.get(id);
   const config = characters[id].specialVideo;
   const timing = config.timing ?? cutsceneTiming;
-  const session = { video, animations: [], timing };
+  const session = { video, sound, animations: [], timing };
   layer.dataset.style = config.style ?? 'slash';
   if (config.style === 'burst') {
     session.focus = focus(game[scene.side]);
@@ -76,6 +88,7 @@ function start(game, online, focus) {
     session.exiting = true;
     clearTimeout(session.timer);
     video.pause();
+    sound?.pause();
     session.exitAt = performance.now();
     if (!session.comic) animate(title, [{ opacity: 1 }, { opacity: 0 }], 80);
     if (session.comic) {

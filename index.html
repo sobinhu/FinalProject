@@ -28,13 +28,13 @@
 <dialog id="lobby" aria-labelledby="lobby-title">
   <h2 id="lobby-title">線上對戰</h2>
   <div id="room-actions">
-    <button id="create-room" type="button">建立房間</button>
-    <button id="join-room" type="button">加入房間</button>
+    <button id="create-room" type="button" class="practice-button"><span>建立房間</span></button>
+    <button id="join-room" type="button" class="practice-button"><span>加入房間</span></button>
   </div>
   <form id="room-form" hidden>
     <label for="room-code">請輸入六位數房號</label>
     <input id="room-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required>
-    <button type="submit">確認加入</button>
+    <button type="submit" class="practice-button"><span>確認加入</span></button>
   </form>
   <div id="room-number" hidden>房號<strong aria-live="polite"></strong></div>
   <p id="room-status" role="status"></p>
