@@ -15,7 +15,7 @@ const colors = {
 };
 
 // Draw in left-panel coordinates. Mirror only the artwork on the right.
-function drawSide(c, id, right, t, split) {
+export function drawSide(c, id, right, t, split) {
   const { background, fighter } = art.get(id) ?? {};
   c.save();
   c.translate((right ? 1 : -1) * 600 * split, 0);

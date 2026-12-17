@@ -10,7 +10,8 @@ const JUMP_HEIGHT = JUMP_SPEED ** 2 / (2 * GRAVITY);
 
 export function fighter(game, x, color, accent, isCPU, characterId) {
   const stats = characters[characterId]?.stats ?? defaultStats;
-  return { characterId, stats, x, y:game.GROUND, vx:0, vy:0, w:46, h:112, hp:stats.maxHp, energy:0, combo:0, normalHitStreak:0, comboHitAt:null,
+  return { characterId, stats, matchStats: { damage: 0, attempts: 0, hits: 0, bestCombo: 0 },
+    x, y:game.GROUND, vx:0, vy:0, w:46, h:112, hp:stats.maxHp, energy:0, combo:0, normalHitStreak:0, comboHitAt:null,
     color, accent, isCPU, face:isCPU?-1:1, action:'idle', actionTime:0, actionDuration:0,
     jumpLock:0, jumpFlash:0, chainBreak:0,
     grounded:true, falling:false, cooldown:0, hitStun:0, paralysisTime:0, pixelationTime:0, dodgeProtection:0, dodgeDirection:0, airJumpAvailable:true, attackDone:false, step:0 };

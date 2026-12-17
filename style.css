@@ -363,3 +363,11 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; backgr
   font-size: .92em;
   color: #ffbf57;
 }
+
+#return-to-menu { left: 50%; top: 62%; padding: 13px 23px; font-size: 16px; }
+#return-to-menu.result-button {
+  left: 73%;
+  top: 89%;
+  font-size: 1.9cqw;
+  padding: 1.1cqw 3.4cqw;
+}

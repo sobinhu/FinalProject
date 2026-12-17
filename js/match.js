@@ -40,9 +40,9 @@ export function updateMatch(game, dt, controlFighters){
   if(game.state!=='playing')return;
   game.clock=Math.max(0,game.clock-dt);
   if(game.clock===0&&!game.pendingResult){
-    const playerScore=game.mode==='knockout'?game.kills.player:game.player.hp;
-    const cpuScore=game.mode==='knockout'?game.kills.cpu:game.cpu.hp;
-    game.state=playerScore===cpuScore?'draw':playerScore>cpuScore?'win':'lose';
+    const killLead = game.mode === 'knockout' ? game.kills.player - game.kills.cpu : 0;
+    const lead = killLead || (game.player.hp - game.cpu.hp);
+    game.state = lead > 0 ? 'win' : lead < 0 ? 'lose' : 'draw';
     return;
   }
   const p=game.player,c=game.cpu;
@@ -121,6 +121,7 @@ export function updateMatch(game, dt, controlFighters){
       }
       const spawnX=game[opponent].x<game.W/2?725:235;
       game[side]=fighter(game,spawnX,lost.color,lost.accent,lost.isCPU,lost.characterId);
+      game[side].matchStats = lost.matchStats;
     }
   }
   advanceParticles(game, dt);

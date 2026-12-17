@@ -1,3 +1,4 @@
+import { drawResults } from './results.js';
 import { drawVersus } from './versus.js';
 import { countdownSeconds, introSeconds } from './match.js';
 import { drawKO } from './ko-lettering.js';
@@ -616,11 +617,15 @@ export function cutsceneFocus(f) {
   };
 }
 
-export function draw(dt) {
+export function draw(dt, resultsProgress = 0) {
   const c = game.ctx;
   updateCamera(camera, game, dt);
   c.clearRect(0, 0, game.W, game.H);
   if (!game.player || !game.cpu) return;
+  if (resultsProgress === 1) {
+    drawResults(c, game);
+    return;
+  }
   c.save();
   c.translate(game.W / 2, game.H / 2);
   c.scale(camera.zoom, camera.zoom);
@@ -636,6 +641,7 @@ export function draw(dt) {
   drawFighterHud(c, game.cpu, now, true);
   c.textAlign='center';c.fillStyle='#0a1327';c.fillRect(447,20,66,68);c.strokeStyle='#e8b85a';c.strokeRect(447,20,66,68);c.fillStyle='#ffd17a';c.font='bold 35px system-ui';c.fillText(Math.ceil(game.clock),480,66);
   drawKO(c, game);
+  if (resultsProgress > 0) return drawResults(c, game, resultsProgress);
   const counting = game.state === 'countdown';
   if (counting && game.openingRemaining > countdownSeconds) {
     drawVersus(c, game.player.characterId, game.cpu.characterId,
@@ -654,4 +660,13 @@ export function draw(dt) {
     c.strokeText(label, game.W / 2, game.H / 2);
     c.fillText(label, game.W / 2, game.H / 2);
     c.restore();
-  } else if(game.state!=='playing'){c.fillStyle='#050a1acb';c.fillRect(0,0,game.W,game.H);c.fillStyle='#fff';c.font='bold 66px system-ui';c.fillText(game.state==='win'?'YOU WIN!':game.state==='lose'?'YOU LOSE':game.state==='paused'?'PAUSED':'DRAW',480,250);c.font='23px system-ui';c.fillText(game.state==='paused'?'按 P 繼續遊戲':game.mode==='knockout'?'擊殺數　'+game.kills.player+' － '+game.kills.cpu:game.onlineSide?'回到主畫面即可再開一間房':'可重新開始，或回到主畫面選擇角色',480,305);}}
+  } else if (game.state === 'paused') {
+    c.fillStyle = '#050a1acb';
+    c.fillRect(0, 0, game.W, game.H);
+    c.fillStyle = '#fff';
+    c.font = 'bold 66px system-ui';
+    c.fillText('PAUSED', 480, 250);
+    c.font = '23px system-ui';
+    c.fillText('按 P 繼續遊戲', 480, 305);
+  }
+}

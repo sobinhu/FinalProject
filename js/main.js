@@ -109,6 +109,9 @@ function returnToMenu(){
   document.getElementById('main-menu').classList.remove('is-hidden');
 }
 
+let resultsStartedAt = null;
+const resultsSlideMs = 420;
+
 export function loop(t){
   const dt=Math.max(0,Math.min((t-game.last)/1000,.04));
   game.last=t;
@@ -120,19 +123,23 @@ export function loop(t){
     moveFighter(p, Number(game.keys.has('KeyD')) - Number(game.keys.has('KeyA')));
     updateEnemyAI(game, step);
   });
+  const finished = ['win', 'lose', 'draw'].includes(game.state);
+  resultsStartedAt = finished ? (resultsStartedAt ?? t) : null;
+  const resultsProgress = finished ? Math.min(1, (t - resultsStartedAt) / resultsSlideMs) : 0;
   syncBattleAudio(game);
   targetControl.hidden = online.active || !game.cpu;
   // Freeze the canvas during playback, but keep scheduling frames for resume and reset.
   if (!syncCutscene(game, online.active, cutsceneFocus)) {
     syncCanvasResolution();
-    draw(dt);
+    draw(dt, resultsProgress);
   }
-  returnButton.hidden = !['paused', 'win', 'lose', 'draw'].includes(game.state);
+  returnButton.classList.toggle('result-button', finished);
+  returnButton.hidden = resultsProgress < 1 && game.state !== 'paused';
   requestAnimationFrame(loop);
 }
 const returnButton=document.createElement('button');
 returnButton.id='return-to-menu';returnButton.type='button';returnButton.textContent='回到主畫面';returnButton.hidden=true;
-Object.assign(returnButton.style,{position:'absolute',left:'50%',top:'62%',zIndex:'2',transform:'translateX(-50%)',border:'1px solid #ffe099',borderRadius:'9px',background:'#f0b64c',color:'#152035',padding:'13px 23px',fontWeight:'900',fontSize:'16px',cursor:'pointer',boxShadow:'0 8px 22px #0008'});
+Object.assign(returnButton.style,{position:'absolute',zIndex:'2',transform:'translateX(-50%)',border:'1px solid #ffe099',borderRadius:'9px',background:'#f0b64c',color:'#152035',fontWeight:'900',cursor:'pointer',boxShadow:'0 8px 22px #0008'});
 game.canvas.after(returnButton);
 const targetControl = document.getElementById('target-control');
 const targetToggle = document.getElementById('target-toggle');

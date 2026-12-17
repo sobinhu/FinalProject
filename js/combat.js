@@ -97,6 +97,7 @@ function startMove(f, type, move) {
   f.actionDuration=move.duration;
   f.cooldown=move.cooldown;
   f.attackDone=isDodgeSpecial(f);
+  if (!f.attackDone) f.matchStats.attempts++;
   if (move.hitFrames) {
     f.nextStrike = 0;
     f.strikeHits = 0;
@@ -196,8 +197,13 @@ function applyHit(game, a, b, action, face, damageScale = 1, knockback = true) {
   const baseDamage = action === 'special' ? a.stats.specialDamage : attackPower;
   const damage = Math.max(1, Math.round(baseDamage * damageScale) - b.stats.defense);
   if (action === 'special' && a.characterId === 'niulai') b.pixelationTime = pixelationDuration;
+  const stats = a.matchStats;
+  stats.damage += Math.min(b.hp, damage);
+  // Projectiles already resolve once per volley. Count a multi-strike move only once too.
+  if (!moveData(action, a.characterId).hitFrames || a.strikeHits === 1) stats.hits++;
   b.hp = Math.max(0, b.hp - damage);
   a.combo = comboCount(a) + 1;
+  stats.bestCombo = Math.max(stats.bestCombo, a.combo);
   a.comboHitAt = performance.now();
   b.combo=0;
   b.normalHitStreak = 0;
