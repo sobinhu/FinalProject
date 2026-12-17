@@ -52,7 +52,8 @@ function fighterCard(id) {
       img.style.height = height / originalHeight * 100 + '%';
     }
     img.decoding = 'async';
-    img.dataset.src = base + (crop ? 'optimized/' : '') + name + '.png';
+    const extension = name === 'background' && crop?.webp ? '.webp' : '.png';
+    img.dataset.src = base + (crop ? 'optimized/' : '') + name + extension;
     img.alt = '';
     img.draggable = false;
     box.append(img);

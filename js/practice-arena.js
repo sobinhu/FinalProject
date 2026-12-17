@@ -1,11 +1,11 @@
 // World dimensions are fixed; resizing the canvas only changes its display resolution.
 // Geometry must also be available to the server, independent of image loading.
 export const practiceMaps = [
-  { src: '練習模式背景1.png?v=wide4', knockout: '櫻月浮島', floorEdges: [70,890],
+  { src: '練習模式背景1.webp?v=wide4', knockout: '櫻月浮島', floorEdges: [70,890],
     island: [257,729], ground: 426, ledges: [[351,446,365],[448,545,336],[547,643,365]] },
-  { src: '練習模式背景2.png?v=wide4', knockout: '雲海遺跡', floorEdges: [90,870],
+  { src: '練習模式背景2.webp?v=wide4', knockout: '雲海遺跡', floorEdges: [90,870],
     island: [298,699], ground: 413, ledges: [[337,433,365],[443,555,330],[564,657,365]] },
-  { src: '練習模式背景3.png', width: 3179, height: 1789, groundRatio: 0.87,
+  { src: '練習模式背景3.webp', width: 3179, height: 1789, groundRatio: 0.87,
     ledges: [[220,363,349],[411,549,249],[596,739,349]] }
 ];
 

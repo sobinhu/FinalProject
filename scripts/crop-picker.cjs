@@ -50,6 +50,12 @@ async function main() {
     let before = 0, after = 0;
     for (const file of files) {
       const box = await crop(path.join(dir, file), path.join(output, file));
+      if (file === 'background.png') {
+        await sharp(path.join(output, file)).keepIccProfile()
+          .webp({ quality: 92, effort: 6, smartSubsample: true })
+          .toFile(path.join(output, 'background.webp'));
+        box.webp = true;
+      }
       layers[path.basename(file, '.png')] = box;
       before += box.originalWidth * box.originalHeight;
       after += box.width * box.height;

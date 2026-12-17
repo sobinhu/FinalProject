@@ -89,7 +89,7 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; backgr
   inset: 0;
   isolation: isolate;
   overflow: clip;
-  background: #24150e url("./assets/images/background/主畫面背景.png") center / cover no-repeat;
+  background: #24150e url("./assets/images/background/主畫面背景.webp") center / cover no-repeat;
   transition: opacity .25s, visibility .25s;
 }
 .main-menu.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
