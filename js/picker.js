@@ -1,3 +1,5 @@
+import { requestImage, releaseImage, priority } from './image-queue.js';
+import { cancelBattleImages } from './battle-images.js';
 import { playFighterSwitch } from './battle-audio.js';
 import { registerIntroArt } from './versus.js';
 import { characters } from './characters.js';
@@ -20,12 +22,6 @@ const cardTitles = {
   tongshen: '我一步都沒有退誒',
   nikexing: characters.nikexing.specialVideo.title
 };
-
-// Setting src starts a request even when the card is hidden.
-function requestLayer(img, priority) {
-  img.fetchPriority = priority;
-  if (!img.src) img.src = img.dataset.src;
-}
 
 function fighterCard(id) {
   const { name: fighterName, stats } = characters[id];
@@ -80,11 +76,7 @@ function fighterCard(id) {
   const character = layer('character');
   registerIntroArt(id,
     { img: background.firstElementChild, crop: crops[folder]?.background },
-    { img: character.firstElementChild, crop: crops[folder]?.character },
-    () => {
-      requestLayer(background.firstElementChild, 'high');
-      requestLayer(character.firstElementChild, 'high');
-    });
+    { img: character.firstElementChild, crop: crops[folder]?.character });
   layer('attribute');
   layer('slogan');
   const rank = group('rank');
@@ -124,16 +116,7 @@ function fighterCard(id) {
   return card;
 }
 
-async function prepareCardArt(card) {
-  try {
-    await Promise.all([...card.querySelectorAll('img')].map(img => img.decode()));
-    card.classList.add('art-ready');
-  } catch {
-    // A missing layer only affects its own fighter.
-    card.replaceChildren(card.querySelector('.character'), card.getAttribute('aria-label'));
-    card.classList.add('art-fallback');
-  }
-}
+const cardLimit = 5;
 
 function setupCarousel(dialog, slides, names) {
   const track = dialog.querySelector('.picker-track');
@@ -142,28 +125,68 @@ function setupCarousel(dialog, slides, names) {
   const confirm = dialog.querySelector('.picker-confirm');
   slides.forEach(slide => { slide.hidden = true; });
   track.replaceChildren(...slides);
-  const ready = new Map();
+  // Map insertion order tracks least to most recently requested cards.
+  const cache = new Map();
   const wrap = i => (i + slides.length) % slides.length;
   let index, visible;
   let activation = 0;
 
-  function requestCard(i, priority) {
-    const card = slides[wrap(i)];
-    if (!ready.has(card)) {
-      for (const img of card.querySelectorAll('img')) requestLayer(img, priority);
-      if (priority === 'high') ready.set(card, prepareCardArt(card));
+  function evict(card) {
+    const entry = cache.get(card);
+    cache.delete(card);
+    for (const img of entry.layers) releaseImage(img, card);
+    card.classList.remove('art-ready', 'art-fallback', 'revealing');
+  }
+
+  function requestCard(card, keep) {
+    const rank = keep.get(card);
+    let entry = cache.get(card);
+    if (entry) cache.delete(card);
+    else {
+      if (cache.size >= cardLimit) {
+        const candidates = [...cache.keys()].filter(c => c !== visible);
+        // During a fast jump the old visible card can still occupy the fifth slot.
+        const oldest = candidates.find(c => !keep.has(c)) ??
+          candidates.find(c => keep.get(c) === priority.distant);
+        evict(oldest);
+      }
+      entry = { layers: [...card.querySelectorAll('img')] };
     }
-    return ready.get(card);
+    cache.set(card, entry);
+    const decode = rank !== priority.distant;
+    const jobs = entry.layers.map(img => requestImage(img, img.dataset.src, rank, decode, card));
+    if (!decode) return Promise.allSettled(jobs);
+    if (!entry.ready) {
+      entry.ready = Promise.allSettled(jobs).then(results => {
+        if (cache.get(card) !== entry) return;
+        const failed = results.some(result => result.status === 'rejected');
+        card.classList.add(failed ? 'art-fallback' : 'art-ready');
+      });
+    }
+    return entry.ready;
   }
 
   function preloadWindow(center) {
     const token = ++activation;
-    const current = requestCard(center, 'high');
-    const neighbors = [requestCard(center - 1, 'high'), requestCard(center + 1, 'high')];
+    const [focus, left, right, farLeft, farRight] =
+      [0, -1, 1, -2, 2].map(offset => slides[wrap(center + offset)]);
+    const keep = new Map([
+      [focus, priority.current], [left, priority.neighbor], [right, priority.neighbor],
+      [farLeft, priority.distant], [farRight, priority.distant]
+    ]);
+    // Obsolete work must not outrank the newly selected card during fast scrolling.
+    for (const [card, entry] of cache) {
+      if (card === focus || card === left || card === right) continue;
+      for (const img of entry.layers) {
+        requestImage(img, img.dataset.src, priority.distant, false, card);
+      }
+    }
+    const current = requestCard(focus, keep);
+    const neighbors = [left, right].map(card => requestCard(card, keep));
     Promise.all([current, ...neighbors]).then(() => {
       if (token !== activation) return;
-      requestCard(center - 2, 'low');
-      requestCard(center + 2, 'low');
+      requestCard(farLeft, keep);
+      requestCard(farRight, keep);
     });
     return current;
   }
@@ -233,7 +256,10 @@ export function setupPicker(onSelected) {
   const carousel = setupCarousel(dialog, slides, ids.map(id => characters[id].name));
   let pendingMode, plan;
   dialog.addEventListener('close', () => {
-    if (!dialog.open) plan = null;
+    if (!dialog.open && plan) {
+      cancelBattleImages(plan.images);
+      plan = null;
+    }
   });
   carousel.onConfirm(index => {
     game.selectedCharacter = ids[index];

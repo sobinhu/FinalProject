@@ -2,7 +2,8 @@ import { syncBattleAudio } from './battle-audio.js';
 import { syncCutscene } from './cutscene.js';
 import { updateCutlets } from './combat.js';
 import { advanceParticles } from './hit-effects.js';
-import { loadBattleImages, preloadSoloMatch } from './battle-images.js';
+import { releaseIntroArt } from './versus.js';
+import { loadBattleImages, preloadSoloMatch, cancelBattleImages } from './battle-images.js';
 import { game } from './state.js';
 import { createMatch, moveFighter, updateMatch } from './match.js';
 import { setupOnline } from './online.js';
@@ -29,10 +30,11 @@ function syncCanvasResolution() {
 
 const loading = document.getElementById('battle-loading');
 const loadingStatus = document.getElementById('loading-status');
-let pendingMatch = null;
+let pendingImages = null;
 loading.addEventListener('close', () => {
   if (!loading.open && game.state === 'loading') {
-    pendingMatch = null;
+    if (pendingImages) cancelBattleImages(pendingImages);
+    pendingImages = null;
     returnToMenu();
   }
 });
@@ -40,23 +42,24 @@ loading.addEventListener('close', () => {
 export async function reset(plan) {
   if (game.state === 'loading' || !game.selectedCharacter) return;
   const match = createMatch(game.mode, game.selectedCharacter, plan?.opponent, plan?.mapIndex);
-  pendingMatch = match;
+  const pending = plan?.images ?? new Map();
+  pendingImages = pending;
   game.state = 'loading';
   game.keys.clear();
   game.cutscene = null;
   loadingStatus.textContent = '正在載入對戰圖片…';
   loading.showModal();
   try {
-    const images = await loadBattleImages(match, plan?.images);
-    if (!loading.open || pendingMatch !== match) return;
-    pendingMatch = null;
+    const images = await loadBattleImages(match, pending);
+    if (!loading.open || pendingImages !== pending) return;
+    pendingImages = null;
     const now = performance.now();
     Object.assign(game, match, { images, last: now, fightAt: now + match.openingRemaining * 1000 });
     loading.close();
     document.getElementById('main-menu').classList.add('is-hidden');
     game.canvas.focus();
   } catch (error) {
-    if (pendingMatch !== match) return;
+    if (pendingImages !== pending) return;
     console.error('Failed to load battle images', error);
     loadingStatus.textContent = '對戰圖片載入失敗，請返回主畫面重試。';
   }
@@ -121,6 +124,7 @@ function returnToMenu(){
   showModePage(false);
   game.keys.clear();
   game.cutscene=null;
+  releaseIntroArt();
   game.images = null;
   game.player=null;game.cpu=null;game.particles=[];game.state='menu';
   returnButton.hidden=true;

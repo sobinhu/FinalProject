@@ -1,17 +1,33 @@
+import { requestImage, releaseImage } from './image-queue.js';
 import { characters } from './characters.js';
 import { introSeconds } from './match.js';
 
-// Keep the picker's decoded layers even after the dialog closes.
 const art = new Map();
-export function registerIntroArt(id, background, fighter, request) {
-  art.set(id, { background, fighter, request });
+const pinned = new Set();
+export function registerIntroArt(id, background, fighter) {
+  art.set(id, { background, fighter });
 }
 
-export async function prepareIntroArt(id) {
-  const layers = art.get(id);
-  if (!layers) return;
-  layers.request?.();
-  await Promise.allSettled([layers.background.img.decode(), layers.fighter.img.decode()]);
+// Reserve only the two presentation layers per fighter, independent of card eviction.
+export function prepareIntroArt(ids, rank) {
+  for (const id of pinned) {
+    if (ids.has(id)) continue;
+    for (const { img } of Object.values(art.get(id))) releaseImage(img, pinned);
+    pinned.delete(id);
+  }
+  const jobs = [];
+  for (const id of ids) {
+    if (!art.has(id)) continue;
+    pinned.add(id);
+    for (const { img } of Object.values(art.get(id))) {
+      jobs.push(requestImage(img, img.dataset.src, rank, true, pinned));
+    }
+  }
+  return Promise.allSettled(jobs);
+}
+
+export function releaseIntroArt() {
+  prepareIntroArt(new Set());
 }
 
 // Map the crop into the original destination before the panel's mirror/zoom.

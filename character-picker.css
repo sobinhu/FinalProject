@@ -80,6 +80,8 @@
   padding: 8% 5% 0 45%;
   font-size: clamp(12px, 2vw, 20px);
 }
+.fighter-card.art-fallback > :not(.character) { display: none; }
+.fighter-card.art-fallback::after { content: attr(aria-label); position: relative; }
 .fighter-card:not(.revealing):not(.art-fallback) > :not(.background) { visibility: hidden; }
 .fighter-card .meter {
   position: absolute;

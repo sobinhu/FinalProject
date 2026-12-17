@@ -1,5 +1,5 @@
 import { characters, spritePaths } from './characters.js';
-import { loadBattleImages } from './battle-images.js';
+import { loadBattleImages, cancelBattleImages } from './battle-images.js';
 import { game } from './state.js';
 import { productionServer } from './online-config.js';
 
@@ -16,6 +16,7 @@ export function setupOnline(returnToMenu) {
   const held = new Set();
   let mode;
   let socket = null;
+  let pendingImages;
   let finished = false;
   const seatLabel = document.getElementById('online-seat');
 
@@ -61,6 +62,8 @@ export function setupOnline(returnToMenu) {
     const previous = socket;
     socket = null;
     previous?.close();
+    if (pendingImages) cancelBattleImages(pendingImages);
+    pendingImages = null;
     game.onlineSide = null;
     if (game.state === 'menu') game.images = null;
   }
@@ -105,7 +108,8 @@ export function setupOnline(returnToMenu) {
             preparing = true;
             status.textContent = '正在載入對戰圖片…';
             try {
-              const images = await loadBattleImages(data);
+              pendingImages = new Map();
+              const images = await loadBattleImages(data, pendingImages);
               if (socket !== current) return;
               game.images = images;
             } catch (error) {
@@ -121,6 +125,7 @@ export function setupOnline(returnToMenu) {
               return;
             }
           }
+          pendingImages = null;
           lobby.close();
           document.querySelector('#main-menu').classList.add('is-hidden');
           game.canvas.focus();

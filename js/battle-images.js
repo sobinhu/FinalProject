@@ -2,7 +2,8 @@ import { characters, spritePaths, randomCpuCharacter } from './characters.js';
 import { randomMapIndex } from './match.js';
 import { practiceMaps } from './practice-arena.js';
 import { knockoutArena } from './knockout-arena.js';
-import { prepareIntroArt } from './versus.js';
+import { priority, requestImage, releaseImage } from './image-queue.js';
+import { prepareIntroArt, releaseIntroArt } from './versus.js';
 
 // The plan belongs to one picker session. Confirmation reuses even in-flight requests.
 export function preloadSoloMatch(mode) {
@@ -11,25 +12,22 @@ export function preloadSoloMatch(mode) {
   const images = new Map();
   const preview = { mode, mapIndex, cpu: { characterId: opponent } };
   loadBattleImages(preview, images).catch(error => {
-    console.warn('Opponent preload incomplete, retrying on confirmation', error);
+    if (images.size) console.warn('Opponent preload incomplete, retrying on confirmation', error);
   });
   return { opponent, mapIndex, images };
 }
 
+export function cancelBattleImages(images) {
+  for (const img of images.values()) releaseImage(img);
+  images.clear();
+  releaseIntroArt();
+}
+
 export async function loadBattleImages(match, images = new Map()) {
+  const rank = match.player ? priority.current : priority.opponent;
   function load(path) {
-    if (!images.has(path)) {
-      const img = new Image();
-      img.decoding = 'async';
-      if (!match.player) img.fetchPriority = 'low';
-      img.src = path;
-      const ready = img.decode().catch(error => {
-        images.delete(path);
-        throw error;
-      });
-      images.set(path, { img, ready });
-    }
-    return images.get(path).img;
+    if (!images.has(path)) images.set(path, new Image());
+    return images.get(path);
   }
 
   const map = match.mode === 'knockout' ? knockoutArena(match).artwork : practiceMaps[match.mapIndex];
@@ -57,8 +55,11 @@ export async function loadBattleImages(match, images = new Map()) {
   }
   const itemSprites = match.player ? { hp: item('血量道具'), energy: item('能量道具') } : {};
   await Promise.all([
-    ...Array.from(ids, prepareIntroArt),
-    ...Array.from(images.values(), entry => entry.ready)
+    prepareIntroArt(ids, rank),
+    ...Array.from(images, ([path, img]) => requestImage(img, path, rank).catch(error => {
+      if (images.get(path) === img) images.delete(path);
+      throw error;
+    }))
   ]);
   return { background, sprites, portraits, thrownFood, itemSprites };
 }
