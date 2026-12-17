@@ -3,13 +3,15 @@ import { introSeconds } from './match.js';
 
 // Keep the picker's decoded layers even after the dialog closes.
 const art = new Map();
-export function registerIntroArt(id, background, fighter) {
-  art.set(id, { background, fighter });
+export function registerIntroArt(id, background, fighter, request) {
+  art.set(id, { background, fighter, request });
 }
 
 export async function prepareIntroArt(id) {
   const layers = art.get(id);
-  if (layers) await Promise.allSettled([layers.background.img.decode(), layers.fighter.img.decode()]);
+  if (!layers) return;
+  layers.request?.();
+  await Promise.allSettled([layers.background.img.decode(), layers.fighter.img.decode()]);
 }
 
 // Map the crop into the original destination before the panel's mirror/zoom.

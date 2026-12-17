@@ -21,6 +21,12 @@ const cardTitles = {
   nikexing: characters.nikexing.specialVideo.title
 };
 
+// Setting src starts a request even when the card is hidden.
+function requestLayer(img, priority) {
+  img.fetchPriority = priority;
+  if (!img.src) img.src = img.dataset.src;
+}
+
 function fighterCard(id) {
   const { name: fighterName, stats } = characters[id];
   const folder = id === 'stickman' ? id : fighterName;
@@ -49,7 +55,8 @@ function fighterCard(id) {
       img.style.width = width / originalWidth * 100 + '%';
       img.style.height = height / originalHeight * 100 + '%';
     }
-    img.src = base + (crop ? 'optimized/' : '') + name + '.png';
+    img.decoding = 'async';
+    img.dataset.src = base + (crop ? 'optimized/' : '') + name + '.png';
     img.alt = '';
     img.draggable = false;
     box.append(img);
@@ -73,7 +80,11 @@ function fighterCard(id) {
   const character = layer('character');
   registerIntroArt(id,
     { img: background.firstElementChild, crop: crops[folder]?.background },
-    { img: character.firstElementChild, crop: crops[folder]?.character });
+    { img: character.firstElementChild, crop: crops[folder]?.character },
+    () => {
+      requestLayer(background.firstElementChild, 'high');
+      requestLayer(character.firstElementChild, 'high');
+    });
   layer('attribute');
   layer('slogan');
   const rank = group('rank');
@@ -129,35 +140,66 @@ function setupCarousel(dialog, slides, names) {
   const position = dialog.querySelector('.picker-position');
   const [previous, next] = dialog.querySelectorAll('.picker-carousel button');
   const confirm = dialog.querySelector('.picker-confirm');
+  slides.forEach(slide => { slide.hidden = true; });
   track.replaceChildren(...slides);
-  const ready = slides.map(prepareCardArt);
-  let index;
+  const ready = new Map();
+  const wrap = i => (i + slides.length) % slides.length;
+  let index, visible;
   let activation = 0;
-  function stopReveal() {
-    activation++;
-    slides[index]?.classList.remove('revealing');
+
+  function requestCard(i, priority) {
+    const card = slides[wrap(i)];
+    if (!ready.has(card)) {
+      for (const img of card.querySelectorAll('img')) requestLayer(img, priority);
+      if (priority === 'high') ready.set(card, prepareCardArt(card));
+    }
+    return ready.get(card);
   }
+
+  function preloadWindow(center) {
+    const token = ++activation;
+    const current = requestCard(center, 'high');
+    const neighbors = [requestCard(center - 1, 'high'), requestCard(center + 1, 'high')];
+    Promise.all([current, ...neighbors]).then(() => {
+      if (token !== activation) return;
+      requestCard(center - 2, 'low');
+      requestCard(center + 2, 'low');
+    });
+    return current;
+  }
+
   dialog.addEventListener('close', () => {
-    if (!dialog.open) stopReveal();
+    if (dialog.open) return;
+    activation++;
+    visible?.classList.remove('revealing');
+    if (visible) visible.hidden = true;
+    visible = null;
   });
+
   function showSlide(nextIndex) {
-    stopReveal();
-    index = (nextIndex + slides.length) % slides.length;
-    slides.forEach((slide, i) => {
-      slide.hidden = i !== index;
-      slide.setAttribute('aria-hidden', String(slide.hidden));
+    index = wrap(nextIndex);
+    const readyToShow = preloadWindow(index);
+    const token = activation;
+    confirm.disabled = true;
+    confirm.textContent = '載入中…';
+    // Keep the previous animation visible until the latest requested card is ready.
+    readyToShow.then(() => {
+      if (token !== activation || !dialog.open) return;
+      visible?.classList.remove('revealing');
+      if (visible) visible.hidden = true;
+      visible = slides[index];
+      visible.hidden = false;
+      if (visible.classList.contains('art-ready')) {
+        void visible.offsetWidth;
+        visible.classList.add('revealing');
+      }
+      position.textContent = `${index + 1} / ${slides.length}`;
+      position.setAttribute('aria-label', `${names[index]}，${position.textContent}`);
+      confirm.disabled = false;
+      confirm.textContent = '確認選擇';
     });
-    const card = slides[index];
-    const current = activation;
-    ready[index]?.then(() => {
-      if (current !== activation || !dialog.open || !card.classList.contains('art-ready')) return;
-      // Commit the reset before replaying, even on fast switches or reopen.
-      void card.offsetWidth;
-      card.classList.add('revealing');
-    });
-    position.textContent = `${index + 1} / ${slides.length}`;
-    position.setAttribute('aria-label', `${names[index]}，${position.textContent}`);
   }
+  preloadWindow(0);
   previous.disabled = next.disabled = slides.length === 1;
   function shift(direction) {
     if (slides.length < 2) return;
@@ -179,10 +221,7 @@ function setupCarousel(dialog, slides, names) {
       (next.disabled ? confirm : next).focus();
     },
     onConfirm(callback) {
-      confirm.addEventListener('click', () => {
-        dialog.close();
-        callback(index);
-      });
+      confirm.addEventListener('click', () => callback(index));
     }
   };
 }
@@ -192,12 +231,19 @@ export function setupPicker(onSelected) {
   const ids = Object.keys(cardTitles);
   const slides = ids.map(fighterCard);
   const carousel = setupCarousel(dialog, slides, ids.map(id => characters[id].name));
-  let pendingMode;
+  let pendingMode, plan;
+  dialog.addEventListener('close', () => {
+    if (!dialog.open) plan = null;
+  });
   carousel.onConfirm(index => {
     game.selectedCharacter = ids[index];
-    onSelected(pendingMode);
+    const selectedPlan = plan;
+    plan = null;
+    dialog.close();
+    onSelected(pendingMode, selectedPlan);
   });
-  return mode => {
+  return (mode, soloPlan) => {
+    plan = soloPlan;
     pendingMode = mode;
     carousel.open(ids.indexOf(game.selectedCharacter));
   };

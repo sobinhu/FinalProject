@@ -41,6 +41,7 @@
   grid-template-columns: var(--rail) minmax(0, 1fr) var(--rail);
   align-items: center;
 }
+.picker-track { aspect-ratio: 4 / 3; }
 .picker-track > [hidden] { display: none; }
 .picker-footer { display: flex; justify-content: center; margin-top: 10px; }
 .selection-picker .picker-confirm {

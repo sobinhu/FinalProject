@@ -2,7 +2,7 @@ import { syncBattleAudio } from './battle-audio.js';
 import { syncCutscene } from './cutscene.js';
 import { updateCutlets } from './combat.js';
 import { advanceParticles } from './hit-effects.js';
-import { loadBattleImages } from './battle-images.js';
+import { loadBattleImages, preloadSoloMatch } from './battle-images.js';
 import { game } from './state.js';
 import { createMatch, moveFighter, updateMatch } from './match.js';
 import { setupOnline } from './online.js';
@@ -37,9 +37,9 @@ loading.addEventListener('close', () => {
   }
 });
 
-export async function reset() {
+export async function reset(plan) {
   if (game.state === 'loading' || !game.selectedCharacter) return;
-  const match = createMatch(game.mode, game.selectedCharacter);
+  const match = createMatch(game.mode, game.selectedCharacter, plan?.opponent, plan?.mapIndex);
   pendingMatch = match;
   game.state = 'loading';
   game.keys.clear();
@@ -47,7 +47,7 @@ export async function reset() {
   loadingStatus.textContent = '正在載入對戰圖片…';
   loading.showModal();
   try {
-    const images = await loadBattleImages(match);
+    const images = await loadBattleImages(match, plan?.images);
     if (!loading.open || pendingMatch !== match) return;
     pendingMatch = null;
     const now = performance.now();
@@ -117,11 +117,6 @@ for (const button of [openSolo, openOnline]) {
 }
 document.getElementById('back-to-modes').addEventListener('click', event => switchModePage(false, event.currentTarget));
 
-function startLocalMatch(mode) {
-  game.mode=mode;
-  reset();
-}
-
 function returnToMenu(){
   showModePage(false);
   game.keys.clear();
@@ -181,15 +176,22 @@ function preparePicker() {
       return null;
     });
 }
-function onSelected(mode) {
-  if (multiplayer) online.openLobby(mode);
-  else startLocalMatch(mode);
+// Wait for the CSS background and a paint before competing for bandwidth.
+window.addEventListener('load', () => {
+  requestAnimationFrame(() => requestAnimationFrame(preparePicker));
+}, { once: true });
+
+function onSelected(mode, plan) {
+  if (!plan) return online.openLobby(mode);
+  game.mode = mode;
+  reset(plan);
 }
 for(const mode of ['knockout','practice']){
   document.getElementById('start-'+mode).addEventListener('click',async () => {
     const openPicker = await preparePicker();
     if (battleModes.hidden) return;
-    if (openPicker) openPicker(mode);
+    if (document.getElementById('fighter-picker').open) return;
+    if (openPicker) openPicker(mode, multiplayer ? null : preloadSoloMatch(mode));
     else {
       loadingStatus.textContent = '選角介面載入失敗，請重新整理網頁。';
       loading.showModal();

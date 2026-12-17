@@ -11,10 +11,14 @@ export const introSeconds = 3;
 export const countdownSeconds = 3;
 const openingSeconds = introSeconds + countdownSeconds;
 
-export function createMatch(mode, playerCharacter, opponentCharacter = randomCpuCharacter()) {
+export function randomMapIndex(mode) {
   const maps = mode === 'knockout' ? knockoutMaps : practiceMaps;
+  return Math.floor(Math.random() * maps.length);
+}
+
+export function createMatch(mode, playerCharacter, opponentCharacter = randomCpuCharacter(), mapIndex = randomMapIndex(mode)) {
   const game = {
-    mapIndex: Math.floor(Math.random() * maps.length),
+    mapIndex,
     cutscene: null, W: 960, H: 540, GROUND: 447, mode, koElapsed: null, kills: {player: 0, cpu: 0},
     cutlets: [], soundWaves: [], items: [], itemSpawns: {}, itemTimers: { ...itemIntervals },
     clock: 90, state: 'countdown', fightAt: performance.now() + openingSeconds * 1000, openingRemaining: openingSeconds, pendingResult: null, aiTimer: 0, shake: 0, particles: []
