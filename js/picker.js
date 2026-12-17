@@ -1,3 +1,4 @@
+import { playFighterSwitch } from './battle-audio.js';
 import { registerIntroArt } from './versus.js';
 import { characters } from './characters.js';
 import { moveData } from './combat.js';
@@ -129,7 +130,9 @@ function setupCarousel(dialog, slides, names) {
   }
   previous.disabled = next.disabled = slides.length === 1;
   function shift(direction) {
-    if (slides.length > 1) showSlide(index + direction);
+    if (slides.length < 2) return;
+    showSlide(index + direction);
+    playFighterSwitch();
   }
   previous.addEventListener('click', () => shift(-1));
   next.addEventListener('click', () => shift(1));

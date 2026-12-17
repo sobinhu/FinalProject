@@ -6,6 +6,8 @@ const attacks = {
   mabaoguo: '普攻(馬寶國).mp3', shanshenbu: '普攻（閃身步）.m4a'
 };
 
+const buttonSound = new Audio('./assets/sounds/按鈕.mp3');
+const switchSound = new Audio('./assets/sounds/切換選角.mp3');
 const music = new Audio('./assets/sounds/battle.mp3');
 music.loop = true;
 const toggle = document.getElementById('volume-toggle');
@@ -20,7 +22,10 @@ for (const slider of panel.querySelectorAll('input')) {
   function applyVolume() {
     const level = slider.valueAsNumber / 100;
     if (slider.id === 'music-volume') music.volume = level;
-    else effectsVolume = level;
+    else {
+      effectsVolume = level;
+      buttonSound.volume = switchSound.volume = level;
+    }
     slider.previousElementSibling.querySelector('output').value = slider.value + '%';
     slider.setAttribute('aria-valuetext', slider.value + '%');
     toggle.classList.toggle('muted', !effectsVolume && !music.volume);
@@ -58,7 +63,22 @@ function enableAudio() {
     if (previousState !== 'playing') music.pause();
   }
 }
-document.addEventListener('click', enableAudio);
+function playMenuSound(sound) {
+  if (!effectsVolume) return;
+  sound.currentTime = 0;
+  sound.play().catch(() => {});
+}
+
+export function playFighterSwitch() {
+  playMenuSound(switchSound);
+}
+
+document.addEventListener('click', event => {
+  if (event.target.closest('button:enabled, input[type="checkbox"]:enabled')) {
+    playMenuSound(buttonSound);
+  }
+  enableAudio();
+}, true);
 document.addEventListener('keydown', event => {
   if (!event.repeat) enableAudio();
 });

@@ -5,6 +5,56 @@ import { introSeconds } from './match.js';
 const gold = '#ffcd4a';
 const seats = ['player', 'cpu'];
 const accents = ['#61e6ff', '#ff7897'];
+const stickerColors = {
+  '夯': '#ff4038', '頂級': '#ff9426', '普通': '#ffdf24', npc: '#fff3a8', '拉完了': '#ffffff'
+};
+
+function rating(game, index, winner) {
+  const side = seats[index];
+  if (game.mode === 'knockout') {
+    const lead = game.kills[side] - game.kills[seats[1 - index]];
+    if (lead >= 3) return '夯';
+    if (lead > 0) return '頂級';
+    if (lead === 0) return '普通';
+    return lead >= -2 ? 'npc' : '拉完了';
+  }
+  if (winner !== null && winner !== index) return '拉完了';
+  const hp = game[side].hp;
+  if (hp >= 80) return '夯';
+  if (hp >= 50) return '頂級';
+  if (hp >= 30) return '普通';
+  return hp > 0 ? 'npc' : '拉完了';
+}
+
+function drawSticker(c, label, x, angle) {
+  c.save();
+  c.translate(x, 476);
+  c.rotate(angle);
+  c.lineJoin = 'round';
+  c.beginPath();
+  c.moveTo(-54, -19);
+  for (const [dx, dy] of [[-29,-19],[-24,-25],[-13,-20],[33,-20],[49,-26],
+    [47,-16],[57,-13],[51,0],[56,16],[34,18],[28,24],[19,19],
+    [-32,19],[-49,24],[-46,15],[-57,12],[-51,1]]) c.lineTo(dx, dy);
+  c.closePath();
+  c.shadowColor = '#000b';
+  c.shadowOffsetY = 5;
+  c.strokeStyle = '#fffdf3';
+  c.lineWidth = 9;
+  c.stroke();
+  c.shadowColor = 'transparent';
+  c.fillStyle = stickerColors[label];
+  c.fill();
+  c.lineWidth = 3;
+  c.strokeStyle = c.fillStyle = '#191226';
+  c.stroke();
+  c.textAlign = 'center';
+  c.font = '900 ' + (label === '夯' ? 33 : 26) + 'px system-ui, "PingFang TC", sans-serif';
+  c.lineWidth = 1;
+  c.strokeText(label, 0, 0);
+  c.fillText(label, 0, 0);
+  c.restore();
+}
 
 function values(fighter) {
   const stats = fighter.matchStats;
@@ -106,5 +156,6 @@ export function drawResults(c, game, progress = 1) {
     text(label, 481, y, 20, '#e8e3f1', 'left');
     columns.forEach((column, i) => text(column[row], centers[i], y, 28, accents[i]));
   });
+  centers.forEach((x, i) => drawSticker(c, rating(game, i, winner), x, i ? .11 : -.13));
   c.restore();
 }
