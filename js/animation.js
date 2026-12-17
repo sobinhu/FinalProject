@@ -1,6 +1,6 @@
 import { drawKO } from './ko-lettering.js';
 import { updateCamera, drawArenaImage } from './camera.js';
-import { practiceArena } from './practice-arena.js';
+import { practiceArena, practiceMaps } from './practice-arena.js';
 import { itemSize, previewDuration, sparkLifetime } from './items.js';
 import { drawCity, drawKnockoutArena, knockoutArena } from './knockout-arena.js';
 import { game } from './state.js';
@@ -545,14 +545,16 @@ function drawHitParticles(c, particles) {
 
 function drawArena(c) {
   const arena = practiceArena(game);
-  if (arena) {
-    drawArenaImage(c, game, camera, game.practiceBackground, arena);
+  const background = practiceMaps[game.mapIndex]?.image;
+  if (arena && background?.complete && background.naturalWidth) {
+    drawArenaImage(c, game, camera, background, arena);
     return;
   }
   if (game.mode === 'knockout' && game.state !== 'menu') {
     const map = knockoutArena(game);
-    if (map.image?.complete && map.image.naturalWidth) {
-      drawArenaImage(c, game, camera, map.image, map.layout);
+    const image = map.artwork?.image;
+    if (image?.complete && image.naturalWidth) {
+      drawArenaImage(c, game, camera, image, map.layout);
     } else {
       drawKnockoutArena(c, map);
     }
@@ -589,8 +591,8 @@ function drawFighterHud(c, fighter, now, flip = false) {
   const side = flip ? 'cpu' : 'player';
   const label = flip ? 'CPU' : 'PLAYER';
   let title = label;
+  if (game.onlineSide) title = (flip ? 'P2' : 'P1') + (game.onlineSide === side ? ' · 你' : '');
   if (game.mode === 'knockout') title += '　擊殺 ' + game.kills[side];
-  else if (game.onlineSide) title = (flip ? 'P2' : 'P1') + (game.onlineSide === side ? ' · 你' : '');
   c.textAlign = align;
   c.font = 'bold 17px system-ui';
   c.fillStyle = '#e9f4ff';

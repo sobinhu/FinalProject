@@ -1,4 +1,4 @@
-import { islandLayout } from './practice-arena.js';
+import { islandLayout, practiceMaps } from './practice-arena.js';
 
 const knockoutFloor = { left: 90, right: 870, y: 447 };
 
@@ -17,19 +17,20 @@ export const knockoutMaps = [
       { left: 390, right: 570, y: 268 },
       { left: 150, right: 320, y: 350 }, { left: 640, right: 810, y: 350 }, knockoutFloor
     ]
-  }
+  },
+  ...practiceMaps.filter(map => map.knockout).map(islandMap)
 ];
 
 // Preserve the full island width so fighters can fall off either edge.
-export function islandMap(image) {
-  const [left, right] = JSON.parse(image.dataset.floorEdges);
+function islandMap(map) {
+  const [left, right] = map.floorEdges;
   const floor = { left, right, y: knockoutFloor.y };
-  const layout = islandLayout(image, floor);
-  return { name: image.dataset.knockout, image, layout, platforms: [...layout.ledges, floor] };
+  const layout = islandLayout(map, floor);
+  return { name: map.knockout, artwork: map, layout, platforms: [...layout.ledges, floor] };
 }
 
 export function knockoutArena(game) {
-  return knockoutMaps[game.knockoutMap] ?? knockoutMaps[0];
+  return knockoutMaps[game.mapIndex] ?? knockoutMaps[0];
 }
 
 export function drawCity(c, map = knockoutMaps[0]) {
@@ -65,7 +66,7 @@ export function drawCity(c, map = knockoutMaps[0]) {
 
 export function drawKnockoutArena(c, map) {
   // Image maps use this fallback only while their artwork loads.
-  if (map.image) map = { ...knockoutMaps[0], platforms: map.platforms };
+  if (map.artwork) map = { ...knockoutMaps[0], platforms: map.platforms };
   drawCity(c, map);
   for (const p of map.platforms) {
     const width = p.right - p.left;

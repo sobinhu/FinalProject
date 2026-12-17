@@ -65,7 +65,7 @@ export function drawArenaImage(c, game, view, image, layout) {
   const { left, top, width, height } = layout;
   const halfW = game.W / (2 * view.zoom);
   const halfH = game.H / (2 * view.zoom);
-  const wide = image.dataset.island;
+  const wide = layout.wide;
   const xs = slices(left, width, view.x - halfW, view.x + halfW, wide ? .15 : .06, wide ? .15 : .06);
   const ys = slices(top, height, view.y - halfH, view.y + halfH, wide ? .36 : .25, wide ? .12 : .06);
   const w = image.naturalWidth, h = image.naturalHeight;

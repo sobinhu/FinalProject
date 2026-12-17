@@ -2,7 +2,7 @@ import { syncCutscene } from './cutscene.js';
 import { updateCutlets } from './combat.js';
 import { advanceParticles } from './hit-effects.js';
 import { setupPicker } from './picker.js';
-import { knockoutMaps, islandMap } from './knockout-arena.js';
+import { practiceMaps } from './practice-arena.js';
 import { game } from './state.js';
 import { createMatch, moveFighter, updateMatch } from './match.js';
 import { setupOnline } from './online.js';
@@ -27,17 +27,12 @@ function syncCanvasResolution() {
   ctx.setTransform(width / W, 0, 0, height / H, 0, 0);
 }
 
-const practiceMaps = [...document.querySelectorAll('#arena-images img')];
-for (const image of practiceMaps) {
-  if (image.dataset.knockout) knockoutMaps.push(islandMap(image));
+for (const map of practiceMaps) {
+  map.image = new Image();
+  map.image.src = './assets/images/background/' + map.src;
 }
 
 export function reset(){
-  if (game.mode === 'knockout') {
-    game.knockoutMap = Math.floor(Math.random() * knockoutMaps.length);
-  } else {
-    game.practiceBackground = practiceMaps[Math.floor(Math.random() * practiceMaps.length)];
-  }
   Object.assign(game, createMatch(game.mode, game.selectedCharacter));
   game.keys.clear();
   returnButton.hidden=true;
@@ -45,13 +40,13 @@ export function reset(){
 }
 
 const mainModes = document.getElementById('main-modes');
-const soloModes = document.getElementById('solo-modes');
+const battleModes = document.getElementById('solo-modes');
 const openSolo = document.getElementById('open-solo');
 const modeOptions = document.querySelector('.mode-options');
 
-function showModePage(solo) {
-  mainModes.hidden = solo;
-  soloModes.hidden = !solo;
+function showModePage(choosing) {
+  mainModes.hidden = choosing;
+  battleModes.hidden = !choosing;
 }
 
 function flyButtons(page, outgoing, clicked) {
@@ -69,26 +64,33 @@ function flyButtons(page, outgoing, clicked) {
   return Promise.all(animations.map(animation => animation.finished));
 }
 
-async function switchModePage(solo, clicked) {
-  if (modeOptions.inert || solo === mainModes.hidden) return;
+async function switchModePage(choosing, clicked) {
+  if (modeOptions.inert || choosing === mainModes.hidden) return;
   modeOptions.inert = true;
-  const outgoing = solo ? mainModes : soloModes;
-  const incoming = solo ? soloModes : mainModes;
+  const outgoing = choosing ? mainModes : battleModes;
+  const incoming = choosing ? battleModes : mainModes;
   try {
     const leaving = await flyButtons(outgoing, true, clicked);
-    showModePage(solo);
+    showModePage(choosing);
     leaving.forEach(animation => animation.cancel());
     const arriving = await flyButtons(incoming, false);
     arriving.forEach(animation => animation.cancel());
   } finally {
     modeOptions.inert = false;
     if (document.activeElement === document.body) {
-      (solo ? document.getElementById('start-knockout') : openSolo).focus({ preventScroll: true });
+      (choosing ? document.getElementById('start-knockout') : (multiplayer ? openOnline : openSolo)).focus({ preventScroll: true });
     }
   }
 }
 
-openSolo.addEventListener('click', event => switchModePage(true, event.currentTarget));
+const openOnline = document.getElementById('start-online');
+let multiplayer = false;
+for (const button of [openSolo, openOnline]) {
+  button.addEventListener('click', () => {
+    multiplayer = button === openOnline;
+    switchModePage(true, button);
+  });
+}
 document.getElementById('back-to-modes').addEventListener('click', event => switchModePage(false, event.currentTarget));
 
 function startLocalMatch(mode) {
@@ -138,10 +140,10 @@ targetToggle.addEventListener('change', () => {
 const online = setupOnline(returnToMenu);
 setupInput(()=>{ if(game.state!=='menu')reset(); }, online);
 const openPicker = setupPicker(mode => {
-  if (mode === 'online') online.openLobby();
+  if (multiplayer) online.openLobby(mode);
   else startLocalMatch(mode);
 });
-for(const mode of ['online','knockout','practice']){
+for(const mode of ['knockout','practice']){
   document.getElementById('start-'+mode).addEventListener('click',()=>openPicker(mode));
 }
 returnButton.addEventListener('click',()=> online.active ? online.leave() : returnToMenu());

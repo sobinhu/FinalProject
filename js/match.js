@@ -1,3 +1,5 @@
+import { practiceMaps } from './practice-arena.js';
+import { knockoutMaps } from './knockout-arena.js';
 import { advanceParticles, knockoutBurst, sampleTrail } from './hit-effects.js';
 import { koWritingDuration } from './ko-lettering.js';
 import { itemIntervals, updateItems } from './items.js';
@@ -6,7 +8,9 @@ import { fighter, updateF } from './player.js';
 import { actionFrame, hit, knockDown, moveData, updateCutlets, updateSoundWaves } from './combat.js';
 
 export function createMatch(mode, playerCharacter, opponentCharacter = randomCpuCharacter()) {
+  const maps = mode === 'knockout' ? knockoutMaps : practiceMaps;
   const game = {
+    mapIndex: Math.floor(Math.random() * maps.length),
     cutscene: null, W: 960, H: 540, GROUND: 447, mode, koElapsed: null, kills: {player: 0, cpu: 0},
     cutlets: [], soundWaves: [], items: [], itemSpawns: {}, itemTimers: { ...itemIntervals },
     clock: 90, state: 'countdown', fightAt: performance.now() + 3000, openingRemaining: 3, pendingResult: null, aiTimer: 0, shake: 0, particles: []

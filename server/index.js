@@ -15,7 +15,8 @@ const send = (client, data) => {
 
 function broadcast(room) {
   const { player, cpu, clock, state, openingRemaining, shake, itemSpawns, items, cutlets, soundWaves, particles } = room.match;
-  const data = { type: 'frame', cutscene: room.match.cutscene, player, cpu, clock, state, openingRemaining, shake, itemSpawns, items, cutlets, soundWaves, particles, now: performance.now() };
+  const { mode, mapIndex, kills, koElapsed } = room.match;
+  const data = { mode, mapIndex, kills, koElapsed, type: 'frame', cutscene: room.match.cutscene, player, cpu, clock, state, openingRemaining, shake, itemSpawns, items, cutlets, soundWaves, particles, now: performance.now() };
   for (const client of room.clients) send(client, data);
 }
 
@@ -24,12 +25,13 @@ function handle(client, msg) {
   const room = client.room;
   if (!room) {
     if (!['create', 'join'].includes(msg.type)) return;
+    const mode = msg.mode === 'knockout' ? 'knockout' : 'practice';
     client.character = Object.hasOwn(characters, msg.character) ? msg.character : 'stickman';
     if (msg.type === 'create') {
       let code;
       do { code = String(randomInt(100000, 1000000)); } while (rooms.has(code));
       client.side = 'player';
-      client.room = { code, clients: [client], match: null };
+      client.room = { code, mode, clients: [client], match: null };
       rooms.set(code, client.room);
       send(client, { type: 'seat', code, side: client.side });
       return;
@@ -39,11 +41,16 @@ function handle(client, msg) {
       send(client, { type: 'error', message: '找不到房間或房間已滿，請確認房號。' });
       return;
     }
+    if (mode !== target.mode) {
+      const name = target.mode === 'knockout' ? '擊飛模式' : '練習模式';
+      send(client, { type: 'error', message: '此房間為' + name + '，請返回主畫面選擇相同模式。' });
+      return;
+    }
     client.side = 'cpu';
     target.clients.push(client);
     client.room = target;
     send(client, { type: 'seat', code: target.code, side: client.side });
-    target.match = createMatch('practice', target.clients[0].character, client.character);
+    target.match = createMatch(target.mode, target.clients[0].character, client.character);
     broadcast(target);
     return;
   }

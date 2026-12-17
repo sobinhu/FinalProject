@@ -20,11 +20,6 @@
     <button id="confirm-fighter" class="picker-confirm">確認選擇</button>
   </div>
 </dialog>
-<div id="arena-images" hidden>
-  <img src="./assets/images/background/練習模式背景1.png?v=wide4" alt="練習模式背景 1" data-knockout="櫻月浮島" data-floor-edges="[70,890]" data-island="[257,729]" data-ground="426" data-ledges="[[351,446,365],[448,545,336],[547,643,365]]">
-  <img src="./assets/images/background/練習模式背景2.png?v=wide4" alt="練習模式背景 2" data-knockout="雲海遺跡" data-floor-edges="[90,870]" data-island="[298,699]" data-ground="413" data-ledges="[[337,433,365],[443,555,330],[564,657,365]]">
-  <img src="./assets/images/background/練習模式背景3.png" alt="練習模式背景 3" data-ledges="[[220,363,349],[411,549,249],[596,739,349]]" data-ground-ratio="0.87">
-</div>
 <dialog id="lobby" aria-labelledby="lobby-title">
   <h2 id="lobby-title">線上對戰</h2>
   <div id="room-actions">
@@ -44,7 +39,7 @@
   <div class="mode-options">
     <div class="mode-page" id="main-modes">
       <button id="open-solo" class="practice-button" type="button" aria-controls="solo-modes"><span>單人遊戲</span></button>
-      <button id="start-online" class="practice-button" type="button"><span>雙人對戰</span></button>
+      <button id="start-online" aria-controls="solo-modes" class="practice-button" type="button"><span>雙人對戰</span></button>
     </div>
     <div class="mode-page" id="solo-modes" hidden>
       <button id="start-knockout" class="practice-button" type="button">

@@ -13,6 +13,7 @@ export function setupOnline(returnToMenu) {
   const title = lobby.querySelector('#lobby-title');
   const restart = document.querySelector('#restart');
   const held = new Set();
+  let mode;
   let socket = null;
   let finished = false;
   const footer = document.querySelector('.footer > div');
@@ -34,7 +35,7 @@ export function setupOnline(returnToMenu) {
     form.hidden = page !== 'join';
     number.hidden = !roomCode;
     number.querySelector('strong').textContent = roomCode;
-    title.textContent = { home: '線上對戰', join: '加入房間', host: '建立房間', joining: '加入房間' }[page];
+    title.textContent = { home: mode === 'knockout' ? '雙人擊飛模式' : '雙人練習模式', join: '加入房間', host: '建立房間', joining: '加入房間' }[page];
     if (page === 'host') {
       const id = game.selectedCharacter;
       const background = characters[id].menuBackground;
@@ -77,7 +78,7 @@ export function setupOnline(returnToMenu) {
     showPage(type === 'create' ? 'host' : 'joining', '正在連線，伺服器首次啟動可能需要一分鐘…');
     current.onopen = () => {
       if (socket === current) current.send(JSON.stringify({
-        type, code: type === 'join' ? code.value.trim() : '', character: game.selectedCharacter
+        type, mode, code: type === 'join' ? code.value.trim() : '', character: game.selectedCharacter
       }));
     };
     current.onmessage = event => {
@@ -91,6 +92,11 @@ export function setupOnline(returnToMenu) {
         if (type === 'create') showPage('host', '正在等待對手加入…', data.code);
       } else if (data.type === 'frame') {
         if (game.state === 'menu') {
+          if (data.mode !== mode || !Number.isInteger(data.mapIndex)) {
+            leave();
+            showPage('home', '伺服器與遊戲版本不一致，請更新後再試。');
+            return;
+          }
           lobby.close();
           document.querySelector('#main-menu').classList.add('is-hidden');
           game.canvas.focus();
@@ -106,7 +112,8 @@ export function setupOnline(returnToMenu) {
         if (game.onlineSide === 'cpu' && ['win','lose'].includes(result)) {
           result = result === 'win' ? 'lose' : 'win';
         }
-        Object.assign(game, { mode: 'practice', player: data.player, cpu: data.cpu,
+        Object.assign(game, { mode: data.mode, mapIndex: data.mapIndex, kills: data.kills,
+          koElapsed: data.koElapsed, player: data.player, cpu: data.cpu,
           state: result, cutscene: data.cutscene ?? null, openingRemaining: data.openingRemaining, clock: data.clock, itemSpawns: data.itemSpawns ?? {}, items: data.items ?? [], cutlets: data.cutlets ?? [], soundWaves: data.soundWaves ?? [], particles: data.particles, shake: data.shake });
         finished = ['win', 'lose', 'draw'].includes(result);
       }
@@ -132,7 +139,7 @@ export function setupOnline(returnToMenu) {
   back.onclick = goBack;
   lobby.oncancel = event => { event.preventDefault(); goBack(); };
   return {
-    openLobby() { code.value = ''; showPage('home'); },
+    openLobby(selectedMode) { mode = selectedMode; code.value = ''; showPage('home'); },
     get active() { return socket !== null; }, leave, release,
     key(code, down) {
       if (game.state !== 'playing' && !(game.state === 'cutscene' && !down)) return;
