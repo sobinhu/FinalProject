@@ -371,3 +371,23 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; backgr
   font-size: 1.9cqw;
   padding: 1.1cqw 3.4cqw;
 }
+
+#battle-loading {
+  color: #fff3c6;
+  background: #24150ef5;
+  border: 2px solid #ffbc45;
+  border-radius: 12px;
+  padding: 20px 36px;
+  text-align: center;
+  font-weight: 800;
+}
+#battle-loading::backdrop { background: #160c0766; }
+#battle-loading button {
+  background: #ffbc45;
+  color: #24150e;
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 18px;
+  font: inherit;
+  cursor: pointer;
+}

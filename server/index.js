@@ -26,6 +26,7 @@ function handle(client, msg) {
   if (!room) {
     if (!['create', 'join'].includes(msg.type)) return;
     const mode = msg.mode === 'knockout' ? 'knockout' : 'practice';
+    client.waitForImages = msg.waitForImages === true;
     client.character = Object.hasOwn(characters, msg.character) ? msg.character : 'stickman';
     if (msg.type === 'create') {
       let code;
@@ -51,10 +52,27 @@ function handle(client, msg) {
     client.room = target;
     send(client, { type: 'seat', code: target.code, side: client.side });
     target.match = createMatch(target.mode, target.clients[0].character, client.character);
-    broadcast(target);
+    // Older clients still expect frames immediately after joining.
+    if (target.clients.every(peer => peer.waitForImages)) {
+      target.waiting = true;
+      const { mode, mapIndex, player, cpu } = target.match;
+      for (const peer of target.clients) send(peer, { type: 'prepare', mode, mapIndex, player, cpu });
+    } else {
+      broadcast(target);
+    }
     return;
   }
   const match = room.match;
+  if (room.waiting) {
+    if (msg.type !== 'imagesReady') return;
+    client.imagesReady = true;
+    if (room.clients.every(peer => peer.imagesReady)) {
+      room.waiting = false;
+      match.fightAt = performance.now() + match.openingRemaining * 1000;
+      broadcast(room);
+    }
+    return;
+  }
   if (match?.state === 'cutscene' && msg.type === 'move' && [-1, 0, 1].includes(msg.axis)) {
     client.axis = msg.axis;
     return;
@@ -105,6 +123,7 @@ let tick = 0;
 setInterval(() => {
   tick++;
   for (const room of rooms.values()) {
+    if (room.waiting) continue;
     if (room.match?.state === 'cutscene') {
       if (performance.now() < room.resumeAt) continue;
       finishCutscene(room.match);

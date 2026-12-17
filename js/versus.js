@@ -7,6 +7,11 @@ export function registerIntroArt(id, background, fighter) {
   art.set(id, { background, fighter });
 }
 
+export async function prepareIntroArt(id) {
+  const layers = art.get(id);
+  if (layers) await Promise.allSettled([layers.background.img.decode(), layers.fighter.img.decode()]);
+}
+
 // Map the crop into the original destination before the panel's mirror/zoom.
 function drawLayer(c, { img, crop }, left, top, w, h) {
   if (!crop) return c.drawImage(img, left, top, w, h);

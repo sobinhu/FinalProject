@@ -1,4 +1,5 @@
 import { characters, spritePaths } from './characters.js';
+import { loadBattleImages } from './battle-images.js';
 import { game } from './state.js';
 import { productionServer } from './online-config.js';
 
@@ -61,6 +62,7 @@ export function setupOnline(returnToMenu) {
     socket = null;
     previous?.close();
     game.onlineSide = null;
+    if (game.state === 'menu') game.images = null;
   }
 
   function connect(type) {
@@ -77,10 +79,11 @@ export function setupOnline(returnToMenu) {
     showPage(type === 'create' ? 'host' : 'joining', '正在連線，伺服器首次啟動可能需要一分鐘…');
     current.onopen = () => {
       if (socket === current) current.send(JSON.stringify({
-        type, mode, code: type === 'join' ? code.value.trim() : '', character: game.selectedCharacter
+        type, mode, waitForImages: true, code: type === 'join' ? code.value.trim() : '', character: game.selectedCharacter
       }));
     };
-    current.onmessage = event => {
+    let preparing = false;
+    current.onmessage = async event => {
       if (socket !== current) return;
       const data = JSON.parse(event.data);
       if (data.type === 'error' || data.type === 'left') {
@@ -89,12 +92,34 @@ export function setupOnline(returnToMenu) {
       } else if (data.type === 'seat') {
         game.onlineSide = data.side;
         if (type === 'create') showPage('host', '正在等待對手加入…', data.code);
-      } else if (data.type === 'frame') {
+      } else if (data.type === 'prepare' || data.type === 'frame') {
         if (game.state === 'menu') {
           if (data.mode !== mode || !Number.isInteger(data.mapIndex)) {
             leave();
             showPage('home', '伺服器與遊戲版本不一致，請更新後再試。');
             return;
+          }
+          // With older servers the first frame also serves as the match description.
+          if (!game.images) {
+            if (preparing) return;
+            preparing = true;
+            status.textContent = '正在載入對戰圖片…';
+            try {
+              const images = await loadBattleImages(data);
+              if (socket !== current) return;
+              game.images = images;
+            } catch (error) {
+              if (socket !== current) return;
+              console.error('Failed to load battle images', error);
+              leave();
+              showPage('home', '對戰圖片載入失敗，請重新建立或加入房間。');
+              return;
+            }
+            if (data.type === 'prepare') {
+              status.textContent = '正在等待對手載入完成…';
+              send({ type: 'imagesReady' });
+              return;
+            }
           }
           lobby.close();
           document.querySelector('#main-menu').classList.add('is-hidden');

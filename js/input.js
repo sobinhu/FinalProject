@@ -7,7 +7,7 @@ export function setupInput(reset, online) {
   const controls=new Set(['KeyA','KeyD','KeyK','KeyU','KeyR','KeyP','KeyW','Space']);
   document.addEventListener('keydown',e=>{
     // Preserve browser shortcuts such as Command + Shift + R for a hard reload.
-    if(game.state==='menu'||e.metaKey||e.ctrlKey||e.altKey)return;
+    if(game.state==='menu'||game.state==='loading'||e.metaKey||e.ctrlKey||e.altKey)return;
     if(controls.has(e.code))e.preventDefault();
     if(e.repeat || game.state === 'cutscene')return;
     if (online.active) {

@@ -2,8 +2,7 @@ import { syncBattleAudio } from './battle-audio.js';
 import { syncCutscene } from './cutscene.js';
 import { updateCutlets } from './combat.js';
 import { advanceParticles } from './hit-effects.js';
-import { setupPicker } from './picker.js';
-import { practiceMaps } from './practice-arena.js';
+import { loadBattleImages } from './battle-images.js';
 import { game } from './state.js';
 import { createMatch, moveFighter, updateMatch } from './match.js';
 import { setupOnline } from './online.js';
@@ -28,16 +27,39 @@ function syncCanvasResolution() {
   ctx.setTransform(width / W, 0, 0, height / H, 0, 0);
 }
 
-for (const map of practiceMaps) {
-  map.image = new Image();
-  map.image.src = './assets/images/background/' + map.src;
-}
+const loading = document.getElementById('battle-loading');
+const loadingStatus = document.getElementById('loading-status');
+let pendingMatch = null;
+loading.addEventListener('close', () => {
+  if (!loading.open && game.state === 'loading') {
+    pendingMatch = null;
+    returnToMenu();
+  }
+});
 
-export function reset(){
-  Object.assign(game, createMatch(game.mode, game.selectedCharacter));
+export async function reset() {
+  if (game.state === 'loading' || !game.selectedCharacter) return;
+  const match = createMatch(game.mode, game.selectedCharacter);
+  pendingMatch = match;
+  game.state = 'loading';
   game.keys.clear();
-  returnButton.hidden=true;
-  game.last=performance.now();game.canvas.focus();
+  game.cutscene = null;
+  loadingStatus.textContent = '正在載入對戰圖片…';
+  loading.showModal();
+  try {
+    const images = await loadBattleImages(match);
+    if (!loading.open || pendingMatch !== match) return;
+    pendingMatch = null;
+    const now = performance.now();
+    Object.assign(game, match, { images, last: now, fightAt: now + match.openingRemaining * 1000 });
+    loading.close();
+    document.getElementById('main-menu').classList.add('is-hidden');
+    game.canvas.focus();
+  } catch (error) {
+    if (pendingMatch !== match) return;
+    console.error('Failed to load battle images', error);
+    loadingStatus.textContent = '對戰圖片載入失敗，請返回主畫面重試。';
+  }
 }
 
 const mainModes = document.getElementById('main-modes');
@@ -89,6 +111,7 @@ let multiplayer = false;
 for (const button of [openSolo, openOnline]) {
   button.addEventListener('click', () => {
     multiplayer = button === openOnline;
+    preparePicker();
     switchModePage(true, button);
   });
 }
@@ -96,7 +119,6 @@ document.getElementById('back-to-modes').addEventListener('click', event => swit
 
 function startLocalMatch(mode) {
   game.mode=mode;
-  document.getElementById('main-menu').classList.add('is-hidden');
   reset();
 }
 
@@ -104,6 +126,7 @@ function returnToMenu(){
   showModePage(false);
   game.keys.clear();
   game.cutscene=null;
+  game.images = null;
   game.player=null;game.cpu=null;game.particles=[];game.state='menu';
   returnButton.hidden=true;
   document.getElementById('main-menu').classList.remove('is-hidden');
@@ -148,12 +171,31 @@ targetToggle.addEventListener('change', () => {
 });
 const online = setupOnline(returnToMenu);
 setupInput(()=>{ if(game.state!=='menu')reset(); }, online);
-const openPicker = setupPicker(mode => {
+let picker;
+function preparePicker() {
+  return picker ??= import('./picker.js')
+    .then(({ setupPicker }) => setupPicker(onSelected))
+    .catch(error => {
+      picker = null;
+      console.error('Failed to prepare picker', error);
+      return null;
+    });
+}
+function onSelected(mode) {
   if (multiplayer) online.openLobby(mode);
   else startLocalMatch(mode);
-});
+}
 for(const mode of ['knockout','practice']){
-  document.getElementById('start-'+mode).addEventListener('click',()=>openPicker(mode));
+  document.getElementById('start-'+mode).addEventListener('click',async () => {
+    const openPicker = await preparePicker();
+    if (battleModes.hidden) return;
+    if (openPicker) openPicker(mode);
+    else {
+      loadingStatus.textContent = '選角介面載入失敗，請重新整理網頁。';
+      loading.showModal();
+      showModePage(false);
+    }
+  });
 }
 returnButton.addEventListener('click',()=> online.active ? online.leave() : returnToMenu());
 

@@ -3,7 +3,7 @@ import { drawVersus } from './versus.js';
 import { countdownSeconds, introSeconds } from './match.js';
 import { drawKO } from './ko-lettering.js';
 import { updateCamera, drawArenaImage } from './camera.js';
-import { practiceArena, practiceMaps } from './practice-arena.js';
+import { practiceArena } from './practice-arena.js';
 import { itemSize, previewDuration, sparkLifetime } from './items.js';
 import { drawCity, drawKnockoutArena, knockoutArena } from './knockout-arena.js';
 import { game } from './state.js';
@@ -12,20 +12,7 @@ import { drawJumpLock } from './jump-lock.js';
 import { drawLightningWhip, drawParalysis } from './lightning-whip.js';
 import { drawNiulaiSpecial } from './niulai-effects.js';
 import { actionFrame, comboCount, isEvading, moveData, pixelationDuration, soundWaveRadius } from './combat.js';
-import { characters, spritePaths } from './characters.js';
-const loadImage=path=>{const image=new Image();image.src=path;return image};
-const portraits = Object.fromEntries(Object.entries(characters).map(([id, { name }]) => {
-  const folder = id === 'stickman' ? id : name;
-  return [id, loadImage(`./assets/images/characters/${folder}/${name}頭像.png`)];
-}));
-
-const thrownFood = {
-  cross: loadImage('./assets/images/items/十字架素材.png'),
-  cutlet: loadImage('./assets/images/items/雞排素材.png'),
-  tofu: loadImage('./assets/images/items/豆腐.png'),
-  duckBlood: loadImage('./assets/images/items/鴨血.png'),
-  hotpot: loadImage('./assets/images/items/hotpot.png')
-};
+import { characters } from './characters.js';
 
 function drawSoundWaves(c) {
   for (const wave of game.soundWaves ?? []) {
@@ -53,7 +40,7 @@ function drawSoundWaves(c) {
 function drawCutlets(c) {
   for (const shot of game.cutlets ?? []) {
     if (shot.delay > 0) continue;
-    const image = thrownFood[shot.kind ?? 'cutlet'];
+    const image = game.images.thrownFood[shot.kind ?? 'cutlet'];
     if (!image?.complete || !image.naturalWidth) continue;
     const width = shot.kind === 'hotpot' ? 102 : 40;
     const height = width * image.naturalHeight / image.naturalWidth;
@@ -66,11 +53,6 @@ function drawCutlets(c) {
     c.restore();
   }
 }
-
-const itemSprites = {
-  hp: loadImage('assets/images/items/血量道具.png'),
-  energy: loadImage('assets/images/items/能量道具.png')
-};
 
 function drawSpawn(c, spawn) {
   const age = spawn.spawnClock - game.clock;
@@ -117,7 +99,7 @@ function drawSpawn(c, spawn) {
 function drawItems(c) {
   for (const spawn of Object.values(game.itemSpawns)) drawSpawn(c, spawn);
   for (const item of game.items) {
-    const image = itemSprites[item.type];
+    const image = game.images.itemSprites[item.type];
     if (image.complete && image.naturalWidth) {
       const age = (item.spawnClock ?? game.clock + 1) - game.clock;
       const progress = Math.min(1, Math.max(0, age / 0.28));
@@ -127,7 +109,6 @@ function drawItems(c) {
   }
 }
 
-const sprites=Object.fromEntries(Object.entries(spritePaths).map(([character,poses])=>[character,Object.fromEntries(Object.entries(poses).map(([pose,path])=>[pose,Array.isArray(path)?path.map(loadImage):loadImage(path)]))]));
 
 function healthColor(ratio) {
   // Red, orange, yellow and light green at 0%, 25%, 50% and 100%.
@@ -289,7 +270,7 @@ function delayedHeight(history, time) {
 }
 
 function drawDown(c, f) {
-  const poses = sprites[f.characterId];
+  const poses = game.images.sprites[f.characterId];
   const down = poses?.down;
   const useIdle = !down?.complete || !down.naturalWidth;
   const image = useIdle ? poses?.idle : down;
@@ -328,7 +309,7 @@ export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(
       while (history.length > 1 && history[1].time <= time - dodgeLayers[0].delay) history.shift();
     }
   }
-  const characterSprites = sprites[f.characterId];
+  const characterSprites = game.images.sprites[f.characterId];
   const specialFrames = characterSprites?.special;
   const specialPose = f.action === 'special' && (f.grounded || specialFrames);
   const kicks = characterSprites?.kick;
@@ -548,14 +529,14 @@ function drawHitParticles(c, particles) {
 
 function drawArena(c) {
   const arena = practiceArena(game);
-  const background = practiceMaps[game.mapIndex]?.image;
+  const background = game.images.background;
   if (arena && background?.complete && background.naturalWidth) {
     drawArenaImage(c, game, camera, background, arena);
     return;
   }
   if (game.mode === 'knockout' && game.state !== 'menu') {
     const map = knockoutArena(game);
-    const image = map.artwork?.image;
+    const image = background;
     if (image?.complete && image.naturalWidth) {
       drawArenaImage(c, game, camera, image, map.layout);
     } else {
@@ -570,7 +551,7 @@ function drawArena(c) {
 const healthBarWidth = 336;
 
 function drawFighterHud(c, fighter, now, flip = false) {
-  const portrait = portraits[fighter.characterId];
+  const portrait = game.images.portraits[fighter.characterId];
   const size = 56;
   const x = flip ? game.W - 14 - size : 14;
   const y = 53 - size / 2;
@@ -608,7 +589,7 @@ const camera = { x: game.W / 2, y: game.H / 2, zoom: 1 };
 // Project the caster into the frozen frame using the last rendered camera.
 export function cutsceneFocus(f) {
   const { w, h } = characters[f.characterId].size;
-  const poses = sprites[f.characterId];
+  const poses = game.images.sprites[f.characterId];
   return {
     x: game.W / 2 + (f.x - camera.x) * camera.zoom,
     y: game.H / 2 + (f.y + 5 - h / 2 - camera.y) * camera.zoom,
