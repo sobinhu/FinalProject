@@ -49,7 +49,7 @@ export const characters = {
     sourceHeight: 1536, animateKick: true, throwsCutlet: true, kickReach: throwReach
   },
   nikexing: {
-    specialVideo: { title: '禁空怒吼', src: './assets/videos/尼克星大招影片.mp4', duration: 3.925 },
+    specialVideo: { title: '狗叫', src: './assets/videos/尼克星大招影片.mp4', duration: 3.925 },
     name: '尼克星', menuBackground: nikeRoot + '/尼克星背景.png', stats: { ...defaultStats, attack: 9, defense: 6 }, size: niulaiStyle.size,
     fitSpriteHeight: true, poseScale: { kick: 0.8, jump: 0.8 },
     animateKick: true, kickReach: throwReach, throwsCross: true,

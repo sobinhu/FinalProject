@@ -1,3 +1,5 @@
+import { islandLayout } from './practice-arena.js';
+
 const knockoutFloor = { left: 90, right: 870, y: 447 };
 
 export const knockoutMaps = [
@@ -20,15 +22,10 @@ export const knockoutMaps = [
 
 // Preserve the full island width so fighters can fall off either edge.
 export function islandMap(image) {
-  const { knockout, floorEdges, groundRatio, ledges } = image.dataset;
-  const [left, right] = JSON.parse(floorEdges);
-  const y = knockoutFloor.y;
-  const offset = y - Math.round(Number(groundRatio) * 540);
-  const platforms = JSON.parse(ledges)
-    .map(([left, right, height]) => ({ left, right, y: height + offset }))
-    .sort((a, b) => a.y - b.y);
-  platforms.push({ left, right, y });
-  return { name: knockout, image, offset, platforms };
+  const [left, right] = JSON.parse(image.dataset.floorEdges);
+  const floor = { left, right, y: knockoutFloor.y };
+  const layout = islandLayout(image, floor);
+  return { name: image.dataset.knockout, image, layout, platforms: [...layout.ledges, floor] };
 }
 
 export function knockoutArena(game) {
@@ -40,7 +37,7 @@ export function drawCity(c, map = knockoutMaps[0]) {
   sky.addColorStop(0, map.sky[0]);
   sky.addColorStop(1, map.sky[1]);
   c.fillStyle = sky;
-  c.fillRect(0, 0, 960, 540);
+  c.fillRect(-960, -540, 2880, 1620);
   if (map === knockoutMaps[1]) {
     c.fillStyle = '#ffcd89';
     c.beginPath();
@@ -53,12 +50,12 @@ export function drawCity(c, map = knockoutMaps[0]) {
     glow.addColorStop(0, '#64ffd500');
     glow.addColorStop(1, '#64ffd589');
     c.fillStyle = glow;
-    for (let x = 0; x < 960; x += 2) {
-      c.fillRect(x, 0, 2, 164 + 48 * Math.sin(x / 103) + 16 * Math.sin(x / 47));
+    for (let x = -480; x < 1440; x += 2) {
+      c.fillRect(x, -540, 2, 704 + 48 * Math.sin(x / 103) + 16 * Math.sin(x / 47));
     }
   }
-  for (let i = 0; i < 15; i++) {
-    const x = i * 74 - 20, h = 80 + (i * 53) % 150;
+  for (let i = -8; i < 23; i++) {
+    const x = i * 74 - 20, h = 80 + (Math.abs(i) * 53) % 150;
     c.fillStyle = map === knockoutMaps[0] ? '#24365c' : '#101831ad';
     c.fillRect(x, 357 - h, 58, h + 90);
     c.fillStyle = '#ffd27755';
@@ -67,19 +64,8 @@ export function drawCity(c, map = knockoutMaps[0]) {
 }
 
 export function drawKnockoutArena(c, map) {
-  if (map.image) {
-    const { image, offset } = map;
-    if (image.complete && image.naturalWidth) {
-      // Extend only the sky above the ledges to align the floor at y = 447.
-      const horizon = 160;
-      const split = image.naturalHeight * horizon / 540;
-      c.drawImage(image, 0, 0, image.naturalWidth, split, 0, 0, 960, horizon + offset);
-      c.drawImage(image, 0, split, image.naturalWidth, image.naturalHeight - split,
-        0, horizon + offset, 960, 540 - horizon);
-      return;
-    }
-    map = { ...knockoutMaps[0], platforms: map.platforms };
-  }
+  // Image maps use this fallback only while their artwork loads.
+  if (map.image) map = { ...knockoutMaps[0], platforms: map.platforms };
   drawCity(c, map);
   for (const p of map.platforms) {
     const width = p.right - p.left;

@@ -48,47 +48,34 @@ export function updateCamera(view, game, dt) {
   return view;
 }
 
-// Cache a soft, low-resolution copy of the scenery only. Stretch its outer
-// strips and corners behind the sharp arena without repeating any platforms.
-let edgeSource;
-let lastScene;
-export function drawExtendedArena(c, game, view, scene, drawArena) {
-  const { W, H } = game;
-  const left = view.x - W / (2 * view.zoom);
-  const top = view.y - H / (2 * view.zoom);
-  const right = left + W / view.zoom;
-  const bottom = top + H / view.zoom;
-  if (left < 0 || top < 0 || right > W || bottom > H) {
-    if (!edgeSource || scene !== lastScene) {
-      edgeSource = document.createElement('canvas');
-      edgeSource.width = W / 6;
-      edgeSource.height = H / 6;
-      const ctx = edgeSource.getContext('2d');
-      ctx.scale(1 / 6, 1 / 6);
-      ctx.imageSmoothingQuality = 'high';
-      drawArena(ctx);
-      lastScene = scene;
+// Keep the playable area fixed. Only expand the outer scenery when the
+// viewport reaches beyond the actual image, always sampling the original.
+function slices(start, length, viewStart, viewEnd, before, after) {
+  const end = start + length;
+  const a = viewStart < start ? before : 0;
+  const b = viewEnd > end ? after : 0;
+  const pieces = [];
+  if (a) pieces.push([0, a, viewStart, start + length * a - viewStart]);
+  pieces.push([a, 1 - a - b, start + length * a, length * (1 - a - b)]);
+  if (b) pieces.push([1 - b, b, end - length * b, viewEnd - end + length * b]);
+  return pieces;
+}
+
+export function drawArenaImage(c, game, view, image, layout) {
+  const { left, top, width, height } = layout;
+  const halfW = game.W / (2 * view.zoom);
+  const halfH = game.H / (2 * view.zoom);
+  const wide = image.dataset.island;
+  const xs = slices(left, width, view.x - halfW, view.x + halfW, wide ? .15 : .06, wide ? .15 : .06);
+  const ys = slices(top, height, view.y - halfH, view.y + halfH, wide ? .36 : .25, wide ? .12 : .06);
+  const w = image.naturalWidth, h = image.naturalHeight;
+  // Overlap adjacent strips by one screen pixel to avoid fractional seams.
+  for (const [u, du, x, dx] of xs) {
+    for (const [v, dv, y, dy] of ys) {
+      const padX = u + du < .99999 ? 1 / view.zoom : 0;
+      const padY = v + dv < .99999 ? 1 / view.zoom : 0;
+      c.drawImage(image, u*w, v*h, du*w*(1 + padX/dx), dv*h*(1 + padY/dy),
+        x, y, dx + padX, dy + padY);
     }
-    const { width, height } = edgeSource;
-    const xs = [[0, 2, left - 1, 1 - left], [0, width, 0, W], [width - 2, 2, W - 1, right - W + 2]];
-    const ys = [[0, 2, top - 1, 1 - top], [0, height, 0, H], [height - 2, 2, H - 1, bottom - H + 2]];
-    c.save();
-    c.imageSmoothingEnabled = true;
-    for (const [sx, sw, x, w] of xs) {
-      for (const [sy, sh, y, h] of ys) {
-        if (w <= 0 || h <= 0 || (sw === width && sh === height)) continue;
-        c.drawImage(edgeSource, sx, sy, sw, sh, x, y, w, h);
-      }
-    }
-    c.restore();
-    // Keep oversized practice images inside the same bounds as the cached strips.
-    c.save();
-    c.beginPath();
-    c.rect(0, 0, W, H);
-    c.clip();
-    drawArena(c);
-    c.restore();
-    return;
   }
-  drawArena(c);
 }

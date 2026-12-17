@@ -1,5 +1,5 @@
 import { drawKO } from './ko-lettering.js';
-import { updateCamera, drawExtendedArena } from './camera.js';
+import { updateCamera, drawArenaImage } from './camera.js';
 import { practiceArena } from './practice-arena.js';
 import { itemSize, previewDuration, sparkLifetime } from './items.js';
 import { drawCity, drawKnockoutArena, knockoutArena } from './knockout-arena.js';
@@ -546,15 +546,20 @@ function drawHitParticles(c, particles) {
 function drawArena(c) {
   const arena = practiceArena(game);
   if (arena) {
-    c.drawImage(game.practiceBackground, arena.left, arena.top, arena.width, arena.height);
+    drawArenaImage(c, game, camera, game.practiceBackground, arena);
     return;
   }
   if (game.mode === 'knockout' && game.state !== 'menu') {
-    drawKnockoutArena(c, knockoutArena(game));
+    const map = knockoutArena(game);
+    if (map.image?.complete && map.image.naturalWidth) {
+      drawArenaImage(c, game, camera, map.image, map.layout);
+    } else {
+      drawKnockoutArena(c, map);
+    }
     return;
   }
   drawCity(c);
-  c.fillStyle='#17243d';c.fillRect(0,game.GROUND,game.W,game.H-game.GROUND);c.strokeStyle='#536f9c';c.lineWidth=2;c.beginPath();c.moveTo(0,game.GROUND);c.lineTo(game.W,game.GROUND);c.stroke();for(let i=0;i<14;i++){c.strokeStyle='#314664';c.beginPath();c.moveTo(i*80,game.GROUND);c.lineTo(480+(i-7)*140,game.H);c.stroke();}
+  c.fillStyle='#17243d';c.fillRect(-game.W,game.GROUND,game.W*3,game.H*2);c.strokeStyle='#536f9c';c.lineWidth=2;c.beginPath();c.moveTo(0,game.GROUND);c.lineTo(game.W,game.GROUND);c.stroke();for(let i=0;i<14;i++){c.strokeStyle='#314664';c.beginPath();c.moveTo(i*80,game.GROUND);c.lineTo(480+(i-7)*140,game.H);c.stroke();}
 }
 
 const healthBarWidth = 336;
@@ -616,9 +621,7 @@ export function draw(dt) {
   c.translate(game.W / 2, game.H / 2);
   c.scale(camera.zoom, camera.zoom);
   c.translate(-camera.x, -camera.y);
-  const map = game.mode === 'knockout' ? knockoutArena(game) : null;
-  const scene = map?.image?.naturalWidth ? map.image : map ?? practiceArena(game);
-  drawExtendedArena(c, game, camera, scene, drawArena);
+  drawArena(c);
   c.translate((Math.random() - .5) * game.shake, (Math.random() - .5) * game.shake);
   drawItems(c);
   for (const p of game.particles) if (p.ghost) drawF(p);

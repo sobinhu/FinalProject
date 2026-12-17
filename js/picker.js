@@ -2,7 +2,7 @@ import { characters } from './characters.js';
 import { moveData } from './combat.js';
 import { game } from './state.js';
 
-const cardTitles = { stickman: 'not alan becker', guanzhang: '惡名昭彰', naiwa: '捧腹大笑', niulai: '媽媽', mabaoguo: '渾元形意太極門', chaoge: '超派鐵拳', shanshenbu: '浪子踢球', nikexing: '', tongshen: '我一步都沒有退誒' };
+const cardTitles = { stickman: 'not alan becker', guanzhang: '惡名昭彰', naiwa: '捧腹大笑', niulai: '媽媽', mabaoguo: '渾元形意太極門', chaoge: '超派鐵拳', shanshenbu: '浪子踢球', nikexing: characters.nikexing.specialVideo.title, tongshen: '我一步都沒有退誒' };
 
 function fighterCard(id) {
   const { name: fighterName, stats } = characters[id];
