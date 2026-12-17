@@ -1,3 +1,4 @@
+import { effectsVolume } from './battle-audio.js';
 import { createComic } from './comic.js';
 import { characters, cutsceneTiming } from './characters.js';
 import { drawBurst } from './burst.js';
@@ -118,7 +119,9 @@ function start(game, online, focus) {
 
   if (video.error) video.load();
   video.currentTime = 0;
-  video.muted = false;
+  video.volume = effectsVolume;
+  if (sound) sound.volume = effectsVolume;
+  video.muted = effectsVolume === 0;
   video.hidden = layer.hidden = false;
   panel.dataset.framing = config.framing ?? 'default';
   title.textContent = config.title;

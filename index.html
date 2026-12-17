@@ -36,6 +36,47 @@
   <button id="close-lobby" type="button">返回主畫面</button>
 </dialog>
 
+  <div class="menu-tools">
+    <button type="button" id="keyboard-toggle" aria-label="按鍵說明" aria-controls="keyboard-panel" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <rect x="1" y="5" width="22" height="14" rx="2.5"/>
+        <path d="M5 9h.3m3.1 0h.3m3.1 0h.3m3.1 0h.3m3.1 0h.3M5 12h.3m3.1 0h.3m3.1 0h.3m3.1 0h.3m3.1 0h.3M8 15.4h8"/>
+      </svg>
+    </button>
+    <section id="keyboard-panel" aria-label="按鍵說明" hidden>
+      <div class="tool-heading">按鍵說明<button type="button" aria-label="關閉按鍵說明">×</button></div>
+      <dl>
+        <dt>向左移動</dt><dd><kbd>A</kbd></dd>
+        <dt>向右移動</dt><dd><kbd>D</kbd></dd>
+        <dt>跳躍</dt><dd><kbd>W</kbd> 或 <kbd>空白鍵</kbd></dd>
+        <dt>普通攻擊</dt><dd><kbd>K</kbd></dd>
+        <dt>施放大招</dt><dd><kbd>U</kbd></dd>
+      </dl>
+      <p>在空中再按一次跳躍鍵即可二段跳。</p>
+      <h3>單人模式限定</h3>
+      <dl>
+        <dt>暫停／繼續</dt><dd><kbd>P</kbd></dd>
+        <dt>重新開始</dt><dd><kbd>R</kbd></dd>
+        <dt>顯示／隱藏電腦目標</dt><dd><kbd>T</kbd></dd>
+      </dl>
+    </section>
+    <button type="button" id="volume-toggle" aria-label="音量設定" aria-controls="volume-panel" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+        <path d="M2 9h4l6-5v16l-6-5H2z"/>
+        <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path class="waves" d="M15.5 8a6 6 0 0 1 0 8M18.5 5a10 10 0 0 1 0 14"/>
+          <path class="mute" d="m16 9 6 6m0-6-6 6"/>
+        </g>
+      </svg>
+    </button>
+    <section id="volume-panel" aria-label="音量設定" hidden>
+      <div class="tool-heading">音量設定<button type="button" id="volume-close" aria-label="關閉音量設定">×</button></div>
+      <label for="effects-volume">音效 <output for="effects-volume"></output></label>
+      <input id="effects-volume" type="range" min="0" max="100" value="100">
+      <label for="music-volume">背景音樂 <output for="music-volume"></output></label>
+      <input id="music-volume" type="range" min="0" max="100" value="28">
+    </section>
+  </div>
   <div class="mode-options">
     <div class="mode-page" id="main-modes">
       <button id="open-solo" class="practice-button" type="button" aria-controls="solo-modes"><span>單人遊戲</span></button>
@@ -51,5 +92,9 @@
       <button type="button" id="back-to-modes">← 返回上一層</button>
     </div>
   </div>
-</section></div></div><div class="footer"><div>移動 <kbd>A</kbd><kbd>D</kbd>　跳躍 <kbd>W</kbd> 或 <kbd>空白鍵</kbd>（空中再按一次可二段跳）　普通攻擊 <kbd>K</kbd>　大招 <kbd>U</kbd>　暫停 <kbd>P</kbd></div><label id="target-control" hidden><input id="target-toggle" type="checkbox"> 顯示電腦目標 <kbd>T</kbd></label><button id="restart">重新開始 ↻</button></div></div></div>
+</section></div></div><div class="footer">
+  <span id="online-seat"></span>
+  <label id="target-control" hidden><input id="target-toggle" type="checkbox"> 顯示電腦目標</label>
+  <button id="restart">重新開始 ↻</button>
+</div></div></div>
 <script type="module" src="./js/main.js"></script></body></html>

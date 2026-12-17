@@ -189,7 +189,6 @@
 .nikexing .meter-1 { left: 58.89%; top: 70.29%; transform: skewX(-7deg) rotate(5.5deg); }
 .nikexing .meter-2 { left: 57.81%; top: 76.79%; transform: skewX(-6deg) rotate(6.7deg); }
 .fighter-card.nikexing .meter b { left: 124%; font-size: 2.8cqw; }
-.fighter-card.nikexing .meter-2 b { left: 117%; font-size: 2.5cqw; }
 .nikexing .meter-2 span { background: linear-gradient(90deg,#ffa500,#ffeb49); }
 .fighter-card.nikexing .spark-0 { clip-path: inset(18% 47% 66% 35%); transform-origin: 44% 26%; }
 .fighter-card.nikexing .spark-1 { clip-path: inset(33% 83% 45% 0); transform-origin: 8% 44%; }

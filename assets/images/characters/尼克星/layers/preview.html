@@ -5,7 +5,7 @@
 const layers={background:'漫畫背景',effect:'金色特效',character:'尼克星',attribute:'尼屬性',slogan:'WORLD PEACE',rank:'EX 等級框'}
 for(let i=1;i<=10;i++)layers['star'+i]='星星 '+i
 layers.stats='能力底框'
-for(let [i,n] of ['攻擊','防禦','普攻蓄能'].entries()){layers['bar'+(i+1)]=n+'條';layers['value'+(i+1)]=n+'數值'}
+for(let [i,n] of ['攻擊','防禦','大招'].entries()){layers['bar'+(i+1)]=n+'條';layers['value'+(i+1)]=n+'數值'}
 layers.nameplate='姓名框與稱號「狗叫」'
 layers.power='稱號漸層條'
 for(let [id,name] of Object.entries(layers)){const im=new Image;im.src=id+'.png';im.alt=name;document.querySelector('section').append(im);const l=document.createElement('label'),box=document.createElement('input');box.type='checkbox';box.checked=true;box.onchange=()=>im.hidden=!box.checked;l.append(box,name);l.title=im.getAttribute('src');document.querySelector('aside').append(l)}

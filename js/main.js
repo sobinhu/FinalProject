@@ -1,3 +1,4 @@
+import { syncBattleAudio } from './battle-audio.js';
 import { syncCutscene } from './cutscene.js';
 import { updateCutlets } from './combat.js';
 import { advanceParticles } from './hit-effects.js';
@@ -119,6 +120,7 @@ export function loop(t){
     moveFighter(p, Number(game.keys.has('KeyD')) - Number(game.keys.has('KeyA')));
     updateEnemyAI(game, step);
   });
+  syncBattleAudio(game);
   targetControl.hidden = online.active || !game.cpu;
   // Freeze the canvas during playback, but keep scheduling frames for resume and reset.
   if (!syncCutscene(game, online.active, cutsceneFocus)) {
@@ -147,5 +149,37 @@ for(const mode of ['knockout','practice']){
   document.getElementById('start-'+mode).addEventListener('click',()=>openPicker(mode));
 }
 returnButton.addEventListener('click',()=> online.active ? online.leave() : returnToMenu());
-document.querySelector('.footer > div').innerHTML='移動 <kbd>A</kbd><kbd>D</kbd>　跳躍 <kbd>W</kbd> 或 <kbd>空白鍵</kbd>（空中再按一次可二段跳）　普通攻擊 <kbd>K</kbd>　大招 <kbd>U</kbd>　暫停 <kbd>P</kbd>';
+
+// Only one main-menu panel can be open at a time.
+const tools = document.querySelector('.menu-tools');
+let activeTool = null;
+function closeTool(restoreFocus = false) {
+  if (!activeTool) return;
+  const { toggle, panel } = activeTool;
+  activeTool = null;
+  panel.hidden = true;
+  toggle.setAttribute('aria-expanded', 'false');
+  if (restoreFocus) toggle.focus();
+}
+for (const toggle of tools.querySelectorAll('button[aria-controls]')) {
+  const panel = document.getElementById(toggle.getAttribute('aria-controls'));
+  toggle.addEventListener('click', () => {
+    const opening = panel.hidden;
+    closeTool();
+    if (!opening) return;
+    activeTool = { toggle, panel };
+    toggle.setAttribute('aria-expanded', 'true');
+    panel.hidden = false;
+    panel.scrollTop = 0;
+  });
+  panel.querySelector('button').addEventListener('click', () => closeTool(true));
+}
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeTool(true);
+});
+for (const event of ['click', 'focusin']) {
+  document.addEventListener(event, e => {
+    if (!tools.contains(e.target)) closeTool();
+  });
+}
 requestAnimationFrame(loop);

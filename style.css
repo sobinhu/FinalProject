@@ -290,3 +290,76 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; backgr
 .special-layer[data-style="comic"] .special-panel::before,
 .special-layer[data-style="comic"] .special-panel::after,
 .special-layer[data-style="comic"] .special-title { display: none; }
+
+#online-seat:empty { display: none; }
+.menu-tools {
+  display: flex;
+  gap: clamp(5px, .9cqw, 14px);
+  position: absolute;
+  right: 2.5%;
+  bottom: 4%;
+  z-index: 2;
+  color: #ffe7b2;
+}
+.menu-tools button { cursor: pointer; color: inherit; display: grid; place-items: center; }
+.menu-tools > button {
+  width: min(9cqw, clamp(36px, 4.5cqw, 64px));
+  aspect-ratio: 1;
+  border: 2px solid #ffbc59;
+  border-radius: 50%;
+  background: #261104ed;
+  box-shadow: 0 3px 10px #120700aa;
+  padding: 0;
+}
+.menu-tools > button svg { width: 66%; }
+#keyboard-toggle svg { width: 74%; }
+#volume-toggle:not(.muted) .mute, #volume-toggle.muted .waves { display: none; }
+.menu-tools > button:is(:hover, :focus-visible, [aria-expanded=true]) { background: #ffbf57; color: #321406; }
+.menu-tools > section {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  width: min(90cqw, clamp(230px, 25cqw, 340px));
+  max-height: calc(52cqw - 100% - 8px);
+  overflow: auto;
+  padding: .7em 1.1em .9em;
+  background: linear-gradient(135deg, #43200efa, #170c07fa);
+  border: 1px solid #ffbb59;
+  border-radius: 14px;
+  box-shadow: 0 8px 26px #12060099;
+  font: 700 clamp(14px, 1.35cqw, 18px) system-ui, sans-serif;
+}
+.tool-heading, #volume-panel label { display: flex; align-items: center; justify-content: space-between; }
+.tool-heading { font-size: 1.15em; border-bottom: 1px solid #ffbf5755; padding-bottom: .3em; }
+.tool-heading button { border: none; background: transparent; font-size: 1.4em; padding: 0; width: 1.3em; }
+.tool-heading button:hover { color: white; }
+#volume-panel label { margin-top: .65em; color: #fff5df; }
+#volume-panel output { color: #ffc466; font-variant-numeric: tabular-nums; }
+#volume-panel input { display: block; width: 100%; height: 22px; margin: 3px 0 0; accent-color: #ffb347; cursor: pointer; }
+
+#keyboard-panel { width: min(94cqw, clamp(295px, 29cqw, 400px)); }
+#keyboard-panel dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: .22em .5em;
+  margin: .55em 0 0;
+  color: #fff5df;
+}
+#keyboard-panel dd { margin: 0; text-align: right; }
+#keyboard-panel kbd {
+  min-width: 2em;
+  text-align: center;
+  color: #ffe6ad;
+  background: #542913;
+  border: 1px solid #c47d37;
+  border-bottom-width: 3px;
+}
+#keyboard-panel p { font-size: .85em; font-weight: 500; margin: .5em 0 .8em; }
+#keyboard-panel h3 {
+  border-top: 1px solid #ffbf5755;
+  margin: 0;
+  padding-top: .6em;
+  font-size: .92em;
+  color: #ffbf57;
+}

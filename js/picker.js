@@ -1,3 +1,4 @@
+import { registerIntroArt } from './versus.js';
 import { characters } from './characters.js';
 import { moveData } from './combat.js';
 import { game } from './state.js';
@@ -34,14 +35,14 @@ function fighterCard(id) {
     layer(name, box);
     return box;
   }
-  layer('background');
+  const background = layer('background');
   // Isolate the four strokes from the shared transparent effects sheet.
   for (let i = 0; i < 4; i++) {
     const spark = layer('effect');
     spark.classList.add('spark-' + i);
     spark.style.setProperty('--delay', (240 + i * 310) + 'ms');
   }
-  layer('character');
+  registerIntroArt(id, background, layer('character'));
   layer('attribute');
   layer('slogan');
   const rank = group('rank');
@@ -64,9 +65,7 @@ function fighterCard(id) {
   const rows = [
     [stats.attack, 15, stats.attack],
     [stats.defense, 15, stats.defense],
-    id === 'nikexing'
-      ? [stats.normalAttackEnergy, 15, `${stats.normalAttackEnergy} 點`]
-      : [stats.specialDamage * hits, 35, damage]
+    [stats.specialDamage * hits, 35, damage]
   ];
   rows.forEach(([amount, scale, label], i) => {
     const row = document.createElement('div');

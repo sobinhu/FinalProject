@@ -7,13 +7,17 @@ import { characters, randomCpuCharacter } from './characters.js';
 import { fighter, updateF } from './player.js';
 import { actionFrame, hit, knockDown, moveData, updateCutlets, updateSoundWaves } from './combat.js';
 
+export const introSeconds = 3;
+export const countdownSeconds = 3;
+const openingSeconds = introSeconds + countdownSeconds;
+
 export function createMatch(mode, playerCharacter, opponentCharacter = randomCpuCharacter()) {
   const maps = mode === 'knockout' ? knockoutMaps : practiceMaps;
   const game = {
     mapIndex: Math.floor(Math.random() * maps.length),
     cutscene: null, W: 960, H: 540, GROUND: 447, mode, koElapsed: null, kills: {player: 0, cpu: 0},
     cutlets: [], soundWaves: [], items: [], itemSpawns: {}, itemTimers: { ...itemIntervals },
-    clock: 90, state: 'countdown', fightAt: performance.now() + 3000, openingRemaining: 3, pendingResult: null, aiTimer: 0, shake: 0, particles: []
+    clock: 90, state: 'countdown', fightAt: performance.now() + openingSeconds * 1000, openingRemaining: openingSeconds, pendingResult: null, aiTimer: 0, shake: 0, particles: []
   };
   game.player = fighter(game, 235, '#35d9f3', '#c8fbff', false, playerCharacter);
   game.cpu = fighter(game, 725, '#ff547b', '#ffd2df', true, opponentCharacter);

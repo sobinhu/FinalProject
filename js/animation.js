@@ -1,3 +1,5 @@
+import { drawVersus } from './versus.js';
+import { countdownSeconds, introSeconds } from './match.js';
 import { drawKO } from './ko-lettering.js';
 import { updateCamera, drawArenaImage } from './camera.js';
 import { practiceArena, practiceMaps } from './practice-arena.js';
@@ -635,6 +637,11 @@ export function draw(dt) {
   c.textAlign='center';c.fillStyle='#0a1327';c.fillRect(447,20,66,68);c.strokeStyle='#e8b85a';c.strokeRect(447,20,66,68);c.fillStyle='#ffd17a';c.font='bold 35px system-ui';c.fillText(Math.ceil(game.clock),480,66);
   drawKO(c, game);
   const counting = game.state === 'countdown';
+  if (counting && game.openingRemaining > countdownSeconds) {
+    drawVersus(c, game.player.characterId, game.cpu.characterId,
+      introSeconds - (game.openingRemaining - countdownSeconds));
+    return;
+  }
   if (counting || (game.state === 'playing' && game.openingRemaining > -0.65)) {
     const label = counting ? String(Math.ceil(game.openingRemaining)) : 'fight';
     c.save();

@@ -16,15 +16,14 @@ export function setupOnline(returnToMenu) {
   let mode;
   let socket = null;
   let finished = false;
-  const footer = document.querySelector('.footer > div');
-  let offlineControls;
+  const seatLabel = document.getElementById('online-seat');
 
   function leave() {
     disconnect();
     held.clear();
     finished = false;
     restart.textContent = '重新開始 ↻';
-    if (offlineControls !== undefined) footer.innerHTML = offlineControls;
+    seatLabel.textContent = '';
     lobby.close();
     returnToMenu();
   }
@@ -100,9 +99,8 @@ export function setupOnline(returnToMenu) {
           lobby.close();
           document.querySelector('#main-menu').classList.add('is-hidden');
           game.canvas.focus();
-          offlineControls = footer.innerHTML;
           const seat = game.onlineSide === 'player' ? 'P1（左側出生）' : 'P2（右側出生）';
-          footer.textContent = '你控制 ' + seat + '　｜　A / D 移動　W 或空白鍵跳躍　K 普攻　U 大招';
+          seatLabel.textContent = '你控制 ' + seat;
           restart.textContent = '離開房間';
         }
         for (const fighter of [data.player, data.cpu]) {
