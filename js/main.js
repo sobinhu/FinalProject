@@ -147,5 +147,5 @@ for(const mode of ['knockout','practice']){
   document.getElementById('start-'+mode).addEventListener('click',()=>openPicker(mode));
 }
 returnButton.addEventListener('click',()=> online.active ? online.leave() : returnToMenu());
-document.querySelector('.footer > div').innerHTML='移動 <kbd>A</kbd><kbd>D</kbd>　跳躍 <kbd>空白鍵</kbd>（空中再按一次可二段跳）　普通攻擊 <kbd>K</kbd>　大招 <kbd>U</kbd>　暫停 <kbd>P</kbd>';
+document.querySelector('.footer > div').innerHTML='移動 <kbd>A</kbd><kbd>D</kbd>　跳躍 <kbd>W</kbd> 或 <kbd>空白鍵</kbd>（空中再按一次可二段跳）　普通攻擊 <kbd>K</kbd>　大招 <kbd>U</kbd>　暫停 <kbd>P</kbd>';
 requestAnimationFrame(loop);
