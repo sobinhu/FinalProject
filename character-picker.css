@@ -34,12 +34,37 @@
   cursor: pointer;
 }
 .selection-picker header button { font-size: 22px; }
-.selection-picker button:hover { color: #ffeb00; }
+.selection-picker header button:hover { color: #ffeb00; }
 .selection-picker button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
 .picker-carousel {
   display: grid;
   grid-template-columns: var(--rail) minmax(0, 1fr) var(--rail);
   align-items: center;
+}
+.picker-carousel > button {
+  z-index: 1;
+  font-size: 0;
+  color: #ffe600;
+  opacity: 1;
+  min-height: 48px;
+}
+.picker-carousel > button::before {
+  content: "";
+  width: 94%;
+  aspect-ratio: 1;
+  background: currentColor;
+  clip-path: polygon(0 36%, 45% 36%, 45% 5%, 100% 50%, 45% 95%, 45% 64%, 0 64%);
+}
+#previous-fighter::before { rotate: 180deg; }
+.picker-carousel > button:active::before { scale: .85; }
+@media (prefers-reduced-motion: no-preference) {
+  .selection-picker[open] .picker-carousel > button::before {
+    animation: picker-pulse 1.15s ease-in-out infinite;
+  }
+  @keyframes picker-pulse {
+    0%, 100% { transform: scale(.78, .82); }
+    50% { transform: scale(1); }
+  }
 }
 .picker-track { aspect-ratio: 4 / 3; }
 .picker-track > [hidden] { display: none; }
