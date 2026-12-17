@@ -7,6 +7,14 @@ export function registerIntroArt(id, background, fighter) {
   art.set(id, { background, fighter });
 }
 
+// Map the crop into the original destination before the panel's mirror/zoom.
+function drawLayer(c, { img, crop }, left, top, w, h) {
+  if (!crop) return c.drawImage(img, left, top, w, h);
+  const sx = w / crop.originalWidth;
+  const sy = h / crop.originalHeight;
+  c.drawImage(img, left + crop.x * sx, top + crop.y * sy, crop.width * sx, crop.height * sy);
+}
+
 const progress = t => Math.max(0, Math.min(1, t));
 const colors = {
   stickman: '#fa006d', guanzhang: '#520683', naiwa: '#00b95a',
@@ -33,15 +41,15 @@ export function drawSide(c, id, right, t, split) {
   }
   c.fillStyle = colors[id];
   c.fillRect(0, 0, 570, 540);
-  if (background?.naturalWidth) c.drawImage(background, 0, 0, 720, 540);
-  if (fighter?.naturalWidth) {
+  if (background?.img.naturalWidth) drawLayer(c, background, 0, 0, 720, 540);
+  if (fighter?.img.naturalWidth) {
     const slide = (1 - progress(t / .43)) ** 3;
     // The portrait occupies the left half of a 4:3 character card.
     const h = 580 + 44 * progress(t / introSeconds);
     c.translate(230 - 500 * slide, 0);
     // 奶蛙 faces left in the original card.
     if (id === 'naiwa') c.scale(-1, 1);
-    c.drawImage(fighter, -h / 3, 0, h * 4 / 3, h);
+    drawLayer(c, fighter, -h / 3, 0, h * 4 / 3, h);
   }
   c.restore();
 

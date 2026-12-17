@@ -1,0 +1,2628 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拳上 — 2D 格鬥競技場</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./character-picker.css">
+</head>
+<body>
+<div class="wrap"><div class="panel"><div class="stage-space"><div class="game-stage"><canvas id="game" width="960" height="540" tabindex="0" aria-label="2D 格鬥遊戲"></canvas><section id="main-menu" class="main-menu" aria-label="拳上">
+<dialog id="fighter-picker" class="selection-picker" aria-labelledby="picker-title">
+  <header><h2 id="picker-title">選擇角色</h2><form method="dialog"><button aria-label="關閉選角介面">✕</button></form></header>
+  <div class="picker-carousel">
+    <button type="button" id="previous-fighter" aria-label="上一位角色">←</button>
+    <div class="picker-window"><div class="picker-track"></div></div>
+    <button type="button" id="next-fighter" aria-label="下一位角色">→</button>
+  </div>
+  <div class="picker-footer">
+    <span class="picker-position" aria-live="polite" aria-atomic="true"></span>
+    <button id="confirm-fighter" class="picker-confirm">確認選擇</button>
+  </div>
+</dialog>
+<dialog id="lobby" aria-labelledby="lobby-title">
+  <h2 id="lobby-title">線上對戰</h2>
+  <div id="room-actions">
+    <button id="create-room" type="button" class="practice-button"><span>建立房間</span></button>
+    <button id="join-room" type="button" class="practice-button"><span>加入房間</span></button>
+  </div>
+  <form id="room-form" hidden>
+    <label for="room-code">請輸入六位數房號</label>
+    <input id="room-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required>
+    <button type="submit" class="practice-button"><span>確認加入</span></button>
+  </form>
+  <div id="room-number" hidden>房號<strong aria-live="polite"></strong></div>
+  <p id="room-status" role="status"></p>
+  <button id="close-lobby" type="button">返回主畫面</button>
+</dialog>
+
+  <div class="menu-tools">
+    <button type="button" id="keyboard-toggle" aria-label="按鍵說明" aria-controls="keyboard-panel" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <rect x="1" y="5" width="22" height="14" rx="2.5"/>
+        <path d="M5 9h.3m3.1 0h.3m3.1 0h.3m3.1 0h.3m3.1 0h.3M5 12h.3m3.1 0h.3m3.1 0h.3m3.1 0h.3m3.1 0h.3M8 15.4h8"/>
+      </svg>
+    </button>
+    <section id="keyboard-panel" aria-label="按鍵說明" hidden>
+      <div class="tool-heading">按鍵說明<button type="button" aria-label="關閉按鍵說明">×</button></div>
+      <dl>
+        <dt>向左移動</dt><dd><kbd>A</kbd></dd>
+        <dt>向右移動</dt><dd><kbd>D</kbd></dd>
+        <dt>跳躍</dt><dd><kbd>W</kbd> 或 <kbd>空白鍵</kbd></dd>
+        <dt>普通攻擊</dt><dd><kbd>K</kbd></dd>
+        <dt>施放大招</dt><dd><kbd>U</kbd></dd>
+      </dl>
+      <p>在空中再按一次跳躍鍵即可二段跳。</p>
+      <h3>單人模式限定</h3>
+      <dl>
+        <dt>暫停／繼續</dt><dd><kbd>P</kbd></dd>
+        <dt>重新開始</dt><dd><kbd>R</kbd></dd>
+        <dt>顯示／隱藏電腦目標</dt><dd><kbd>T</kbd></dd>
+      </dl>
+    </section>
+    <button type="button" id="volume-toggle" aria-label="音量設定" aria-controls="volume-panel" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+        <path d="M2 9h4l6-5v16l-6-5H2z"/>
+        <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path class="waves" d="M15.5 8a6 6 0 0 1 0 8M18.5 5a10 10 0 0 1 0 14"/>
+          <path class="mute" d="m16 9 6 6m0-6-6 6"/>
+        </g>
+      </svg>
+    </button>
+    <section id="volume-panel" aria-label="音量設定" hidden>
+      <div class="tool-heading">音量設定<button type="button" id="volume-close" aria-label="關閉音量設定">×</button></div>
+      <label for="effects-volume">音效 <output for="effects-volume"></output></label>
+      <input id="effects-volume" type="range" min="0" max="100" value="100">
+      <label for="music-volume">背景音樂 <output for="music-volume"></output></label>
+      <input id="music-volume" type="range" min="0" max="100" value="28">
+    </section>
+  </div>
+  <div class="mode-options">
+    <div class="mode-page" id="main-modes">
+      <button id="open-solo" class="practice-button" type="button" aria-controls="solo-modes"><span>單人遊戲</span></button>
+      <button id="start-online" aria-controls="solo-modes" class="practice-button" type="button"><span>雙人對戰</span></button>
+    </div>
+    <div class="mode-page" id="solo-modes" hidden>
+      <button id="start-knockout" class="practice-button" type="button">
+        <span><b>KNOCKOUT</b>擊飛模式<small>90 秒擊殺競賽・隨機地圖</small></span>
+      </button>
+      <button id="start-practice" class="practice-button" type="button">
+        <span><b>TRAINING</b>練習模式<small>自由練習・隨機地圖</small></span>
+      </button>
+      <button type="button" id="back-to-modes">← 返回上一層</button>
+    </div>
+  </div>
+</section></div></div><div class="footer">
+  <span id="online-seat"></span>
+  <label id="target-control" hidden><input id="target-toggle" type="checkbox"> 顯示電腦目標</label>
+  <button id="restart">重新開始 ↻</button>
+</div></div></div>
+<script>
+window.onerror=(m,s,l)=>document.title='ERROR '+m+' '+l
+window.onunhandledrejection=e=>document.title='FAIL '+e.reason
+;(async()=>{
+const game={},introSeconds=3,playFighterSwitch=()=>{},productionServer='ws://localhost',WebSocket=class{close(){} constructor(){queueMicrotask(()=>this.onmessage({data:JSON.stringify({type:'seat',code:'1234',side:'player'})}))}}
+// Milliseconds shared by browser animations and the online match clock.
+const cutsceneTiming = {
+  enter: 350, exit: 250
+};
+
+const defaultStats = {
+  attack: 10,
+  normalAttackEnergy: 10,
+  defense: 5,
+  maxHp: 100,
+  specialDamage: 35
+};
+
+const niulaiStyle = { size: { w: 128, h: 192 }, specialEffect: 'niulai' };
+
+const tongRoot = './assets/images/characters/統神';
+const nikeRoot = './assets/images/characters/尼克星';
+const throwReach = 180;
+const chaoRoot = './assets/images/characters/超哥';
+
+const characters = {
+  stickman: { name: '火柴人', menuBackground: './assets/images/characters/stickman/stickman_背景.png', stats: { ...defaultStats } },
+  niulai: {
+    specialVideo: { title: '媽媽', src: './assets/videos/牛來大招影片.mp4', duration: 3.901, framing: 'inset' },
+    name: '牛來', menuBackground: './assets/images/characters/牛來/牛來_背景.jpg', ...niulaiStyle, specialReach: 250, stats: { ...defaultStats, attack: 12, defense: 7 }
+  },
+  guanzhang: {
+    specialVideo: { title: '館長的反擊', src: './assets/videos/館長大招影片.mp4', duration: 3.321, framing: 'portrait' },
+    name: '館長', menuBackground: './assets/images/characters/館長/館長_背景.jpg',
+    stats: { ...defaultStats, attack: 11, defense: 8, specialDamage: 10 }, specialEffect: 'tripleStrike', specialReach: 250
+  },
+  naiwa: {
+    specialVideo: { title: '超音波咆哮', style: 'burst', timing: { enter: 900, exit: 440 }, src: './assets/videos/奶蛙大招影片.mp4', duration: 4.668 },
+    name: '奶蛙', menuBackground: './assets/images/characters/奶蛙/奶蛙背景.png', ...niulaiStyle, stats: { ...defaultStats, attack: 12, defense: 7, specialDamage: 35 }, specialEffect: 'soundWave', specialReach: 219.5
+  },
+  shanshenbu: {
+    specialVideo: { title: '閃身步', style: 'comic', timing: { enter: 400, exit: 560 }, src: './assets/videos/閃身步大招影片.mp4', duration: 2.2 },
+    name: '閃身步', menuBackground: './assets/images/characters/閃身步/閃身步_背景.png', ...niulaiStyle, stats: { ...defaultStats, attack: 15, defense: 5, normalAttackEnergy: 15, specialDamage: 0 },
+    specialEffect: 'dodge', sourceHeight: 1536, animateKick: true, mirroredPoses: ['idle', 'jump']
+  },
+  mabaoguo: {
+    specialVideo: { title: '閃電五連鞭', src: './assets/videos/馬保國大招影片.mp4', duration: 4.784, framing: 'high' },
+    name: '馬保國', menuBackground: './assets/images/characters/馬保國/馬保國_背景.png', ...niulaiStyle, stats: { ...defaultStats, attack: 11, defense: 5 },
+    sourceHeight: 1536, facesLeft: true, specialEffect: 'lightningWhip', specialReach: 250, specialParalysis: 2
+  },
+  chaoge: {
+    specialVideo: { title: '超派鐵拳', src: './assets/videos/超哥大招影片.mp4', sound: './assets/sounds/超哥大招音效.mp3', duration: 2.867, square: true },
+    name: '超哥', menuBackground: chaoRoot + '/超哥背景.png', ...niulaiStyle, stats: { ...defaultStats, attack: 9, defense: 5 },
+    sourceHeight: 1536, animateKick: true, throwsCutlet: true, kickReach: throwReach
+  },
+  nikexing: {
+    specialVideo: { title: '狗叫', src: './assets/videos/尼克星大招影片.mp4', duration: 3.925 },
+    name: '尼克星', menuBackground: nikeRoot + '/尼克星背景.png', stats: { ...defaultStats, attack: 9, defense: 6 }, size: niulaiStyle.size,
+    fitSpriteHeight: true, poseScale: { kick: 0.8, jump: 0.8 },
+    animateKick: true, kickReach: throwReach, throwsCross: true,
+    specialEffect: 'roar', specialReach: 250, jumpLockDuration: 3
+  },
+  tongshen: {
+    specialVideo: { title: '豆腐鴨血', src: './assets/videos/統神大招影片.mp4', duration: 1.036 },
+    name: '統神', stats: { ...defaultStats, attack: 10, defense: 8 }, size: niulaiStyle.size, sourceHeight: 1536,
+    animateKick: true, kickReach: throwReach, specialEffect: 'hotpot', specialReach: 250
+  }
+};
+
+const maRoot = './assets/images/characters/馬保國';
+const maKickFrames = [1, 2, 3, 4, 5];
+
+const shanRoot = './assets/images/characters/閃身步';
+const shanAttack = [1, 2, 3].map(i => shanRoot + '/閃身步atk' + i + '.png');
+
+const spritePaths={
+  nikexing: {
+    idle: nikeRoot + '/尼克星待機.png',
+    jump: nikeRoot + '/尼克星jump.png',
+    kick: [1, 2, 3, 4].map(i => nikeRoot + '/尼克星atk' + i + '.png'),
+    special: [1, 2].map(i => nikeRoot + '/尼克星大招/尼克星大招' + i + '.png')
+  },
+  tongshen: {
+    idle: tongRoot + '/統神待機 (1).png',
+    jump: tongRoot + '/統神_jump (1).png',
+    kick: [1, 2, 3].map(i => tongRoot + '/統神大招' + i + '.png'),
+    special: [tongRoot + '/統神atk.png']
+  },
+  chaoge: {
+    idle: chaoRoot + '/超哥_待機.png',
+    jump: chaoRoot + '/超哥_jump.png',
+    kick: [1, 2, 3, 4].map(i => chaoRoot + '/超哥_atk' + i + '.png'),
+    special: [1, 2, 3].map(i => chaoRoot + '/超哥大招/超哥大招' + i + '.png')
+  },
+  shanshenbu: {
+    idle: shanRoot + '/閃身步_待機.png',
+    jump: shanRoot + '/閃身步_jump.png',
+    kick: shanAttack,
+    special: [1, 2].map(i => shanRoot + '/閃身步大招/閃身步大招' + i + '-透明.png')
+  },
+  mabaoguo: {
+    idle: maRoot + '/馬保國_待機.png',
+    jump: maRoot + '/馬保國_jump.png',
+    kick: maKickFrames.map(i => maRoot + '/馬保國_atk' + i + '.png'),
+    special: [1, 2, 3, 4, 5, 6].map(i => maRoot + '/馬保國大招/馬保國_大招' + i + '.png')
+  },
+  stickman:{idle:'./assets/images/characters/stickman/stickman_idle_01.png',jump:'./assets/images/characters/stickman/stickman_jump_01.png',kick:'./assets/images/characters/stickman/stickman_kick_01.png'},
+  naiwa:{
+    idle:'./assets/images/characters/奶蛙/sprites/idle.png',
+    jump:'./assets/images/characters/奶蛙/sprites/jump.png',
+    kick:'./assets/images/characters/奶蛙/sprites/kick.png',
+    special:[
+      './assets/images/characters/奶蛙/sprites/charge.png',
+      './assets/images/characters/奶蛙/sprites/release.png'
+    ]
+  },
+  guanzhang:{
+    idle:'./assets/images/characters/館長/館長待機.png',
+    jump:'./assets/images/characters/館長/館長_jump.png',
+    kick:'./assets/images/characters/館長/館長_atk.png',
+    special: [1, 2, 3, 4, 5].map(i => './assets/images/characters/館長/館長大招/館長大招' + i + '.png')
+  },
+  niulai:{
+    idle:'./assets/images/characters/牛來/牛來_待機1.png',
+    jump:'./assets/images/characters/牛來/牛來jump1.png',
+    kick:'./assets/images/characters/牛來/牛來_atk2.png',
+    special:[
+      './assets/images/characters/牛來/牛來大招/01-prepare.png',
+      './assets/images/characters/牛來/牛來大招/02-spark.png',
+      './assets/images/characters/牛來/牛來大招/03-small-charge.png',
+      './assets/images/characters/牛來/牛來大招/04-medium-charge.png',
+      './assets/images/characters/牛來/牛來大招/05-max-charge.png',
+      './assets/images/characters/牛來/牛來大招/06-windup.png',
+      './assets/images/characters/牛來/牛來大招/07-release.png',
+      './assets/images/characters/牛來/牛來大招/08-recoil.png',
+      './assets/images/characters/牛來/牛來大招/9-recovery.png'
+    ]
+  }
+};
+
+for (const [id, { name }] of Object.entries(characters)) {
+  if (id !== 'stickman') spritePaths[id].down = `./assets/images/characters/${name}/${name}倒地.png`;
+}
+
+const cpuRoster = Object.keys(characters).filter(id => spritePaths[id]?.idle);
+
+function randomCpuCharacter() {
+  return cpuRoster[Math.floor(Math.random() * cpuRoster.length)];
+}
+
+
+
+
+
+const pixelationDuration = 4;
+const weakenedAttackScale = 0.6;
+const potHalfWidth = 39;
+const knockoutMultiplier = 2.7;
+const MOVES={
+  kick:{duration:.36,cooldown:.68,reach:120,active:.21,knockback:310},
+  special:{duration:1.35,cooldown:1.5,reach:155,active:.45,knockback:440}
+};
+const dodgeMove = { ...MOVES.special, duration: 0.30 + MOVES.special.active };
+const sequence = [1, 2, 3, 4, 5, 3, 4, 5, 3, 4, 5];
+const frameTime = MOVES.special.duration / sequence.length;
+const frameStarts = [];
+let strikeDuration = 0;
+for (const [index, image] of sequence.entries()) {
+  if (sequence[index - 1] === 5 && image === 3) strikeDuration += 0.1;
+  frameStarts.push(strikeDuration);
+  strikeDuration += frameTime;
+}
+const tripleStrike = {
+  ...MOVES.special, sequence, duration: strikeDuration, cooldown: Math.max(MOVES.special.cooldown, strikeDuration),
+  frameIndex(fighter) {
+    const elapsed = fighter.actionDuration - fighter.actionTime;
+    return frameStarts.findLastIndex(start => start <= elapsed + 1e-9);
+  },
+  hitFrames: sequence.flatMap((image, index) => image === 4 ? [index] : [])
+};
+
+function actionFrame(fighter, frameCount) {
+  if (!fighter.actionDuration) return 0;
+  const progress = 1 - fighter.actionTime / fighter.actionDuration;
+  return Math.max(0, Math.min(frameCount - 1, Math.floor(progress * frameCount + 1e-9)));
+}
+
+function moveData(type, characterId) {
+  if (type === 'special' && characters[characterId]?.specialEffect === 'dodge') return dodgeMove;
+  const move = MOVES[type];
+  const character = characters[characterId];
+  if (type === 'special' && character?.specialEffect === 'tripleStrike') return { ...tripleStrike, reach: character.specialReach };
+  if (type === 'kick' && character?.kickReach != null) return { ...move, reach: character.kickReach };
+  if (type === 'special' && character?.specialEffect === 'roar') {
+    const duration = 1.6;
+    return { ...move, duration, cooldown: duration, reach: character.specialReach,
+      active: duration - move.duration / 3, frameInterval: 0.1 };
+  }
+  if (type === 'special' && character?.specialReach != null) return { ...move, reach: character.specialReach };
+  return move;
+}
+
+function isDodgeSpecial(f) {
+  return f.action === 'special' && characters[f.characterId]?.specialEffect === 'dodge';
+}
+
+function isEvading(f) {
+  return f.dodgeProtection > 0 || (isDodgeSpecial(f) && f.actionTime <= MOVES.special.active);
+}
+
+function comboCount(fighter) {
+  return Number.isFinite(fighter.combo) ? fighter.combo : 0;
+}
+
+function attack(game,f,type) {
+  if (game.pendingResult || f.hp <= 0 || f.action === 'down') return false;
+  if(f.falling||game.state!=='playing'||f.cooldown>0||f.hitStun>0)return false;
+  if (f.paralysisTime > 0) return false;
+  const move=moveData(type, f.characterId);
+  if(!move)return false;
+  if(type==='special') {
+    if(f.energy<50)return false;
+    f.energy-=50;
+    f.normalHitStreak = 0;
+    const video = characters[f.characterId]?.specialVideo;
+    if (video) {
+      game.state = 'cutscene';
+      game.cutscene = { side: f === game.player ? 'player' : 'cpu', duration: video.duration };
+      return true;
+    }
+  }
+  return startMove(f, type, move);
+}
+
+function finishCutscene(game) {
+  if (game.state !== 'cutscene') return;
+  const fighter = game[game.cutscene.side];
+  game.cutscene = null;
+  game.state = 'playing';
+  startMove(fighter, 'special', moveData('special', fighter.characterId));
+}
+
+function startMove(f, type, move) {
+  if (type === 'kick') f.comboAtAttack = comboCount(f);
+  f.action=type;
+  f.actionTime=move.duration;
+  f.actionDuration=move.duration;
+  f.cooldown=move.cooldown;
+  f.attackDone=isDodgeSpecial(f);
+  if (!f.attackDone) f.matchStats.attempts++;
+  if (move.hitFrames) {
+    f.nextStrike = 0;
+    f.strikeHits = 0;
+  }
+  return true;
+}
+
+function throwHotpotFood(game, fighter, target, reach) {
+  const owner = fighter.isCPU ? 'cpu' : 'player';
+  const face = fighter.face;
+  const halfTarget = target.w / 2;
+  if (fighter.action === 'kick') {
+    const offset = 32;
+    game.cutlets.push({
+      owner, face, kind: 'hotpot', x: fighter.x + offset * face, y: fighter.y - 132,
+      remaining: reach - offset - potHalfWidth - halfTarget,
+      slope: 0.32, rotation: 0, opacity: 1
+    });
+    return;
+  }
+
+  const offset = 48;
+  const first = Math.random() < 0.5 ? 0 : 1;
+  for (let wave = 0; wave < 3; wave++) {
+    const count = 3 + Math.floor(Math.random() * 2);
+    for (let i = 0; i < count; i++) {
+      const spread = i / (count - 1) - 0.5;
+      game.cutlets.push({
+        owner, face, volley: game.clock, delay: wave * 0.1, spread,
+        kind: (i + first + wave) % 2 === 0 ? 'tofu' : 'duckBlood',
+        x: fighter.x + offset * face, y: fighter.y - 107 + spread * 64,
+        remaining: reach - offset - 16 - halfTarget,
+        slope: 0.12 + spread * 0.42, rotation: spread, opacity: 1
+      });
+    }
+  }
+}
+
+function hit(game,a,b) {
+  if (game.pendingResult || a.hp <= 0 || b.hp <= 0) return;
+  if(a.falling||b.falling||a.attackDone||game.state!=='playing')return;
+  const move=moveData(a.action, a.characterId);
+  if(!move)return;
+  a.attackDone = true;
+  if (move.hitFrames) {
+    a.nextStrike++;
+    a.attackDone = a.nextStrike >= move.hitFrames.length;
+  }
+  if (isDodgeSpecial(a)) return;
+  if (characters[a.characterId]?.specialEffect === 'hotpot') {
+    throwHotpotFood(game, a, b, move.reach);
+    return;
+  }
+  if (a.action === 'special' && characters[a.characterId]?.specialEffect === 'soundWave') {
+    const muzzle = 26;
+    game.soundWaves.push({ owner: a.isCPU ? 'cpu' : 'player', face: a.face,
+      x: a.x + muzzle * a.face, y: a.y - 95, distance: 0, range: move.reach - muzzle, struck: false });
+    return;
+  }
+  if (a.action === 'kick' && characters[a.characterId]?.throwsCross) {
+    // atk4 hand position at full scale, measured from the sprite's bottom center.
+    const scale = characters[a.characterId].poseScale?.kick ?? 1;
+    const offset = Math.min(60 * scale, Math.max(0, (b.x - a.x) * a.face));
+    game.cutlets.push({ owner: a.isCPU ? 'cpu' : 'player', face: a.face, kind: 'cross',
+      x: a.x + a.face * offset, y: a.y + 5 - 156 * scale, remaining: move.reach - offset - 16 - b.w / 2,
+      rotation: 0, opacity: 1 });
+    return;
+  }
+  if (a.action === 'kick' && characters[a.characterId]?.throwsCutlet) {
+    game.cutlets.push({ owner: a.isCPU ? 'cpu' : 'player', face: a.face,
+      x: a.x + a.face * 48, y: a.y - 128, remaining: move.reach, rotation: 0, opacity: 1 });
+    return;
+  }
+  const distance=(b.x-a.x)*a.face;
+  if(isEvading(b)||distance<0||distance>move.reach||Math.abs(a.y-b.y)>90){
+    a.normalHitStreak = 0;
+    return;
+  }
+  if (move.hitFrames) a.strikeHits++;
+  applyHit(game, a, b, a.action, a.face, 1, a.attackDone);
+  if (move.hitFrames && a.strikeHits === move.hitFrames.length && b.hp > 0) {
+    knockDown(b, 1.3);
+  }
+}
+
+function knockDown(f, duration = 0) {
+  f.action = 'down';
+  f.actionTime = f.actionDuration = duration;
+  f.attackDone = true;
+  f.aiGoal = null;
+}
+
+function applyHit(game, a, b, action, face, damageScale = 1, knockback = true) {
+  if (game.pendingResult || a.hp <= 0 || b.hp <= 0) return;
+  const move = MOVES[action];
+  const attackPower = a.stats.attack * (a.pixelationTime > 0 ? weakenedAttackScale : 1);
+  const baseDamage = action === 'special' ? a.stats.specialDamage : attackPower;
+  const damage = Math.max(1, Math.round(baseDamage * damageScale) - b.stats.defense);
+  if (action === 'special' && a.characterId === 'niulai') b.pixelationTime = pixelationDuration;
+  const stats = a.matchStats;
+  stats.damage += Math.min(b.hp, damage);
+  // Projectiles already resolve once per volley. Count a multi-strike move only once too.
+  if (!moveData(action, a.characterId).hitFrames || a.strikeHits === 1) stats.hits++;
+  b.hp = Math.max(0, b.hp - damage);
+  a.combo = comboCount(a) + 1;
+  stats.bestCombo = Math.max(stats.bestCombo, a.combo);
+  a.comboHitAt = performance.now();
+  b.combo=0;
+  b.normalHitStreak = 0;
+  b.comboHitAt = null;
+  b.hitStun=.23;
+  const jumpLock = characters[a.characterId]?.jumpLockDuration;
+  if (action === 'special' && jumpLock && b.hp > 0) {
+    b.jumpLock = jumpLock;
+    b.jumpFlash = b.chainBreak = 0;
+  }
+  const paralysis = characters[a.characterId]?.specialParalysis;
+  let comboWhip = false;
+  if (action === 'kick' && a.characterId === 'mabaoguo') {
+    a.normalHitStreak++;
+    if (a.normalHitStreak === 5) {
+      comboWhip = true;
+      a.normalHitStreak = 0;
+      // The fifth hit already landed. Play only the release frames of the whip.
+      a.action = 'special';
+      a.actionDuration = MOVES.special.duration;
+      a.actionTime = MOVES.special.active;
+      a.attackDone = true;
+    }
+  }
+  if ((action === 'special' || comboWhip) && paralysis) {
+    b.paralysisTime = paralysis;
+    if (b.action !== 'down') {
+      b.action = 'idle';
+      b.actionTime = 0;
+    }
+    b.attackDone = true;
+  }
+  const lostHpRatio = 1 - a.hp / a.stats.maxHp;
+  b.vx = knockback ? face * move.knockback * (1 + 0.5 * lostHpRatio) : 0;
+  if(knockback && game.mode==='knockout'){
+    b.vx *= knockoutMultiplier;
+    b.vy = action==='special' ? -340 : -185;
+    b.grounded = false;
+  }
+  if (action === 'kick') {
+    a.energy = Math.max(0, Math.min(100, a.energy + a.stats.normalAttackEnergy));
+  }
+  b.energy=Math.min(100,b.energy+7);
+  game.shake=action==='special'?12:7;
+  impactEffects(game, { ...a, face }, b, MOVES.kick.knockback * (game.mode === 'knockout' ? knockoutMultiplier : 1));
+  if (b.hp <= 0) {
+    knockDown(b);
+    if (game.mode !== 'knockout') {
+      knockoutBurst(game, b);
+      game.pendingResult = a.isCPU ? 'lose' : 'win';
+    }
+  }
+}
+
+function soundWaveRadius(fraction) {
+  return 10 + 80 * fraction;
+}
+
+function updateSoundWaves(game, dt) {
+  for (const wave of game.soundWaves) {
+    const start = wave.distance;
+    wave.distance = Math.min(wave.range, start + 480 * dt);
+    const owner = game[wave.owner];
+    const target = wave.owner === 'player' ? game.cpu : game.player;
+    if (wave.struck || isEvading(target) || target.hp <= 0 || target.falling) continue;
+    const gap = (target.x - wave.x) * wave.face;
+    const halfWidth = target.w / 2;
+    const verticalGap = Math.max(0, target.y - target.h - wave.y, wave.y - target.y);
+    // First point in this step where the expanding front overlaps the target.
+    const spreadDistance = wave.range * (verticalGap - soundWaveRadius(0)) /
+      (soundWaveRadius(1) - soundWaveRadius(0));
+    const contact = Math.max(start, gap - halfWidth, spreadDistance);
+    if (contact > Math.min(wave.distance, gap + halfWidth)) continue;
+    wave.struck = true;
+    applyHit(game, owner, target, 'special', wave.face, 1 - 0.6 * contact / wave.range);
+  }
+  game.soundWaves = game.soundWaves.filter(wave => wave.distance < wave.range);
+}
+
+function updateCutlets(game, dt) {
+  for (const shot of game.cutlets) {
+    if (shot.remaining > 0 && game.state === 'playing') {
+      const owner = game[shot.owner];
+      const target = shot.owner === 'player' ? game.cpu : game.player;
+      let flightTime = dt;
+      if (shot.delay > 0) {
+        if (owner.action !== 'special' || owner.falling) {
+          shot.opacity = 0;
+          continue;
+        }
+        // Start counting from the first wave's release, after this tick's clock update.
+        const elapsed = shot.volley - game.clock;
+        if (elapsed + 1e-9 < shot.delay) continue;
+        flightTime = Math.max(0, elapsed - shot.delay);
+        shot.delay = 0;
+        shot.face = owner.face;
+        shot.x = owner.x + shot.face * 48;
+        shot.y = owner.y - 107 + shot.spread * 64;
+      }
+      const pot = shot.kind === 'hotpot';
+      const speed = pot ? 475 : 560;
+      const step = Math.min(shot.remaining, speed * flightTime);
+      const gap = (target.x - shot.x) * shot.face;
+      const radius = target.w / 2 + (pot ? potHalfWidth : 16);
+      const halfHeight = pot ? 33 : 18;
+      const touches = !isEvading(target) && !target.falling && target.hp > 0 && gap >= -radius && gap <= step + radius + 1e-9 &&
+        shot.y >= target.y - target.h - halfHeight && shot.y <= target.y + halfHeight;
+      const travel = touches ? Math.min(step, Math.max(0, gap - radius)) : step;
+      shot.x += shot.face * travel;
+      shot.y += travel * (shot.slope ?? 0.12);
+      shot.rotation += travel * (pot ? 0.006 : 0.018);
+      shot.remaining -= travel;
+      if (touches) {
+        shot.remaining = 0;
+        // The remaining waves stay visible after the first hit.
+        if (shot.struck) continue;
+        if (shot.volley != null) {
+          for (const other of game.cutlets) {
+            if (other.owner === shot.owner && other.volley === shot.volley) other.struck = true;
+          }
+        }
+        applyHit(game, owner, target, shot.volley != null ? 'special' : 'kick', shot.face);
+      }
+    } else if (shot.kind !== 'hotpot' || game.state !== 'playing' || game[shot.owner].action !== 'kick') {
+      shot.opacity -= dt / 0.2;
+    }
+  }
+  game.cutlets = game.cutlets.filter(shot => shot.opacity > 0);
+}
+
+
+
+
+
+
+
+const crops = {
+  "stickman": {
+    "attribute": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 367,
+      "height": 310
+    },
+    "background": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 1448,
+      "height": 1086
+    },
+    "character": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 202,
+      "y": 193,
+      "width": 334,
+      "height": 698
+    },
+    "effect": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 189,
+      "width": 756,
+      "height": 705
+    },
+    "nameplate": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 296,
+      "y": 0,
+      "width": 1152,
+      "height": 461
+    },
+    "power": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 924,
+      "y": 309,
+      "width": 255,
+      "height": 70
+    },
+    "rank": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 662,
+      "y": 403,
+      "width": 786,
+      "height": 370
+    },
+    "slogan": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 869,
+      "width": 1005,
+      "height": 217
+    },
+    "star1": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 829,
+      "y": 575,
+      "width": 50,
+      "height": 48
+    },
+    "star2": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 876,
+      "y": 579,
+      "width": 49,
+      "height": 48
+    },
+    "star3": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 922,
+      "y": 583,
+      "width": 49,
+      "height": 48
+    },
+    "star4": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 968,
+      "y": 587,
+      "width": 49,
+      "height": 48
+    },
+    "star5": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1014,
+      "y": 591,
+      "width": 49,
+      "height": 48
+    },
+    "star6": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1060,
+      "y": 595,
+      "width": 49,
+      "height": 48
+    },
+    "star7": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1106,
+      "y": 599,
+      "width": 49,
+      "height": 47
+    },
+    "star8": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1152,
+      "y": 602,
+      "width": 49,
+      "height": 48
+    },
+    "star9": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1198,
+      "y": 606,
+      "width": 49,
+      "height": 48
+    },
+    "stats": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 628,
+      "y": 648,
+      "width": 741,
+      "height": 315
+    }
+  },
+  "奶蛙": {
+    "attribute": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 502,
+      "height": 322
+    },
+    "background": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 1448,
+      "height": 1086
+    },
+    "character": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 175,
+      "y": 123,
+      "width": 452,
+      "height": 815
+    },
+    "effect": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 25,
+      "y": 215,
+      "width": 722,
+      "height": 670
+    },
+    "nameplate": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 483,
+      "y": 0,
+      "width": 939,
+      "height": 451
+    },
+    "power": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 848,
+      "y": 327,
+      "width": 222,
+      "height": 64
+    },
+    "rank": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 669,
+      "y": 392,
+      "width": 779,
+      "height": 362
+    },
+    "slogan": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 865,
+      "width": 994,
+      "height": 221
+    },
+    "star1": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 834,
+      "y": 573,
+      "width": 47,
+      "height": 46
+    },
+    "star2": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 885,
+      "y": 577,
+      "width": 46,
+      "height": 45
+    },
+    "star3": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 935,
+      "y": 581,
+      "width": 46,
+      "height": 45
+    },
+    "star4": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 985,
+      "y": 584,
+      "width": 46,
+      "height": 46
+    },
+    "star5": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1035,
+      "y": 588,
+      "width": 47,
+      "height": 46
+    },
+    "star6": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1085,
+      "y": 592,
+      "width": 47,
+      "height": 45
+    },
+    "star7": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1135,
+      "y": 596,
+      "width": 47,
+      "height": 45
+    },
+    "star8": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1185,
+      "y": 599,
+      "width": 47,
+      "height": 46
+    },
+    "stats": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 626,
+      "y": 642,
+      "width": 733,
+      "height": 308
+    }
+  },
+  "尼克星": {
+    "attribute": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 11,
+      "width": 336,
+      "height": 296
+    },
+    "background": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 1448,
+      "height": 1086
+    },
+    "character": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 235,
+      "y": 81,
+      "width": 324,
+      "height": 967
+    },
+    "effect": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 11,
+      "y": 226,
+      "width": 735,
+      "height": 676
+    },
+    "nameplate": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 454,
+      "y": 10,
+      "width": 989,
+      "height": 456
+    },
+    "power": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 786,
+      "y": 310,
+      "width": 399,
+      "height": 87
+    },
+    "rank": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 664,
+      "y": 400,
+      "width": 784,
+      "height": 353
+    },
+    "slogan": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 886,
+      "width": 1005,
+      "height": 200
+    },
+    "star1": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 830,
+      "y": 578,
+      "width": 42,
+      "height": 41
+    },
+    "star10": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1221,
+      "y": 599,
+      "width": 43,
+      "height": 41
+    },
+    "star2": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 873,
+      "y": 580,
+      "width": 43,
+      "height": 42
+    },
+    "star3": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 917,
+      "y": 583,
+      "width": 42,
+      "height": 41
+    },
+    "star4": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 960,
+      "y": 585,
+      "width": 43,
+      "height": 41
+    },
+    "star5": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1004,
+      "y": 587,
+      "width": 42,
+      "height": 42
+    },
+    "star6": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1047,
+      "y": 590,
+      "width": 43,
+      "height": 41
+    },
+    "star7": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1091,
+      "y": 592,
+      "width": 42,
+      "height": 41
+    },
+    "star8": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1134,
+      "y": 594,
+      "width": 43,
+      "height": 42
+    },
+    "star9": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1178,
+      "y": 597,
+      "width": 42,
+      "height": 41
+    },
+    "stats": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 622,
+      "y": 646,
+      "width": 747,
+      "height": 311
+    }
+  },
+  "牛來": {
+    "attribute": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 359,
+      "height": 305
+    },
+    "background": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 1448,
+      "height": 1086
+    },
+    "character": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 140,
+      "y": 150,
+      "width": 583,
+      "height": 875
+    },
+    "effect": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 277,
+      "width": 695,
+      "height": 583
+    },
+    "nameplate": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 266,
+      "y": 9,
+      "width": 1174,
+      "height": 463
+    },
+    "power": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 781,
+      "y": 329,
+      "width": 378,
+      "height": 80
+    },
+    "rank": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 668,
+      "y": 394,
+      "width": 780,
+      "height": 390
+    },
+    "slogan": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 824,
+      "width": 1011,
+      "height": 262
+    },
+    "star1": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 837,
+      "y": 576,
+      "width": 50,
+      "height": 49
+    },
+    "star2": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 890,
+      "y": 581,
+      "width": 50,
+      "height": 49
+    },
+    "star3": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 943,
+      "y": 585,
+      "width": 50,
+      "height": 50
+    },
+    "star4": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 996,
+      "y": 590,
+      "width": 50,
+      "height": 50
+    },
+    "star5": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1049,
+      "y": 595,
+      "width": 50,
+      "height": 50
+    },
+    "star6": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1102,
+      "y": 600,
+      "width": 50,
+      "height": 50
+    },
+    "star7": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1155,
+      "y": 605,
+      "width": 50,
+      "height": 50
+    },
+    "star8": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1208,
+      "y": 610,
+      "width": 50,
+      "height": 50
+    },
+    "stats": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 657,
+      "y": 657,
+      "width": 725,
+      "height": 326
+    }
+  },
+  "統神": {
+    "attribute": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 344,
+      "height": 298
+    },
+    "background": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 1448,
+      "height": 1086
+    },
+    "character": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 202,
+      "y": 39,
+      "width": 398,
+      "height": 883
+    },
+    "effect": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 213,
+      "width": 695,
+      "height": 650
+    },
+    "nameplate": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 438,
+      "y": 0,
+      "width": 989,
+      "height": 470
+    },
+    "power": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 915,
+      "y": 332,
+      "width": 268,
+      "height": 71
+    },
+    "rank": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 659,
+      "y": 399,
+      "width": 789,
+      "height": 347
+    },
+    "slogan": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 873,
+      "width": 1004,
+      "height": 213
+    },
+    "star1": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 827,
+      "y": 575,
+      "width": 40,
+      "height": 40
+    },
+    "star10": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1226,
+      "y": 607,
+      "width": 40,
+      "height": 39
+    },
+    "star2": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 871,
+      "y": 579,
+      "width": 40,
+      "height": 39
+    },
+    "star3": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 915,
+      "y": 582,
+      "width": 41,
+      "height": 40
+    },
+    "star4": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 960,
+      "y": 586,
+      "width": 40,
+      "height": 39
+    },
+    "star5": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1004,
+      "y": 589,
+      "width": 40,
+      "height": 40
+    },
+    "star6": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1048,
+      "y": 593,
+      "width": 41,
+      "height": 39
+    },
+    "star7": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1093,
+      "y": 596,
+      "width": 40,
+      "height": 40
+    },
+    "star8": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1137,
+      "y": 600,
+      "width": 40,
+      "height": 39
+    },
+    "star9": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1181,
+      "y": 604,
+      "width": 41,
+      "height": 39
+    },
+    "stats": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 627,
+      "y": 641,
+      "width": 747,
+      "height": 302
+    }
+  },
+  "超哥": {
+    "attribute": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 71,
+      "width": 360,
+      "height": 278
+    },
+    "background": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 1448,
+      "height": 1086
+    },
+    "character": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 165,
+      "y": 138,
+      "width": 506,
+      "height": 948
+    },
+    "effect": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 3,
+      "y": 227,
+      "width": 738,
+      "height": 709
+    },
+    "nameplate": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 471,
+      "y": 71,
+      "width": 958,
+      "height": 402
+    },
+    "power": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 774,
+      "y": 337,
+      "width": 396,
+      "height": 77
+    },
+    "rank": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 672,
+      "y": 414,
+      "width": 776,
+      "height": 340
+    },
+    "slogan": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 809,
+      "width": 1026,
+      "height": 248
+    },
+    "star1": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 833,
+      "y": 580,
+      "width": 40,
+      "height": 40
+    },
+    "star10": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1208,
+      "y": 612,
+      "width": 41,
+      "height": 39
+    },
+    "star2": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 875,
+      "y": 584,
+      "width": 40,
+      "height": 39
+    },
+    "star3": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 916,
+      "y": 587,
+      "width": 41,
+      "height": 40
+    },
+    "star4": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 958,
+      "y": 591,
+      "width": 41,
+      "height": 39
+    },
+    "star5": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1000,
+      "y": 594,
+      "width": 40,
+      "height": 40
+    },
+    "star6": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1042,
+      "y": 598,
+      "width": 40,
+      "height": 39
+    },
+    "star7": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1083,
+      "y": 601,
+      "width": 41,
+      "height": 40
+    },
+    "star8": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1125,
+      "y": 605,
+      "width": 40,
+      "height": 39
+    },
+    "star9": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1167,
+      "y": 608,
+      "width": 40,
+      "height": 40
+    },
+    "stats": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 654,
+      "y": 649,
+      "width": 717,
+      "height": 294
+    }
+  },
+  "閃身步": {
+    "attribute": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 391,
+      "height": 313
+    },
+    "background": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 1448,
+      "height": 1086
+    },
+    "character": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 255,
+      "y": 28,
+      "width": 301,
+      "height": 918
+    },
+    "effect": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 21,
+      "y": 188,
+      "width": 774,
+      "height": 696
+    },
+    "nameplate": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 460,
+      "y": 0,
+      "width": 980,
+      "height": 449
+    },
+    "power": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 796,
+      "y": 313,
+      "width": 386,
+      "height": 81
+    },
+    "rank": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 668,
+      "y": 406,
+      "width": 780,
+      "height": 356
+    },
+    "slogan": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 888,
+      "width": 989,
+      "height": 198
+    },
+    "star1": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 831,
+      "y": 578,
+      "width": 44,
+      "height": 43
+    },
+    "star2": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 877,
+      "y": 582,
+      "width": 44,
+      "height": 43
+    },
+    "star3": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 923,
+      "y": 586,
+      "width": 44,
+      "height": 42
+    },
+    "star4": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 969,
+      "y": 590,
+      "width": 44,
+      "height": 42
+    },
+    "star5": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1015,
+      "y": 594,
+      "width": 44,
+      "height": 42
+    },
+    "star6": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1061,
+      "y": 597,
+      "width": 44,
+      "height": 43
+    },
+    "star7": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1107,
+      "y": 601,
+      "width": 44,
+      "height": 43
+    },
+    "star8": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1153,
+      "y": 605,
+      "width": 44,
+      "height": 43
+    },
+    "star9": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1199,
+      "y": 609,
+      "width": 44,
+      "height": 43
+    },
+    "stats": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 630,
+      "y": 646,
+      "width": 739,
+      "height": 313
+    }
+  },
+  "館長": {
+    "attribute": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 16,
+      "width": 352,
+      "height": 292
+    },
+    "background": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 1448,
+      "height": 1086
+    },
+    "character": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 77,
+      "y": 38,
+      "width": 1214,
+      "height": 989
+    },
+    "effect": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 5,
+      "y": 222,
+      "width": 743,
+      "height": 627
+    },
+    "nameplate": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 523,
+      "y": 0,
+      "width": 917,
+      "height": 462
+    },
+    "power": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 780,
+      "y": 300,
+      "width": 423,
+      "height": 106
+    },
+    "rank": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 666,
+      "y": 416,
+      "width": 782,
+      "height": 338
+    },
+    "slogan": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 859,
+      "width": 988,
+      "height": 227
+    },
+    "star1": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 827,
+      "y": 575,
+      "width": 50,
+      "height": 49
+    },
+    "star2": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 878,
+      "y": 578,
+      "width": 50,
+      "height": 49
+    },
+    "star3": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 930,
+      "y": 582,
+      "width": 50,
+      "height": 49
+    },
+    "star4": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 982,
+      "y": 585,
+      "width": 50,
+      "height": 49
+    },
+    "star5": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1034,
+      "y": 589,
+      "width": 50,
+      "height": 49
+    },
+    "star6": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1086,
+      "y": 592,
+      "width": 50,
+      "height": 49
+    },
+    "star7": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1137,
+      "y": 596,
+      "width": 50,
+      "height": 49
+    },
+    "star8": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1189,
+      "y": 599,
+      "width": 50,
+      "height": 49
+    },
+    "stats": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 638,
+      "y": 647,
+      "width": 726,
+      "height": 316
+    }
+  },
+  "馬保國": {
+    "attribute": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 365,
+      "height": 290
+    },
+    "background": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 1448,
+      "height": 1086
+    },
+    "character": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 91,
+      "y": 69,
+      "width": 474,
+      "height": 1017
+    },
+    "effect": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 195,
+      "width": 731,
+      "height": 670
+    },
+    "nameplate": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 477,
+      "y": 29,
+      "width": 950,
+      "height": 432
+    },
+    "power": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 879,
+      "y": 309,
+      "width": 301,
+      "height": 80
+    },
+    "rank": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 666,
+      "y": 405,
+      "width": 782,
+      "height": 353
+    },
+    "slogan": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 856,
+      "width": 1020,
+      "height": 230
+    },
+    "star1": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 833,
+      "y": 580,
+      "width": 40,
+      "height": 39
+    },
+    "star10": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1208,
+      "y": 612,
+      "width": 41,
+      "height": 39
+    },
+    "star2": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 875,
+      "y": 583,
+      "width": 40,
+      "height": 40
+    },
+    "star3": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 916,
+      "y": 587,
+      "width": 41,
+      "height": 39
+    },
+    "star4": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 958,
+      "y": 590,
+      "width": 41,
+      "height": 40
+    },
+    "star5": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1000,
+      "y": 594,
+      "width": 40,
+      "height": 39
+    },
+    "star6": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1042,
+      "y": 597,
+      "width": 40,
+      "height": 40
+    },
+    "star7": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1083,
+      "y": 601,
+      "width": 41,
+      "height": 39
+    },
+    "star8": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1125,
+      "y": 605,
+      "width": 40,
+      "height": 39
+    },
+    "star9": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1167,
+      "y": 608,
+      "width": 40,
+      "height": 39
+    },
+    "stats": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 634,
+      "y": 646,
+      "width": 737,
+      "height": 310
+    }
+  }
+}
+;
+
+const cardTitles = { stickman: 'not alan becker', guanzhang: '惡名昭彰', naiwa: '捧腹大笑', niulai: '媽媽', mabaoguo: '渾元形意太極門', chaoge: '超派鐵拳', shanshenbu: '浪子踢球', nikexing: characters.nikexing.specialVideo.title, tongshen: '我一步都沒有退誒' };
+
+function fighterCard(id) {
+  const { name: fighterName, stats } = characters[id];
+  const folder = id === 'stickman' ? id : fighterName;
+  const specialReach = characters[id].specialEffect === 'dodge'
+    ? '自身（無攻擊）' : `${moveData('special', id).reach} px`;
+  const hits = id === 'guanzhang' ? moveData('special', id).hitFrames.length : 1;
+  const damage = hits > 1 ? `${stats.specialDamage} × ${hits}` : String(stats.specialDamage);
+  const card = document.createElement('article');
+  card.className = 'fighter-card ' + id;
+  card.setAttribute('role', 'img');
+  const heading = [fighterName, cardTitles[id]].filter(Boolean).join('，');
+  card.setAttribute('aria-label', `${heading}。攻擊 ${stats.attack}，防禦 ${stats.defense}，大招 ${damage}，血量 ${stats.maxHp}，普攻蓄能 ${stats.normalAttackEnergy}，大招距離 ${specialReach}`);
+
+  // Animate in original card coordinates so pivots, translations and clips
+  // keep their reference box. Only the inner bitmap occupies the crop.
+  function layer(name, parent = card) {
+    const box = document.createElement('span');
+    box.className = 'card-layer ' + name;
+    const img = new Image();
+    const crop = crops[folder]?.[name];
+    const base = `./assets/images/characters/${folder}/layers/`;
+    if (crop) {
+      const { x, y, width, height, originalWidth, originalHeight } = crop;
+      img.style.left = x / originalWidth * 100 + '%';
+      img.style.top = y / originalHeight * 100 + '%';
+      img.style.width = width / originalWidth * 100 + '%';
+      img.style.height = height / originalHeight * 100 + '%';
+    }
+    img.src = base + (crop ? 'optimized/' : '') + name + '.png';
+    img.alt = '';
+    img.draggable = false;
+    box.append(img);
+    parent.append(box);
+    return box;
+  }
+  function group(name) {
+    const box = document.createElement('div');
+    box.className = name + '-group';
+    card.append(box);
+    layer(name, box);
+    return box;
+  }
+  const background = layer('background');
+  // Isolate the four strokes from the shared transparent effects sheet.
+  for (let i = 0; i < 4; i++) {
+    const spark = layer('effect');
+    spark.classList.add('spark-' + i);
+    spark.style.setProperty('--delay', (240 + i * 310) + 'ms');
+  }
+  const character = layer('character');
+  registerIntroArt(id,
+    { img: background.firstElementChild, crop: crops[folder]?.background },
+    { img: character.firstElementChild, crop: crops[folder]?.character });
+  layer('attribute');
+  layer('slogan');
+  const rank = group('rank');
+  const starCount = { stickman: 9, mabaoguo: 10, chaoge: 10, shanshenbu: 9, nikexing: 10, tongshen: 10 }[id] ?? 8;
+  const [startX, startY, stepX, stepY] = {
+    nikexing: [58.74, 55.27, 3.003, .215],
+    tongshen: [58.45, 54.92, 3.062, .326]
+  }[id] ?? {
+    8: [58.8, 55.3, 3.58, .32],
+    9: [58.89, 55.34, 3.174, .358],
+    10: [58.89, 55.34, 2.88, .326]
+  }[starCount];
+  for (let i = 0; i < starCount; i++) {
+    const star = layer('star' + (i + 1), rank);
+    star.classList.add('star');
+    star.style.transformOrigin = `${startX + stepX * i}% ${startY + stepY * i}%`;
+    star.style.animationDelay = (870 + 85 * i) + 'ms';
+  }
+  const panel = group('stats');
+  const rows = [
+    [stats.attack, 15, stats.attack],
+    [stats.defense, 15, stats.defense],
+    [stats.specialDamage * hits, 35, damage]
+  ];
+  rows.forEach(([amount, scale, label], i) => {
+    const row = document.createElement('div');
+    row.className = 'meter meter-' + i;
+    const fill = document.createElement('span');
+    fill.style.width = Math.min(100, amount / scale * 100) + '%';
+    fill.style.animationDelay = (1100 + i * 165) + 'ms';
+    const value = document.createElement('b');
+    value.textContent = label;
+    row.append(fill, value);
+    panel.append(row);
+  });
+  layer('power', group('nameplate'));
+  return card;
+}
+
+async function prepareCardArt(card) {
+  try {
+    await Promise.all([...card.querySelectorAll('img')].map(img => img.decode()));
+    card.classList.add('art-ready');
+  } catch {
+    // A missing layer only affects its own fighter.
+    card.replaceChildren(card.querySelector('.character'), card.getAttribute('aria-label'));
+    card.classList.add('art-fallback');
+  }
+}
+
+function setupCarousel(dialog, slides, names) {
+  const track = dialog.querySelector('.picker-track');
+  const position = dialog.querySelector('.picker-position');
+  const [previous, next] = dialog.querySelectorAll('.picker-carousel button');
+  const confirm = dialog.querySelector('.picker-confirm');
+  track.replaceChildren(...slides);
+  const ready = slides.map(prepareCardArt);
+  let index;
+  let activation = 0;
+  function stopReveal() {
+    activation++;
+    slides[index]?.classList.remove('revealing');
+  }
+  dialog.addEventListener('close', () => {
+    if (!dialog.open) stopReveal();
+  });
+  function showSlide(nextIndex) {
+    stopReveal();
+    index = (nextIndex + slides.length) % slides.length;
+    slides.forEach((slide, i) => {
+      slide.hidden = i !== index;
+      slide.setAttribute('aria-hidden', String(slide.hidden));
+    });
+    const card = slides[index];
+    const current = activation;
+    ready[index]?.then(() => {
+      if (current !== activation || !dialog.open || !card.classList.contains('art-ready')) return;
+      // Commit the reset before replaying, even on fast switches or reopen.
+      void card.offsetWidth;
+      card.classList.add('revealing');
+    });
+    position.textContent = `${index + 1} / ${slides.length}`;
+    position.setAttribute('aria-label', `${names[index]}，${position.textContent}`);
+  }
+  previous.disabled = next.disabled = slides.length === 1;
+  function shift(direction) {
+    if (slides.length < 2) return;
+    showSlide(index + direction);
+    playFighterSwitch();
+  }
+  previous.addEventListener('click', () => shift(-1));
+  next.addEventListener('click', () => shift(1));
+  dialog.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    shift(event.key === 'ArrowRight' ? 1 : -1);
+  });
+  return {
+    open(selectedIndex) {
+      dialog.showModal();
+      showSlide(Math.max(0, selectedIndex));
+      (next.disabled ? confirm : next).focus();
+    },
+    onConfirm(callback) {
+      confirm.addEventListener('click', () => {
+        dialog.close();
+        callback(index);
+      });
+    }
+  };
+}
+
+function setupPicker(onSelected) {
+  const dialog = document.getElementById('fighter-picker');
+  const ids = Object.keys(cardTitles);
+  const slides = ids.map(fighterCard);
+  const carousel = setupCarousel(dialog, slides, ids.map(id => characters[id].name));
+  let pendingMode;
+  carousel.onConfirm(index => {
+    game.selectedCharacter = ids[index];
+    onSelected(pendingMode);
+  });
+  return mode => {
+    pendingMode = mode;
+    carousel.open(ids.indexOf(game.selectedCharacter));
+  };
+}
+
+
+
+
+// Keep the picker's decoded layers even after the dialog closes.
+const art = new Map();
+function registerIntroArt(id, background, fighter) {
+  art.set(id, { background, fighter });
+}
+
+// Map the crop into the original destination before the panel's mirror/zoom.
+function drawLayer(c, { img, crop }, left, top, w, h) {
+  if (!crop) return c.drawImage(img, left, top, w, h);
+  const sx = w / crop.originalWidth;
+  const sy = h / crop.originalHeight;
+  c.drawImage(img, left + crop.x * sx, top + crop.y * sy, crop.width * sx, crop.height * sy);
+}
+
+const progress = t => Math.max(0, Math.min(1, t));
+const colors = {
+  stickman: '#fa006d', guanzhang: '#520683', naiwa: '#00b95a',
+  niulai: '#f53b00', mabaoguo: '#0054ba', chaoge: '#ff9600',
+  shanshenbu: '#0645d1', nikexing: '#007f87', tongshen: '#ff7900'
+};
+
+// Draw in left-panel coordinates. Mirror only the artwork on the right.
+function drawSide(c, id, right, t, split) {
+  const { background, fighter } = art.get(id) ?? {};
+  c.save();
+  c.translate((right ? 1 : -1) * 600 * split, 0);
+  c.beginPath();
+  c.moveTo(right ? 960 : 0, 0);
+  c.lineTo(570, 0);
+  c.lineTo(390, 540);
+  c.lineTo(right ? 960 : 0, 540);
+  c.closePath();
+  c.clip();
+  c.save();
+  if (right) {
+    c.translate(960, 0);
+    c.scale(-1, 1);
+  }
+  c.fillStyle = colors[id];
+  c.fillRect(0, 0, 570, 540);
+  if (background?.img.naturalWidth) drawLayer(c, background, 0, 0, 720, 540);
+  if (fighter?.img.naturalWidth) {
+    const slide = (1 - progress(t / .43)) ** 3;
+    // The portrait occupies the left half of a 4:3 character card.
+    const h = 580 + 44 * progress(t / introSeconds);
+    c.translate(230 - 500 * slide, 0);
+    // 奶蛙 faces left in the original card.
+    if (id === 'naiwa') c.scale(-1, 1);
+    drawLayer(c, fighter, -h / 3, 0, h * 4 / 3, h);
+  }
+  c.restore();
+
+  const shade = c.createLinearGradient(0, 370, 0, 540);
+  shade.addColorStop(0, 'transparent');
+  shade.addColorStop(1, '#090411ef');
+  c.fillStyle = shade;
+  c.fillRect(0, 370, 960, 170);
+  c.translate(right ? 736 : 200, 472 + 105 * (1 - progress((t - .24) / .24)) ** 2);
+  c.transform(1, 0, -.22, 1, 0, 0);
+  c.fillStyle = '#150f1bf0';
+  c.fillRect(-151, -37, 302, 76);
+  c.fillStyle = '#ffcf43';
+  c.fillRect(-162, 36, 314, 4);
+  c.fillRect(-165, -37, 7, 76);
+  c.font = '900 54px "PingFang TC", "Microsoft JhengHei", sans-serif';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillStyle = '#fff';
+  c.fillText(characters[id].name, 0, 0);
+  c.restore();
+}
+
+function drawLogo(c, t) {
+  const appear = progress((t - .32) / .18);
+  if (!appear) return;
+  c.save();
+  c.translate(473, 270);
+  c.rotate(-.105);
+  const scale = 1 + 1.4 * (1 - appear) ** 2;
+  c.scale(scale, scale);
+  c.globalAlpha = appear;
+  c.transform(1, 0, -.18, 1, 0, 0);
+  c.font = '1000 174px "Arial Black", system-ui';
+  c.textAlign = 'center';
+  c.textBaseline = 'alphabetic';
+  c.lineJoin = 'round';
+  const gold = c.createLinearGradient(0, -68, 0, 63);
+  for (const [offset, color] of [[0,'#fffde5'],[.45,'#ffcf29'],[.46,'#eb7100'],[.95,'#ffe45b']]) {
+    gold.addColorStop(offset, color);
+  }
+  c.lineWidth = 20;
+  c.strokeStyle = '#140a17';
+  c.strokeText('VS', 0, 73);
+  c.strokeText('VS', 0, 62);
+  c.lineWidth = 6;
+  c.strokeStyle = '#fff2a3';
+  c.strokeText('VS', 0, 62);
+  c.fillStyle = gold;
+  c.fillText('VS', 0, 62);
+  c.restore();
+}
+
+function drawVersus(c, left, right, t) {
+  const split = progress((t - introSeconds + .32) / .32) ** 2;
+  drawSide(c, left, false, t, split);
+  drawSide(c, right, true, t, split);
+  c.save();
+  // Trace the cut, then carry its bright edges out with the two panels.
+  for (const x of split ? [-600 * split, 600 * split] : [0]) {
+    c.beginPath();
+    c.moveTo(570 + x, 0);
+    c.lineTo(390 + x, 540);
+    c.strokeStyle = '#170e21';
+    c.lineWidth = 16;
+    c.stroke();
+    c.strokeStyle = '#ffce43';
+    c.lineWidth = 5;
+    c.stroke();
+    const slash = progress((t - introSeconds + .46) / .14);
+    if (slash) {
+
+      c.strokeStyle = '#fffde3';
+      c.lineWidth = 10;
+      c.setLineDash([570 * slash, 1200]);
+      c.stroke();
+      c.setLineDash([]);
+    }
+  }
+  if (!split) drawLogo(c, t);
+  c.restore();
+}
+
+
+
+
+
+const gold = '#ffcd4a';
+const seats = ['player', 'cpu'];
+const accents = ['#61e6ff', '#ff7897'];
+const stickerColors = {
+  '夯': '#ff4038', '頂級': '#ff9426', '普通': '#ffdf24', npc: '#fff3a8', '拉完了': '#ffffff'
+};
+
+function rating(game, index, winner) {
+  const side = seats[index];
+  if (game.mode === 'knockout') {
+    const lead = game.kills[side] - game.kills[seats[1 - index]];
+    if (lead >= 3) return '夯';
+    if (lead > 0) return '頂級';
+    if (lead === 0) return '普通';
+    return lead >= -2 ? 'npc' : '拉完了';
+  }
+  if (winner !== null && winner !== index) return '拉完了';
+  const hp = game[side].hp;
+  if (hp >= 80) return '夯';
+  if (hp >= 50) return '頂級';
+  if (hp >= 30) return '普通';
+  return hp > 0 ? 'npc' : '拉完了';
+}
+
+function drawSticker(c, label, x, angle) {
+  c.save();
+  c.translate(x, 476);
+  c.rotate(angle);
+  c.lineJoin = 'round';
+  c.beginPath();
+  c.moveTo(-54, -19);
+  for (const [dx, dy] of [[-29,-19],[-24,-25],[-13,-20],[33,-20],[49,-26],
+    [47,-16],[57,-13],[51,0],[56,16],[34,18],[28,24],[19,19],
+    [-32,19],[-49,24],[-46,15],[-57,12],[-51,1]]) c.lineTo(dx, dy);
+  c.closePath();
+  c.shadowColor = '#000b';
+  c.shadowOffsetY = 5;
+  c.strokeStyle = '#fffdf3';
+  c.lineWidth = 9;
+  c.stroke();
+  c.shadowColor = 'transparent';
+  c.fillStyle = stickerColors[label];
+  c.fill();
+  c.lineWidth = 3;
+  c.strokeStyle = c.fillStyle = '#191226';
+  c.stroke();
+  c.textAlign = 'center';
+  c.font = '900 ' + (label === '夯' ? 33 : 26) + 'px system-ui, "PingFang TC", sans-serif';
+  c.lineWidth = 1;
+  c.strokeText(label, 0, 0);
+  c.fillText(label, 0, 0);
+  c.restore();
+}
+
+function values(fighter) {
+  const stats = fighter.matchStats;
+  if (!stats) return ['—', '—', '—'];
+  const rate = stats.attempts ? Math.round(100 * stats.hits / stats.attempts) : 0;
+  return [stats.damage, rate + '%', stats.bestCombo];
+}
+
+function drawResults(c, game, progress = 1) {
+  // Online P2 receives win/lose relative to their seat. Columns always follow spawn order.
+  const local = game.onlineSide === 'cpu' ? 1 : 0;
+  const winner = game.state === 'draw' ? null : game.state === 'win' ? local : 1 - local;
+  const columns = seats.map(side => values(game[side]));
+  const labels = ['總傷害', '命中率', '最高 Combo'];
+  if (game.mode === 'knockout') {
+    labels.push('擊殺數');
+    seats.forEach((side, i) => columns[i].push(game.kills[side]));
+    if (game.kills.player === game.kills.cpu) {
+      labels.push('剩餘血量');
+      seats.forEach((side, i) => columns[i].push(game[side].hp));
+    }
+  }
+
+  c.save();
+  c.textBaseline = 'middle';
+  function text(value, x, y, size, color, align = 'center', italic = false) {
+    c.textAlign = align;
+    c.font = (italic ? 'italic ' : '') + '900 ' + size + 'px system-ui, "PingFang TC", sans-serif';
+    c.fillStyle = color;
+    c.fillText(String(value), x, y);
+  }
+
+  // Reverse the opening cut, keeping the arena visible between the two edges.
+  const offset = 604 * (1 - progress) ** 2;
+  function edge() {
+    c.beginPath();
+    c.moveTo(480, 0);
+    c.lineTo(360, 540);
+  }
+  function goldLine() {
+    edge();
+    c.strokeStyle = gold;
+    c.lineWidth = 6;
+    c.stroke();
+  }
+  c.save();
+  c.translate(-offset, 0);
+  c.save();
+  edge();
+  c.lineTo(0, 540);
+  c.lineTo(0, 0);
+  c.closePath();
+  c.clip();
+  c.fillStyle = '#110f20';
+  c.fillRect(0, 0, 960, 540);
+  if (winner === null) {
+    c.save();
+    c.translate(0, 145);
+    c.scale(.44, .44);
+    seats.forEach((side, i) => drawSide(c, game[side].characterId, !!i, introSeconds, 0));
+    c.restore();
+    text('DRAW', 212, 88, 68, gold, 'center', true);
+    text('平 手', 200, 445, 36, '#fff');
+  } else {
+    drawSide(c, game[seats[winner]].characterId, false, introSeconds, 0);
+  }
+
+  c.restore();
+  goldLine();
+  c.restore();
+
+  c.translate(offset, 0);
+  const panel = c.createLinearGradient(420, 0, 960, 540);
+  panel.addColorStop(0, '#292035');
+  panel.addColorStop(1, '#090b17');
+  c.fillStyle = panel;
+  edge();
+  c.lineTo(960, 540);
+  c.lineTo(960, 0);
+  c.closePath();
+  c.fill();
+  goldLine();
+
+  text(winner === null ? '平手' : 'P' + (winner + 1) + ' 勝利', 493, 57, 44, gold, 'left', true);
+  text(game.mode === 'knockout' ? '擊飛模式' : '練習模式', 919, 62, 19, '#e1d9ed', 'right');
+  c.fillStyle = '#ffffff35';
+  c.fillRect(485, 96, 434, 2);
+  text('戰鬥統計', 483, 143, 24, '#fff', 'left');
+  const centers = [710, 854];
+  seats.forEach((side, i) => {
+    text('P' + (i + 1), centers[i], 129, 25, accents[i], 'center', true);
+    text(characters[game[side].characterId].name, centers[i], 158, 17, '#fff');
+  });
+  const step = 244 / labels.length;
+  labels.forEach((label, row) => {
+    const y = 182 + (row + .5) * step;
+    c.fillStyle = row % 2 ? '#ffffff09' : '#ffffff16';
+    c.fillRect(460, y - step / 2, 460, step - 3);
+    text(label, 481, y, 20, '#e8e3f1', 'left');
+    columns.forEach((column, i) => text(column[row], centers[i], y, 28, accents[i]));
+  });
+  centers.forEach((x, i) => drawSticker(c, rating(game, i, winner), x, i ? .11 : -.13));
+  c.restore();
+}
+
+
+
+
+
+function setupOnline(returnToMenu) {
+  const lobby = document.querySelector('#lobby');
+  const form = document.querySelector('#room-form');
+  const status = document.querySelector('#room-status');
+  const actions = lobby.querySelector('#room-actions');
+  const code = lobby.querySelector('#room-code');
+  const number = lobby.querySelector('#room-number');
+  const back = lobby.querySelector('#close-lobby');
+  const title = lobby.querySelector('#lobby-title');
+  const restart = document.querySelector('#restart');
+  const held = new Set();
+  let mode;
+  let socket = null;
+  let finished = false;
+  const seatLabel = document.getElementById('online-seat');
+
+  function leave() {
+    disconnect();
+    held.clear();
+    finished = false;
+    restart.textContent = '重新開始 ↻';
+    seatLabel.textContent = '';
+    lobby.close();
+    returnToMenu();
+  }
+
+  function showPage(page, text = '', roomCode = '') {
+    lobby.dataset.page = page;
+    actions.hidden = page !== 'home';
+    form.hidden = page !== 'join';
+    number.hidden = !roomCode;
+    number.querySelector('strong').textContent = roomCode;
+    title.textContent = { home: mode === 'knockout' ? '雙人擊飛模式' : '雙人練習模式', join: '加入房間', host: '建立房間', joining: '加入房間' }[page];
+    if (page === 'host') {
+      const id = game.selectedCharacter;
+      const background = characters[id].menuBackground;
+      lobby.style.setProperty('--room-art', `url("${background || spritePaths[id].idle}")`);
+      lobby.style.setProperty('--art-size', background ? 'cover' : 'auto 90%');
+      if (roomCode) title.textContent = characters[id].name;
+    }
+    status.textContent = text;
+    back.textContent = page === 'home' ? '返回主畫面' : page === 'host' && roomCode ? '離開房間' : '返回上一層';
+    if (!lobby.open) lobby.showModal();
+    if (page === 'join') { code.focus(); code.select(); }
+    else if (page === 'home') actions.querySelector('button').focus();
+    else back.focus();
+  }
+
+  function goBack() {
+    if (lobby.dataset.page === 'home') return leave();
+    disconnect();
+    showPage('home');
+  }
+
+  function disconnect() {
+    const previous = socket;
+    socket = null;
+    previous?.close();
+    game.onlineSide = null;
+  }
+
+  function connect(type) {
+    if (socket) return;
+    const retryPage = type === 'join' ? 'join' : 'home';
+    const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+    const endpoint = local ? 'ws://' + location.hostname + ':3001' : productionServer;
+    if (!endpoint) return showPage(retryPage, '線上伺服器尚未設定，請先填入 Render 網址。');
+    let current;
+    try {
+      current = new WebSocket(endpoint.replace(/^http/, 'ws'));
+    } catch { return showPage(retryPage, '伺服器網址無效，請檢查連線設定。'); }
+    socket = current;
+    showPage(type === 'create' ? 'host' : 'joining', '正在連線，伺服器首次啟動可能需要一分鐘…');
+    current.onopen = () => {
+      if (socket === current) current.send(JSON.stringify({
+        type, mode, code: type === 'join' ? code.value.trim() : '', character: game.selectedCharacter
+      }));
+    };
+    current.onmessage = event => {
+      if (socket !== current) return;
+      const data = JSON.parse(event.data);
+      if (data.type === 'error' || data.type === 'left') {
+        leave();
+        showPage(data.type === 'error' ? retryPage : 'home', data.message || '對手已離開，可以重新建立或加入房間。');
+      } else if (data.type === 'seat') {
+        game.onlineSide = data.side;
+        if (type === 'create') showPage('host', '正在等待對手加入…', data.code);
+      } else if (data.type === 'frame') {
+        if (game.state === 'menu') {
+          if (data.mode !== mode || !Number.isInteger(data.mapIndex)) {
+            leave();
+            showPage('home', '伺服器與遊戲版本不一致，請更新後再試。');
+            return;
+          }
+          lobby.close();
+          document.querySelector('#main-menu').classList.add('is-hidden');
+          game.canvas.focus();
+          const seat = game.onlineSide === 'player' ? 'P1（左側出生）' : 'P2（右側出生）';
+          seatLabel.textContent = '你控制 ' + seat;
+          restart.textContent = '離開房間';
+        }
+        for (const fighter of [data.player, data.cpu]) {
+          if (fighter.comboHitAt !== null) fighter.comboHitAt += performance.now() - data.now;
+        }
+        let result = data.state;
+        if (game.onlineSide === 'cpu' && ['win','lose'].includes(result)) {
+          result = result === 'win' ? 'lose' : 'win';
+        }
+        Object.assign(game, { mode: data.mode, mapIndex: data.mapIndex, kills: data.kills,
+          koElapsed: data.koElapsed, player: data.player, cpu: data.cpu,
+          state: result, cutscene: data.cutscene ?? null, openingRemaining: data.openingRemaining, clock: data.clock, itemSpawns: data.itemSpawns ?? {}, items: data.items ?? [], cutlets: data.cutlets ?? [], soundWaves: data.soundWaves ?? [], particles: data.particles, shake: data.shake });
+        finished = ['win', 'lose', 'draw'].includes(result);
+      }
+    };
+    current.onclose = () => {
+      if (socket !== current || finished) return;
+      const page = lobby.open ? retryPage : 'home';
+      leave();
+      showPage(page, '與伺服器的連線已中斷，請確認伺服器已啟動後再試。');
+    };
+  }
+
+  function send(data) {
+    if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(data));
+  }
+  function release() {
+    held.clear();
+    send({ type: 'move', axis: 0 });
+  }
+  document.querySelector('#create-room').onclick = () => connect('create');
+  lobby.querySelector('#join-room').onclick = () => showPage('join');
+  form.onsubmit = event => { event.preventDefault(); connect('join'); };
+  back.onclick = goBack;
+  lobby.oncancel = event => { event.preventDefault(); goBack(); };
+  return {
+    openLobby(selectedMode) { mode = selectedMode; code.value = ''; showPage('home'); },
+    get active() { return socket !== null; }, leave, release,
+    key(code, down) {
+      if (game.state !== 'playing' && !(game.state === 'cutscene' && !down)) return;
+      if (code === 'KeyA' || code === 'KeyD') {
+        if (down) held.add(code); else held.delete(code);
+        send({ type: 'move', axis: Number(held.has('KeyD')) - Number(held.has('KeyA')) });
+      } else if (down) {
+        const action = { KeyW: 'jump', Space: 'jump', KeyK: 'kick', KeyU: 'special' }[code];
+        if (action) send({ type: 'action', action });
+      }
+    }
+  };
+}
+
+const open=setupPicker(()=>{}),q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],check=(v,m)=>{if(!v)throw Error(m)}
+const dialog=q('#fighter-picker'),ids=Object.keys(cardTitles),online=setupOnline(()=>{})
+document.title='Decoding'
+await Promise.all(all('.fighter-card img').map(i=>i.decode()))
+const grid=document.createElement('div')
+grid.style='position:fixed;inset:0;display:grid;grid-template-columns:repeat(3,1fr);background:black;z-index:9999;overflow:auto'
+document.body.append(grid)
+let count=0,frames=0
+open('practice')
+for(const [idx,id] of ids.entries()){
+await new Promise(r=>requestAnimationFrame(r))
+const card=q('.fighter-card:not([hidden])')
+check(card.classList.contains(id)&&card.classList.contains('revealing'),id)
+const anim=card.getAnimations({subtree:true})
+check(anim.length>=card.querySelectorAll('.star').length+12,'anim '+id)
+anim.forEach(a=>a.pause())
+for(const w of [320,827,1152]){
+card.style.width=w+'px'
+for(const time of [155,425,720,994,1200,1580,2100]){
+anim.forEach(a=>a.currentTime=time)
+for(const el of card.querySelectorAll('.card-layer')){
+let img=el.firstElementChild,b=crops[id==='stickman'?id:characters[id].name][el.classList[1]]
+check(el.offsetWidth===w&&Math.abs(el.offsetHeight-w*.75)<1&&img.naturalWidth===b.width&&img.naturalHeight===b.height&&Math.abs(img.offsetLeft-w*b.x/b.originalWidth)<1&&Math.abs(img.offsetTop-w*.75*b.y/b.originalHeight)<1&&Math.abs(img.offsetWidth-w*b.width/b.originalWidth)<1&&Math.abs(img.offsetHeight-w*.75*b.height/b.originalHeight)<1,id+el.className+[w,el.offsetWidth,el.offsetHeight,img.offsetLeft,img.offsetTop,img.offsetWidth,img.offsetHeight])
+count++
+}
+frames++
+}}
+card.style.width=''
+let canvas=document.createElement('canvas');canvas.width=960;canvas.height=540;canvas.style='width:100%;height:auto';grid.append(canvas)
+let c=canvas.getContext('2d'),other=ids[(idx+1)%9]
+for(const state of ['win','lose','draw'])drawResults(c,{state,player:{characterId:id,hp:60},cpu:{characterId:other,hp:40}})
+for(const t of [.25,1,2.8,1.5])drawVersus(c,id,other,t)
+q('.picker-carousel button:last-child').click()
+}
+dialog.close()
+for(const id of ids){
+game.selectedCharacter=id;online.openLobby('practice');q('#create-room').click()
+await Promise.resolve()
+const bg=q('#lobby').style.getPropertyValue('--room-art'),im=new Image()
+im.src=characters[id].menuBackground||spritePaths[id].idle
+check(bg.includes(characters[id].menuBackground||spritePaths[id].idle)&&q('#lobby-title').textContent===characters[id].name,id+' lobby')
+await im.decode();online.leave()
+}
+document.title='PASS '+frames+' frames '+count+' layers 9 VS/results/lobby'
+grid.replaceChildren()
+grid.style.gridTemplateColumns='repeat(3,min(33vw,43vh))'
+grid.style.justifyContent='center'
+let comparisons=0
+for(const id of ids){
+const card=q('.fighter-card.'+id)
+card.hidden=false;card.classList.add('revealing');grid.append(card)
+const ref=card.cloneNode(true)
+ref.style='position:absolute;left:-3000px;width:'+getComputedStyle(card).width
+grid.append(ref)
+for(const el of ref.querySelectorAll('.card-layer')){
+const old=document.createElement('img')
+old.className=el.className.replace('card-layer ','')
+old.style.cssText=el.style.cssText+';position:absolute;inset:0;width:100%;height:100%'
+el.replaceWith(old)
+}
+const anim=[...card.getAnimations({subtree:true}),...ref.getAnimations({subtree:true})]
+anim.forEach(a=>a.pause())
+const sel='.character,.effect,.attribute,.slogan,.star,.rank-group,.stats-group,.meter span,.meter b,.nameplate-group,.power'
+const targets=[...card.querySelectorAll(sel)],original=[...ref.querySelectorAll(sel)]
+for(const t of [120,300,545,750,985,1360,1590,1860,2110]){
+anim.forEach(a=>a.currentTime=t)
+targets.forEach((el,i)=>{
+const a=getComputedStyle(el),b=getComputedStyle(original[i])
+for(const prop of ['transformOrigin','clipPath','transform','scale','opacity','filter','animationName','animationDelay','animationDuration'])check(a[prop]===b[prop],id+' '+prop+' '+a[prop]+' '+b[prop])
+comparisons++
+})
+}
+ref.remove()
+}
+document.title='PASS '+comparisons+' animation comparisons'
+})()</script>

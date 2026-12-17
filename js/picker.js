@@ -4,6 +4,10 @@ import { characters } from './characters.js';
 import { moveData } from './combat.js';
 import { game } from './state.js';
 
+const crops = await fetch(new URL('../assets/images/characters/picker-layers.json', import.meta.url))
+  .then(response => response.json())
+  .catch(() => ({})); // Original layers still work if the manifest is unavailable.
+
 const cardTitles = { stickman: 'not alan becker', guanzhang: '惡名昭彰', naiwa: '捧腹大笑', niulai: '媽媽', mabaoguo: '渾元形意太極門', chaoge: '超派鐵拳', shanshenbu: '浪子踢球', nikexing: characters.nikexing.specialVideo.title, tongshen: '我一步都沒有退誒' };
 
 function fighterCard(id) {
@@ -19,15 +23,27 @@ function fighterCard(id) {
   const heading = [fighterName, cardTitles[id]].filter(Boolean).join('，');
   card.setAttribute('aria-label', `${heading}。攻擊 ${stats.attack}，防禦 ${stats.defense}，大招 ${damage}，血量 ${stats.maxHp}，普攻蓄能 ${stats.normalAttackEnergy}，大招距離 ${specialReach}`);
 
-  // All transparent PNGs share the same 1448 × 1086 coordinate system.
+  // Animate in original card coordinates so pivots, translations and clips
+  // keep their reference box. Only the inner bitmap occupies the crop.
   function layer(name, parent = card) {
+    const box = document.createElement('span');
+    box.className = 'card-layer ' + name;
     const img = new Image();
-    img.src = `./assets/images/characters/${folder}/layers/${name}.png`;
+    const crop = crops[folder]?.[name];
+    const base = `./assets/images/characters/${folder}/layers/`;
+    if (crop) {
+      const { x, y, width, height, originalWidth, originalHeight } = crop;
+      img.style.left = x / originalWidth * 100 + '%';
+      img.style.top = y / originalHeight * 100 + '%';
+      img.style.width = width / originalWidth * 100 + '%';
+      img.style.height = height / originalHeight * 100 + '%';
+    }
+    img.src = base + (crop ? 'optimized/' : '') + name + '.png';
     img.alt = '';
     img.draggable = false;
-    img.className = name;
-    parent.append(img);
-    return img;
+    box.append(img);
+    parent.append(box);
+    return box;
   }
   function group(name) {
     const box = document.createElement('div');
@@ -43,7 +59,10 @@ function fighterCard(id) {
     spark.classList.add('spark-' + i);
     spark.style.setProperty('--delay', (240 + i * 310) + 'ms');
   }
-  registerIntroArt(id, background, layer('character'));
+  const character = layer('character');
+  registerIntroArt(id,
+    { img: background.firstElementChild, crop: crops[folder]?.background },
+    { img: character.firstElementChild, crop: crops[folder]?.character });
   layer('attribute');
   layer('slogan');
   const rank = group('rank');
@@ -58,7 +77,7 @@ function fighterCard(id) {
   }[starCount];
   for (let i = 0; i < starCount; i++) {
     const star = layer('star' + (i + 1), rank);
-    star.className = 'star';
+    star.classList.add('star');
     star.style.transformOrigin = `${startX + stepX * i}% ${startY + stepY * i}%`;
     star.style.animationDelay = (870 + 85 * i) + 'ms';
   }

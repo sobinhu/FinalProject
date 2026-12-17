@@ -1,0 +1,1324 @@
+{
+  "stickman": {
+    "attribute": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 367,
+      "height": 310
+    },
+    "background": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 1448,
+      "height": 1086
+    },
+    "character": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 202,
+      "y": 193,
+      "width": 334,
+      "height": 698
+    },
+    "effect": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 189,
+      "width": 756,
+      "height": 705
+    },
+    "nameplate": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 296,
+      "y": 0,
+      "width": 1152,
+      "height": 461
+    },
+    "power": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 924,
+      "y": 309,
+      "width": 255,
+      "height": 70
+    },
+    "rank": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 662,
+      "y": 403,
+      "width": 786,
+      "height": 370
+    },
+    "slogan": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 869,
+      "width": 1005,
+      "height": 217
+    },
+    "star1": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 829,
+      "y": 575,
+      "width": 50,
+      "height": 48
+    },
+    "star2": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 876,
+      "y": 579,
+      "width": 49,
+      "height": 48
+    },
+    "star3": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 922,
+      "y": 583,
+      "width": 49,
+      "height": 48
+    },
+    "star4": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 968,
+      "y": 587,
+      "width": 49,
+      "height": 48
+    },
+    "star5": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1014,
+      "y": 591,
+      "width": 49,
+      "height": 48
+    },
+    "star6": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1060,
+      "y": 595,
+      "width": 49,
+      "height": 48
+    },
+    "star7": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1106,
+      "y": 599,
+      "width": 49,
+      "height": 47
+    },
+    "star8": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1152,
+      "y": 602,
+      "width": 49,
+      "height": 48
+    },
+    "star9": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1198,
+      "y": 606,
+      "width": 49,
+      "height": 48
+    },
+    "stats": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 628,
+      "y": 648,
+      "width": 741,
+      "height": 315
+    }
+  },
+  "奶蛙": {
+    "attribute": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 502,
+      "height": 322
+    },
+    "background": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 1448,
+      "height": 1086
+    },
+    "character": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 175,
+      "y": 123,
+      "width": 452,
+      "height": 815
+    },
+    "effect": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 25,
+      "y": 215,
+      "width": 722,
+      "height": 670
+    },
+    "nameplate": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 483,
+      "y": 0,
+      "width": 939,
+      "height": 451
+    },
+    "power": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 848,
+      "y": 327,
+      "width": 222,
+      "height": 64
+    },
+    "rank": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 669,
+      "y": 392,
+      "width": 779,
+      "height": 362
+    },
+    "slogan": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 865,
+      "width": 994,
+      "height": 221
+    },
+    "star1": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 834,
+      "y": 573,
+      "width": 47,
+      "height": 46
+    },
+    "star2": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 885,
+      "y": 577,
+      "width": 46,
+      "height": 45
+    },
+    "star3": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 935,
+      "y": 581,
+      "width": 46,
+      "height": 45
+    },
+    "star4": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 985,
+      "y": 584,
+      "width": 46,
+      "height": 46
+    },
+    "star5": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1035,
+      "y": 588,
+      "width": 47,
+      "height": 46
+    },
+    "star6": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1085,
+      "y": 592,
+      "width": 47,
+      "height": 45
+    },
+    "star7": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1135,
+      "y": 596,
+      "width": 47,
+      "height": 45
+    },
+    "star8": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1185,
+      "y": 599,
+      "width": 47,
+      "height": 46
+    },
+    "stats": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 626,
+      "y": 642,
+      "width": 733,
+      "height": 308
+    }
+  },
+  "尼克星": {
+    "attribute": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 11,
+      "width": 336,
+      "height": 296
+    },
+    "background": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 1448,
+      "height": 1086
+    },
+    "character": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 235,
+      "y": 81,
+      "width": 324,
+      "height": 967
+    },
+    "effect": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 11,
+      "y": 226,
+      "width": 735,
+      "height": 676
+    },
+    "nameplate": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 454,
+      "y": 10,
+      "width": 989,
+      "height": 456
+    },
+    "power": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 786,
+      "y": 310,
+      "width": 399,
+      "height": 87
+    },
+    "rank": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 664,
+      "y": 400,
+      "width": 784,
+      "height": 353
+    },
+    "slogan": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 886,
+      "width": 1005,
+      "height": 200
+    },
+    "star1": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 830,
+      "y": 578,
+      "width": 42,
+      "height": 41
+    },
+    "star10": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1221,
+      "y": 599,
+      "width": 43,
+      "height": 41
+    },
+    "star2": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 873,
+      "y": 580,
+      "width": 43,
+      "height": 42
+    },
+    "star3": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 917,
+      "y": 583,
+      "width": 42,
+      "height": 41
+    },
+    "star4": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 960,
+      "y": 585,
+      "width": 43,
+      "height": 41
+    },
+    "star5": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1004,
+      "y": 587,
+      "width": 42,
+      "height": 42
+    },
+    "star6": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1047,
+      "y": 590,
+      "width": 43,
+      "height": 41
+    },
+    "star7": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1091,
+      "y": 592,
+      "width": 42,
+      "height": 41
+    },
+    "star8": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1134,
+      "y": 594,
+      "width": 43,
+      "height": 42
+    },
+    "star9": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1178,
+      "y": 597,
+      "width": 42,
+      "height": 41
+    },
+    "stats": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 622,
+      "y": 646,
+      "width": 747,
+      "height": 311
+    }
+  },
+  "牛來": {
+    "attribute": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 359,
+      "height": 305
+    },
+    "background": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 1448,
+      "height": 1086
+    },
+    "character": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 140,
+      "y": 150,
+      "width": 583,
+      "height": 875
+    },
+    "effect": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 277,
+      "width": 695,
+      "height": 583
+    },
+    "nameplate": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 266,
+      "y": 9,
+      "width": 1174,
+      "height": 463
+    },
+    "power": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 781,
+      "y": 329,
+      "width": 378,
+      "height": 80
+    },
+    "rank": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 668,
+      "y": 394,
+      "width": 780,
+      "height": 390
+    },
+    "slogan": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 824,
+      "width": 1011,
+      "height": 262
+    },
+    "star1": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 837,
+      "y": 576,
+      "width": 50,
+      "height": 49
+    },
+    "star2": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 890,
+      "y": 581,
+      "width": 50,
+      "height": 49
+    },
+    "star3": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 943,
+      "y": 585,
+      "width": 50,
+      "height": 50
+    },
+    "star4": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 996,
+      "y": 590,
+      "width": 50,
+      "height": 50
+    },
+    "star5": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1049,
+      "y": 595,
+      "width": 50,
+      "height": 50
+    },
+    "star6": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1102,
+      "y": 600,
+      "width": 50,
+      "height": 50
+    },
+    "star7": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1155,
+      "y": 605,
+      "width": 50,
+      "height": 50
+    },
+    "star8": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1208,
+      "y": 610,
+      "width": 50,
+      "height": 50
+    },
+    "stats": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 657,
+      "y": 657,
+      "width": 725,
+      "height": 326
+    }
+  },
+  "統神": {
+    "attribute": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 344,
+      "height": 298
+    },
+    "background": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 1448,
+      "height": 1086
+    },
+    "character": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 202,
+      "y": 39,
+      "width": 398,
+      "height": 883
+    },
+    "effect": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 213,
+      "width": 695,
+      "height": 650
+    },
+    "nameplate": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 438,
+      "y": 0,
+      "width": 989,
+      "height": 470
+    },
+    "power": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 915,
+      "y": 332,
+      "width": 268,
+      "height": 71
+    },
+    "rank": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 659,
+      "y": 399,
+      "width": 789,
+      "height": 347
+    },
+    "slogan": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 873,
+      "width": 1004,
+      "height": 213
+    },
+    "star1": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 827,
+      "y": 575,
+      "width": 40,
+      "height": 40
+    },
+    "star10": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1226,
+      "y": 607,
+      "width": 40,
+      "height": 39
+    },
+    "star2": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 871,
+      "y": 579,
+      "width": 40,
+      "height": 39
+    },
+    "star3": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 915,
+      "y": 582,
+      "width": 41,
+      "height": 40
+    },
+    "star4": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 960,
+      "y": 586,
+      "width": 40,
+      "height": 39
+    },
+    "star5": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1004,
+      "y": 589,
+      "width": 40,
+      "height": 40
+    },
+    "star6": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1048,
+      "y": 593,
+      "width": 41,
+      "height": 39
+    },
+    "star7": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1093,
+      "y": 596,
+      "width": 40,
+      "height": 40
+    },
+    "star8": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1137,
+      "y": 600,
+      "width": 40,
+      "height": 39
+    },
+    "star9": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1181,
+      "y": 604,
+      "width": 41,
+      "height": 39
+    },
+    "stats": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 627,
+      "y": 641,
+      "width": 747,
+      "height": 302
+    }
+  },
+  "超哥": {
+    "attribute": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 71,
+      "width": 360,
+      "height": 278
+    },
+    "background": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 1448,
+      "height": 1086
+    },
+    "character": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 165,
+      "y": 138,
+      "width": 506,
+      "height": 948
+    },
+    "effect": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 3,
+      "y": 227,
+      "width": 738,
+      "height": 709
+    },
+    "nameplate": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 471,
+      "y": 71,
+      "width": 958,
+      "height": 402
+    },
+    "power": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 774,
+      "y": 337,
+      "width": 396,
+      "height": 77
+    },
+    "rank": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 672,
+      "y": 414,
+      "width": 776,
+      "height": 340
+    },
+    "slogan": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 809,
+      "width": 1026,
+      "height": 248
+    },
+    "star1": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 833,
+      "y": 580,
+      "width": 40,
+      "height": 40
+    },
+    "star10": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1208,
+      "y": 612,
+      "width": 41,
+      "height": 39
+    },
+    "star2": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 875,
+      "y": 584,
+      "width": 40,
+      "height": 39
+    },
+    "star3": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 916,
+      "y": 587,
+      "width": 41,
+      "height": 40
+    },
+    "star4": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 958,
+      "y": 591,
+      "width": 41,
+      "height": 39
+    },
+    "star5": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1000,
+      "y": 594,
+      "width": 40,
+      "height": 40
+    },
+    "star6": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1042,
+      "y": 598,
+      "width": 40,
+      "height": 39
+    },
+    "star7": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1083,
+      "y": 601,
+      "width": 41,
+      "height": 40
+    },
+    "star8": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1125,
+      "y": 605,
+      "width": 40,
+      "height": 39
+    },
+    "star9": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1167,
+      "y": 608,
+      "width": 40,
+      "height": 40
+    },
+    "stats": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 654,
+      "y": 649,
+      "width": 717,
+      "height": 294
+    }
+  },
+  "閃身步": {
+    "attribute": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 391,
+      "height": 313
+    },
+    "background": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 1448,
+      "height": 1086
+    },
+    "character": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 255,
+      "y": 28,
+      "width": 301,
+      "height": 918
+    },
+    "effect": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 21,
+      "y": 188,
+      "width": 774,
+      "height": 696
+    },
+    "nameplate": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 460,
+      "y": 0,
+      "width": 980,
+      "height": 449
+    },
+    "power": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 796,
+      "y": 313,
+      "width": 386,
+      "height": 81
+    },
+    "rank": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 668,
+      "y": 406,
+      "width": 780,
+      "height": 356
+    },
+    "slogan": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 888,
+      "width": 989,
+      "height": 198
+    },
+    "star1": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 831,
+      "y": 578,
+      "width": 44,
+      "height": 43
+    },
+    "star2": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 877,
+      "y": 582,
+      "width": 44,
+      "height": 43
+    },
+    "star3": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 923,
+      "y": 586,
+      "width": 44,
+      "height": 42
+    },
+    "star4": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 969,
+      "y": 590,
+      "width": 44,
+      "height": 42
+    },
+    "star5": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1015,
+      "y": 594,
+      "width": 44,
+      "height": 42
+    },
+    "star6": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1061,
+      "y": 597,
+      "width": 44,
+      "height": 43
+    },
+    "star7": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1107,
+      "y": 601,
+      "width": 44,
+      "height": 43
+    },
+    "star8": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1153,
+      "y": 605,
+      "width": 44,
+      "height": 43
+    },
+    "star9": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1199,
+      "y": 609,
+      "width": 44,
+      "height": 43
+    },
+    "stats": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 630,
+      "y": 646,
+      "width": 739,
+      "height": 313
+    }
+  },
+  "館長": {
+    "attribute": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 16,
+      "width": 352,
+      "height": 292
+    },
+    "background": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 1448,
+      "height": 1086
+    },
+    "character": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 77,
+      "y": 38,
+      "width": 1214,
+      "height": 989
+    },
+    "effect": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 5,
+      "y": 222,
+      "width": 743,
+      "height": 627
+    },
+    "nameplate": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 523,
+      "y": 0,
+      "width": 917,
+      "height": 462
+    },
+    "power": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 780,
+      "y": 300,
+      "width": 423,
+      "height": 106
+    },
+    "rank": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 666,
+      "y": 416,
+      "width": 782,
+      "height": 338
+    },
+    "slogan": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 859,
+      "width": 988,
+      "height": 227
+    },
+    "star1": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 827,
+      "y": 575,
+      "width": 50,
+      "height": 49
+    },
+    "star2": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 878,
+      "y": 578,
+      "width": 50,
+      "height": 49
+    },
+    "star3": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 930,
+      "y": 582,
+      "width": 50,
+      "height": 49
+    },
+    "star4": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 982,
+      "y": 585,
+      "width": 50,
+      "height": 49
+    },
+    "star5": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1034,
+      "y": 589,
+      "width": 50,
+      "height": 49
+    },
+    "star6": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1086,
+      "y": 592,
+      "width": 50,
+      "height": 49
+    },
+    "star7": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1137,
+      "y": 596,
+      "width": 50,
+      "height": 49
+    },
+    "star8": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1189,
+      "y": 599,
+      "width": 50,
+      "height": 49
+    },
+    "stats": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 638,
+      "y": 647,
+      "width": 726,
+      "height": 316
+    }
+  },
+  "馬保國": {
+    "attribute": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 365,
+      "height": 290
+    },
+    "background": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 0,
+      "width": 1448,
+      "height": 1086
+    },
+    "character": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 91,
+      "y": 69,
+      "width": 474,
+      "height": 1017
+    },
+    "effect": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 195,
+      "width": 731,
+      "height": 670
+    },
+    "nameplate": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 477,
+      "y": 29,
+      "width": 950,
+      "height": 432
+    },
+    "power": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 879,
+      "y": 309,
+      "width": 301,
+      "height": 80
+    },
+    "rank": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 666,
+      "y": 405,
+      "width": 782,
+      "height": 353
+    },
+    "slogan": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 0,
+      "y": 856,
+      "width": 1020,
+      "height": 230
+    },
+    "star1": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 833,
+      "y": 580,
+      "width": 40,
+      "height": 39
+    },
+    "star10": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1208,
+      "y": 612,
+      "width": 41,
+      "height": 39
+    },
+    "star2": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 875,
+      "y": 583,
+      "width": 40,
+      "height": 40
+    },
+    "star3": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 916,
+      "y": 587,
+      "width": 41,
+      "height": 39
+    },
+    "star4": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 958,
+      "y": 590,
+      "width": 41,
+      "height": 40
+    },
+    "star5": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1000,
+      "y": 594,
+      "width": 40,
+      "height": 39
+    },
+    "star6": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1042,
+      "y": 597,
+      "width": 40,
+      "height": 40
+    },
+    "star7": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1083,
+      "y": 601,
+      "width": 41,
+      "height": 39
+    },
+    "star8": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1125,
+      "y": 605,
+      "width": 40,
+      "height": 39
+    },
+    "star9": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 1167,
+      "y": 608,
+      "width": 40,
+      "height": 39
+    },
+    "stats": {
+      "originalWidth": 1448,
+      "originalHeight": 1086,
+      "x": 634,
+      "y": 646,
+      "width": 737,
+      "height": 310
+    }
+  }
+}
