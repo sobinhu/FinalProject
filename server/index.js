@@ -23,11 +23,19 @@ function broadcast(room) {
   if (room.match.ironImpact) data.ironImpact = room.match.ironImpact;
   if (effectQueue) data.effects = effectQueue.splice(0);
   else data.particles = particles;
-  for (const client of room.clients) send(client, data);
+  for (const client of room.clients) {
+    data.moveAck = client.moveAck;
+    data.axis = client.axis;
+    send(client, data);
+  }
 }
 
 function handle(client, msg) {
   if (!msg || typeof msg !== 'object') return;
+  if (msg.type === 'ping' && Number.isSafeInteger(msg.id)) {
+    send(client, { type: 'pong', id: msg.id });
+    return;
+  }
   const room = client.room;
   if (!room) {
     if (!['create', 'join'].includes(msg.type)) return;
@@ -105,6 +113,7 @@ function handle(client, msg) {
   }
   if (match?.state === 'cutscene' && msg.type === 'move' && [-1, 0, 1].includes(msg.axis)) {
     client.axis = msg.axis;
+    if (Number.isSafeInteger(msg.seq)) client.moveSeq = msg.seq;
     return;
   }
   if (match?.state !== 'playing' || match.pendingResult) return;
@@ -117,6 +126,7 @@ function handle(client, msg) {
   const fighter = match[client.side];
   if (msg.type === 'move' && [-1, 0, 1].includes(msg.axis)) {
     client.axis = msg.axis;
+    if (Number.isSafeInteger(msg.seq)) client.moveSeq = msg.seq;
     // A quick tap can arrive together with its release between simulation ticks.
     if (msg.axis) client.pendingAxis = msg.axis;
   }
@@ -135,6 +145,7 @@ function handle(client, msg) {
 sockets.on('connection', client => {
   client.axis = 0;
   client.pendingAxis = 0;
+  client.moveAck = client.moveSeq = 0;
   client.alive = true;
   client.on('pong', () => { client.alive = true; });
   client.on('error', () => client.terminate());
@@ -169,6 +180,7 @@ setInterval(() => {
     if (!['countdown', 'playing'].includes(room.match?.state)) continue;
     updateMatch(room.match, 1 / 60, () => {
       for (const client of room.clients) {
+        client.moveAck = client.moveSeq;
         moveFighter(room.match[client.side], client.axis || client.pendingAxis);
         client.pendingAxis = 0;
       }

@@ -455,3 +455,21 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; backgr
   font-size: 2cqw;
   border-radius: .6cqw;
 }
+
+#network-status {
+  position: absolute;
+  bottom: 1.2cqw;
+  right: 1.2cqw;
+  z-index: 3;
+  background: #081021d9;
+  color: #fff;
+  border: 1px solid #ffffff42;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font: 600 clamp(11px, 1.15cqw, 16px) system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+#network-status:not([hidden]) { display: flex; align-items: center; gap: 8px; }
+#network-status svg { color: var(--signal, #b4bdd1); }
+#network-status:is(:hover, :focus-visible) { border-color: #ffe393; }

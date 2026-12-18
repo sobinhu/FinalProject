@@ -1,3 +1,5 @@
+import { createMotion } from './online-motion.js';
+import { setupNetworkStatus } from './network-status.js';
 import { receiveEffects } from './hit-effects.js';
 import { characters, spritePaths } from './characters.js';
 import { loadBattleImages, cancelBattleImages } from './battle-images.js';
@@ -15,6 +17,8 @@ export function setupOnline(returnToMenu) {
   const title = lobby.querySelector('#lobby-title');
   const restart = document.querySelector('#restart');
   const held = new Set();
+  const motion = createMotion();
+  const network = setupNetworkStatus(send);
   let mode;
   let socket = null;
   let pendingImages;
@@ -63,6 +67,8 @@ export function setupOnline(returnToMenu) {
   function disconnect() {
     const previous = socket;
     socket = null;
+    motion.reset();
+    network.stop();
     localEffects = false;
     previous?.close();
     if (pendingImages) cancelBattleImages(pendingImages);
@@ -93,11 +99,14 @@ export function setupOnline(returnToMenu) {
     current.onmessage = async event => {
       if (socket !== current) return;
       const data = JSON.parse(event.data);
-      if (data.type === 'error' || data.type === 'left') {
+      if (data.type === 'pong') {
+        network.receive(data.id);
+      } else if (data.type === 'error' || data.type === 'left') {
         leave();
         showPage(data.type === 'error' ? retryPage : 'home', data.message || '對手已離開，可以重新建立或加入房間。');
       } else if (data.type === 'seat') {
         game.onlineSide = data.side;
+        network.start();
         if (type === 'create') showPage('host', '正在等待對手加入…', data.code);
       } else if (data.type === 'prepare' || data.type === 'frame') {
         if (game.state === 'menu') {
@@ -150,6 +159,8 @@ export function setupOnline(returnToMenu) {
           ironImpact: data.ironImpact ?? null, koElapsed: data.koElapsed, player: data.player, cpu: data.cpu,
           restartVote: data.restartVote, pendingResult: data.pendingResult ?? null,
           state: result, cutscene: data.cutscene ?? null, openingRemaining: data.openingRemaining, clock: data.clock, itemSpawns: data.itemSpawns ?? {}, items: data.items ?? [], cutlets: data.cutlets ?? [], soundWaves: data.soundWaves ?? [], shake: data.shake });
+        network.show(result === 'playing' && !game.pendingResult);
+        motion.reconcile(game, data, network.rtt, performance.now());
         if (result === 'countdown' && game.particles.length) game.particles = [];
         localEffects = Array.isArray(data.effects);
         if (localEffects) receiveEffects(game, data.effects, trails);
@@ -169,11 +180,12 @@ export function setupOnline(returnToMenu) {
     if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(data));
   }
   function sendDirection() {
-    send({ type: 'move', axis: Number(held.has('KeyD')) - Number(held.has('KeyA')) });
+    const axis = Number(held.has('KeyD')) - Number(held.has('KeyA'));
+    send({ type: 'move', axis, seq: motion.input(game, axis, performance.now()) });
   }
   function release() {
     held.clear();
-    send({ type: 'move', axis: 0 });
+    sendDirection();
   }
   document.querySelector('#create-room').onclick = () => connect('create');
   lobby.querySelector('#join-room').onclick = () => showPage('join');
@@ -181,6 +193,7 @@ export function setupOnline(returnToMenu) {
   back.onclick = goBack;
   lobby.oncancel = event => { event.preventDefault(); goBack(); };
   return {
+    draw(render) { motion.draw(game, render, performance.now()); },
     openLobby(selectedMode) { mode = selectedMode; code.value = ''; showPage('home'); },
     get localEffects() { return localEffects; },
     get active() { return socket !== null; }, leave, release,

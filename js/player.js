@@ -33,6 +33,11 @@ export function jump(f) {
   }
 }
 
+export function dampHorizontal(f, dt) {
+  f.vx *= Math.exp(-12 * dt);
+  f.step += Math.abs(f.vx) * dt * .07;
+}
+
 export function updateF(game, f, dt) {
   f.jumpFlash = Math.max(0, f.jumpFlash - dt);
   f.chainBreak = Math.max(0, f.chainBreak - dt);
@@ -79,6 +84,5 @@ export function updateF(game, f, dt) {
     f.vy = 0;
     f.airJumpAvailable = true;
   }
-  f.vx*=Math.exp(-12*dt);
-  f.step+=Math.abs(f.vx)*dt*.07;
+  dampHorizontal(f, dt);
 }

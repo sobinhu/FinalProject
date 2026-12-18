@@ -41,6 +41,13 @@ export function moveFighter(f, axis) {
   f.vx = axis ? axis * limit : Math.max(-limit, Math.min(limit, f.vx));
 }
 
+export function fighterGap(p, c) {
+  const higher = p.y < c.y ? p : c;
+  const canJumpOver = !higher.airJumpAvailable && Math.abs(p.y-c.y) >= 90;
+  const differentLevels = p.grounded && c.grounded && p.y !== c.y;
+  return p.hp > 0 && c.hp > 0 && !p.falling && !c.falling && !canJumpOver && !differentLevels ? 48 : 0;
+}
+
 export function updateMatch(game, dt, controlFighters){
   if (game.state === 'countdown' || game.state === 'playing') {
     game.openingRemaining = (game.fightAt - performance.now()) / 1000;
@@ -82,11 +89,8 @@ export function updateMatch(game, dt, controlFighters){
     game.shake = Math.max(0, game.shake - 30 * dt);
     return;
   }
-  const minDist=48;
-  const higherFighter = p.y < c.y ? p : c;
-  const canJumpOver = !higherFighter.airJumpAvailable && Math.abs(p.y-c.y) >= 90;
-  const onDifferentLevels = p.grounded && c.grounded && p.y !== c.y;
-  if(p.hp > 0 && c.hp > 0 && !p.falling && !c.falling && Math.abs(p.x-c.x)<minDist && !canJumpOver && !onDifferentLevels){
+  const minDist = fighterGap(p, c);
+  if(Math.abs(p.x-c.x)<minDist){
     const mid=(p.x+c.x)/2,dir=p.x<=c.x?1:-1;
     p.x=mid-dir*minDist/2;
     c.x=mid+dir*minDist/2;

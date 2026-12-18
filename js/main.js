@@ -155,7 +155,8 @@ export function loop(t){
   // Freeze the canvas during playback, but keep scheduling frames for resume and reset.
   if (!syncCutscene(game, online.active, cutsceneFocus) && game.state !== 'paused') {
     syncCanvasResolution();
-    draw(dt, resultsProgress);
+    if (online.active) online.draw(() => draw(dt, resultsProgress));
+    else draw(dt, resultsProgress);
   }
   returnButton.classList.toggle('result-button', finished);
   returnButton.hidden = resultsProgress < 1;
