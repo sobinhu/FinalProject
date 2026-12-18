@@ -1,3 +1,5 @@
+import { countdownSeconds } from './match.js';
+
 const common = '普攻(館長、奶蛙、火柴人、統神、牛來).mp3';
 const throwing = '投擲(超哥、尼克星).wav';
 const attacks = {
@@ -8,8 +10,12 @@ const attacks = {
 
 const buttonSound = new Audio('./assets/sounds/按鈕.mp3');
 const switchSound = new Audio('./assets/sounds/切換選角.mp3');
+const countdownSound = new Audio('./assets/sounds/countdown.mp3');
+const fightSound = new Audio('./assets/sounds/startfight.mp3');
 const music = new Audio('./assets/sounds/battle.mp3');
-music.loop = true;
+const menuMusic = new Audio('./assets/sounds/character-select.mp3');
+const lobby = document.getElementById('lobby');
+music.loop = menuMusic.loop = true;
 const toggle = document.getElementById('volume-toggle');
 const panel = document.getElementById('volume-panel');
 export let effectsVolume = 1;
@@ -21,10 +27,11 @@ for (const slider of panel.querySelectorAll('input')) {
   } catch { /* Use defaults when storage is blocked. */ }
   function applyVolume() {
     const level = slider.valueAsNumber / 100;
-    if (slider.id === 'music-volume') music.volume = level;
+    if (slider.id === 'music-volume') music.volume = menuMusic.volume = level;
     else {
       effectsVolume = level;
       buttonSound.volume = switchSound.volume = level;
+      countdownSound.volume = fightSound.volume = level;
     }
     slider.previousElementSibling.querySelector('output').value = slider.value + '%';
     slider.setAttribute('aria-valuetext', slider.value + '%');
@@ -42,6 +49,7 @@ const buffers = new Map();
 const voices = new Map();
 const attacking = new Set();
 let previousState;
+let lastNumber = 0;
 let primed = false;
 
 // Unlock playback during a menu interaction, before the countdown or online wait.
@@ -57,25 +65,29 @@ function enableAudio() {
     }
   }
   if (context?.state === 'suspended') context.resume().catch(() => {});
+  // Retry if the browser blocked autoplay on the initial menu.
+  if (previousState === 'menu' && !lobby.open && menuMusic.paused) {
+    menuMusic.play().catch(() => {});
+  }
   if (music.paused && (!primed || previousState === 'playing')) {
     primed = true;
     music.play().catch(() => {});
     if (previousState !== 'playing') music.pause();
   }
 }
-function playMenuSound(sound) {
+function playEffect(sound) {
   if (!effectsVolume) return;
   sound.currentTime = 0;
   sound.play().catch(() => {});
 }
 
 export function playFighterSwitch() {
-  playMenuSound(switchSound);
+  playEffect(switchSound);
 }
 
 document.addEventListener('click', event => {
   if (event.target.closest('button:enabled, input[type="checkbox"]:enabled')) {
-    playMenuSound(buttonSound);
+    playEffect(buttonSound);
   }
   enableAudio();
 }, true);
@@ -106,8 +118,29 @@ function syncAttack(side, fighter) {
 }
 
 export function syncBattleAudio(game) {
-  if (game.state !== previousState) {
-    previousState = game.state;
+  // Online rooms keep game.state set to menu after character confirmation.
+  const state = game.state === 'menu' && lobby.open ? 'lobby' : game.state;
+  // Match the displayed digit, including repeated online frames and the VS intro.
+  if (state === 'countdown') {
+    const number = Math.ceil(game.openingRemaining);
+    if (number > 0 && number <= countdownSeconds && number !== lastNumber) {
+      playEffect(countdownSound);
+    }
+    lastNumber = number;
+  }
+  if (state !== previousState) {
+    if (previousState === 'countdown') {
+      lastNumber = 0;
+      countdownSound.pause();
+      if (state === 'playing') playEffect(fightSound);
+    }
+    if (previousState === 'playing') fightSound.pause();
+    if (previousState === 'menu') {
+      menuMusic.pause();
+      menuMusic.currentTime = 0;
+    }
+    previousState = state;
+    if (state === 'menu') menuMusic.play().catch(() => {});
     if (game.state === 'playing') {
       music.play().catch(() => {});
     } else {
