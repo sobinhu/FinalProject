@@ -178,8 +178,9 @@ export function setupOnline(returnToMenu) {
     get localEffects() { return localEffects; },
     get active() { return socket !== null; }, leave, release,
     key(code, down) {
-      if (game.state !== 'playing' && !(game.state === 'cutscene' && !down)) return;
-      if (code === 'KeyA' || code === 'KeyD') {
+      const direction = code === 'KeyA' || code === 'KeyD';
+      if (game.state !== 'playing' && !(game.state === 'cutscene' && direction)) return;
+      if (direction) {
         if (down) held.add(code); else held.delete(code);
         send({ type: 'move', axis: Number(held.has('KeyD')) - Number(held.has('KeyA')) });
       } else if (down) {

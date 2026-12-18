@@ -92,6 +92,7 @@ export function finishCutscene(game) {
 
 function startMove(f, type, move) {
   if (type === 'kick') f.comboAtAttack = comboCount(f);
+  f.comboWhip = false;
   f.action=type;
   f.actionTime=move.duration;
   f.actionDuration=move.duration;
@@ -220,6 +221,7 @@ function applyHit(game, a, b, action, face, damageScale = 1, knockback = true) {
     a.normalHitStreak++;
     if (a.normalHitStreak === 5) {
       comboWhip = true;
+      a.comboWhip = true;
       a.normalHitStreak = 0;
       // The fifth hit already landed. Play only the release frames of the whip.
       a.action = 'special';

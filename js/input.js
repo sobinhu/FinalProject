@@ -9,7 +9,8 @@ export function setupInput(reset, online) {
     // Preserve browser shortcuts such as Command + Shift + R for a hard reload.
     if(game.state==='menu'||game.state==='loading'||e.metaKey||e.ctrlKey||e.altKey)return;
     if(controls.has(e.code))e.preventDefault();
-    if(e.repeat || game.state === 'cutscene')return;
+    if (e.repeat) return;
+    if (game.state === 'cutscene' && e.code !== 'KeyA' && e.code !== 'KeyD') return;
     if (online.active) {
       online.key(e.code, true);
       return;

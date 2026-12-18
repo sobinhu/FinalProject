@@ -22,7 +22,8 @@ export function jump(f) {
     if (f.jumpFlash <= 0) f.jumpFlash = 0.24;
     return;
   }
-  if (f.hp <= 0 || f.falling || f.hitStun > 0 || f.actionTime > 0) return;
+  if (f.hp <= 0 || f.falling || f.hitStun > 0 || f.action === 'down') return;
+  if (f.actionTime > 0 && (f.action !== 'special' || f.comboWhip)) return;
   if (f.grounded) {
     f.grounded = false;
     f.vy = -JUMP_SPEED;

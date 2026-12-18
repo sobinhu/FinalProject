@@ -19,36 +19,45 @@ const throwReach = 180;
 const chaoRoot = './assets/images/characters/超哥';
 
 export const characters = {
-  stickman: { name: '火柴人', menuBackground: './assets/images/characters/stickman/stickman_背景.png', stats: { ...defaultStats } },
+  stickman: {
+    specialMoveScale: 0.8,
+    name: '火柴人', menuBackground: './assets/images/characters/stickman/stickman_背景.png', stats: { ...defaultStats } },
   niulai: {
+    specialMoveScale: 0.6,
     specialVideo: { title: '媽媽', src: './assets/videos/牛來大招影片.mp4', duration: 3.901, framing: 'inset' },
     name: '牛來', menuBackground: './assets/images/characters/牛來/牛來_背景.jpg', ...niulaiStyle, specialReach: 250, stats: { ...defaultStats, attack: 12, defense: 7 }
   },
   guanzhang: {
+    specialMoveScale: 0.65,
     specialVideo: { title: '館長的反擊', src: './assets/videos/館長大招影片.mp4', duration: 3.321, framing: 'portrait' },
     name: '館長', menuBackground: './assets/images/characters/館長/館長_背景.jpg',
     stats: { ...defaultStats, attack: 11, defense: 8, specialDamage: 10 }, specialEffect: 'tripleStrike', specialReach: 250
   },
   naiwa: {
+    specialMoveScale: 0.5,
     specialVideo: { title: '超音波咆哮', style: 'burst', timing: { enter: 900, exit: 440 }, src: './assets/videos/奶蛙大招影片.mp4', duration: 4.668 },
     name: '奶蛙', menuBackground: './assets/images/characters/奶蛙/奶蛙背景.png', ...niulaiStyle, stats: { ...defaultStats, attack: 12, defense: 7, specialDamage: 35 }, specialEffect: 'soundWave', specialReach: 219.5
   },
   shanshenbu: {
+    specialMoveScale: 0,
     specialVideo: { title: '閃身步', style: 'comic', timing: { enter: 400, exit: 560 }, src: './assets/videos/閃身步大招影片.mp4', duration: 2.2 },
     name: '閃身步', menuBackground: './assets/images/characters/閃身步/閃身步_背景.png', ...niulaiStyle, stats: { ...defaultStats, attack: 15, defense: 5, normalAttackEnergy: 15, specialDamage: 0 },
     specialEffect: 'dodge', sourceHeight: 1536, animateKick: true, mirroredPoses: ['idle', 'jump']
   },
   mabaoguo: {
+    specialMoveScale: 0.5,
     specialVideo: { title: '閃電五連鞭', src: './assets/videos/馬保國大招影片.mp4', duration: 4.784, framing: 'high' },
     name: '馬保國', menuBackground: './assets/images/characters/馬保國/馬保國_背景.png', ...niulaiStyle, stats: { ...defaultStats, attack: 11, defense: 5 },
     sourceHeight: 1536, facesLeft: true, specialEffect: 'lightningWhip', specialReach: 250, specialParalysis: 2
   },
   chaoge: {
+    specialMoveScale: 0.8,
     specialVideo: { title: '超派鐵拳', src: './assets/videos/超哥大招影片.mp4', sound: './assets/sounds/超哥大招音效.mp3', duration: 2.867, square: true },
     name: '超哥', menuBackground: chaoRoot + '/超哥背景.png', ...niulaiStyle, stats: { ...defaultStats, attack: 9, defense: 5 },
     sourceHeight: 1536, animateKick: true, throwsCutlet: true, kickReach: throwReach
   },
   nikexing: {
+    specialMoveScale: 0.5,
     specialVideo: { title: '狗叫', src: './assets/videos/尼克星大招影片.mp4', duration: 3.925 },
     name: '尼克星', menuBackground: nikeRoot + '/尼克星背景.png', stats: { ...defaultStats, attack: 9, defense: 6 }, size: niulaiStyle.size,
     fitSpriteHeight: true, poseScale: { kick: 0.8, jump: 0.8 },
@@ -56,6 +65,7 @@ export const characters = {
     specialEffect: 'roar', specialReach: 250, jumpLockDuration: 3
   },
   tongshen: {
+    specialMoveScale: 0.4,
     specialVideo: { title: '豆腐鴨血', src: './assets/videos/統神大招影片.mp4', duration: 1.036 },
     name: '統神', stats: { ...defaultStats, attack: 10, defense: 8 }, size: niulaiStyle.size, sourceHeight: 1536,
     animateKick: true, kickReach: throwReach, specialEffect: 'hotpot', specialReach: 250

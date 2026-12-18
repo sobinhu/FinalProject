@@ -1,5 +1,6 @@
 import { practiceArena } from './practice-arena.js';
 import { knockoutArena } from './knockout-arena.js';
+import { moveFighter } from './match.js';
 import { jump } from './player.js';
 import { attack, moveData } from './combat.js';
 import { itemSize } from './items.js';
@@ -68,6 +69,29 @@ function approach(game, goal) {
       (cpu.grounded || (cpu.airJumpAvailable && cpu.vy > -120))) jump(cpu);
 }
 
+function chaseDuringSpecial(game) {
+  const { cpu, player } = game;
+  if (cpu.comboWhip) return;
+  const dx = player.x - cpu.x;
+  const reach = moveData('special', cpu.characterId).reach;
+  let axis = !player.falling && Math.abs(dx) > reach * 0.65 ? Math.sign(dx) : 0;
+  if (game.mode === 'knockout') {
+    const platforms = knockoutArena(game).platforms;
+    const platform = platforms.find(p => cpu.grounded && cpu.y === p.y &&
+      cpu.x >= p.left && cpu.x <= p.right) ?? platforms.at(-1);
+    if ((axis < 0 && cpu.x <= platform.left + 12) ||
+        (axis > 0 && cpu.x >= platform.right - 12)) axis = 0;
+  }
+  if (!axis) cpu.vx = 0;
+  moveFighter(cpu, axis);
+  // Follow a higher target only while a strike or projectile is still pending.
+  if (!cpu.attackDone && !player.falling && !cpu.jumpLock &&
+      cpu.y - player.y > 90 && player.vy < 200 &&
+      (cpu.grounded || (cpu.airJumpAvailable && cpu.vy >= 0))) {
+    jump(cpu);
+  }
+}
+
 export function updateEnemyAI(game, dt) {
   const floor = knockoutArena(game).platforms.at(-1);
   const { cpu, player } = game;
@@ -75,7 +99,10 @@ export function updateEnemyAI(game, dt) {
     cpu.aiGoal = null;
     return;
   }
-  if (cpu.actionTime > 0) return;
+  if (cpu.actionTime > 0) {
+    if (cpu.action === 'special') chaseDuringSpecial(game);
+    return;
+  }
   if (game.mode === 'knockout' && (cpu.x < floor.left || cpu.x > floor.right)) {
     const x = clamp(cpu.x, floor.left + 36, floor.right - 36);
     cpu.aiGoal = { label: '返回平台', x, y: floor.y };
@@ -98,6 +125,7 @@ export function updateEnemyAI(game, dt) {
   const special = cpu.energy >= 50 && (goal.label === '場邊追擊' || gap > moveData('kick', cpu.characterId).reach || cpu.energy >= 90);
   const move = special ? 'special' : 'kick';
   if (gap <= moveData(move, cpu.characterId).reach && attack(game, cpu, move)) {
+    if (special && game.state === 'playing') chaseDuringSpecial(game);
     cpu.aiGoal = { label: special ? (cpu.characterId === 'shanshenbu' ? '閃身後撤' : '大招擊退') : '普攻壓制', x: player.x, y: player.y };
     game.aiTimer = 0;
   }

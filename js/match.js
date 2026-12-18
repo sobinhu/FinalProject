@@ -29,7 +29,16 @@ export function createMatch(mode, playerCharacter, opponentCharacter = randomCpu
 }
 
 export function moveFighter(f, axis) {
-  if (axis && f.hp > 0 && !f.falling && f.hitStun <= 0 && f.actionTime <= 0) f.vx = axis * 270;
+  if (f.hp <= 0 || f.falling || f.hitStun > 0 || f.action === 'down') return;
+  const speed = 270;
+  if (f.actionTime <= 0) {
+    if (axis) f.vx = axis * speed;
+    return;
+  }
+  if (f.action !== 'special' || f.comboWhip) return;
+  const limit = speed * (characters[f.characterId]?.specialMoveScale ?? 0.6);
+  // Keep natural deceleration on release, capped at the casting speed.
+  f.vx = axis ? axis * limit : Math.max(-limit, Math.min(limit, f.vx));
 }
 
 export function updateMatch(game, dt, controlFighters){

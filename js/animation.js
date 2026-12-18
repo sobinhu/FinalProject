@@ -311,7 +311,7 @@ export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(
   }
   const characterSprites = game.images.sprites[f.characterId];
   const specialFrames = characterSprites?.special;
-  const specialPose = f.action === 'special' && (f.grounded || specialFrames);
+  const specialPose = f.action === 'special';
   const kicks = characterSprites?.kick;
   const kickPose = f.action === 'kick' && (f.grounded || Array.isArray(kicks));
   const pose = kickPose ? 'kick' : f.grounded ? 'idle' : 'jump';
@@ -322,7 +322,7 @@ export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(
   const specialMove = moveData('special', f.characterId);
   if (specialPose && specialMove.sequence) {
     frame = specialMove.sequence[specialMove.frameIndex(f)] - 1;
-  } else if (specialPose && specialMove.frameInterval) {
+  } else if (specialPose && specialMove.frameInterval && specialFrames?.length) {
     frame = Math.floor(elapsed / specialMove.frameInterval + 1e-9) % specialFrames.length;
   } else if (specialPose && specialFrames?.length === 2) {
     frame = f.actionTime <= specialMove.active ? 1 : 0;
