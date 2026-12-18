@@ -647,13 +647,5 @@ export function draw(dt, resultsProgress = 0) {
     c.strokeText(label, game.W / 2, game.H / 2);
     c.fillText(label, game.W / 2, game.H / 2);
     c.restore();
-  } else if (game.state === 'paused') {
-    c.fillStyle = '#050a1acb';
-    c.fillRect(0, 0, game.W, game.H);
-    c.fillStyle = '#fff';
-    c.font = 'bold 66px system-ui';
-    c.fillText('PAUSED', 480, 250);
-    c.font = '23px system-ui';
-    c.fillText('按 P 繼續遊戲', 480, 305);
   }
 }

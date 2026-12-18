@@ -153,12 +153,13 @@ export function loop(t){
   syncBattleAudio(game);
   targetControl.hidden = online.active || !game.cpu;
   // Freeze the canvas during playback, but keep scheduling frames for resume and reset.
-  if (!syncCutscene(game, online.active, cutsceneFocus)) {
+  if (!syncCutscene(game, online.active, cutsceneFocus) && game.state !== 'paused') {
     syncCanvasResolution();
     draw(dt, resultsProgress);
   }
   returnButton.classList.toggle('result-button', finished);
-  returnButton.hidden = resultsProgress < 1 && game.state !== 'paused';
+  returnButton.hidden = resultsProgress < 1;
+  syncPauseMenu();
   requestAnimationFrame(loop);
 }
 const returnButton=document.createElement('button');
@@ -171,7 +172,10 @@ targetToggle.addEventListener('change', () => {
   game.showEnemyGoal = targetToggle.checked;
 });
 const online = setupOnline(returnToMenu);
-setupInput(()=>{ if(game.state!=='menu')reset(); }, online);
+setupInput(() => {
+  if (game.state === 'paused') restartPausedMatch();
+  else if (game.state !== 'menu') reset();
+}, online, togglePause);
 let picker;
 function preparePicker() {
   return picker ??= import('./picker.js')
@@ -205,9 +209,73 @@ for(const mode of ['knockout','practice']){
     }
   });
 }
-returnButton.addEventListener('click',()=> online.active ? online.leave() : returnToMenu());
+function leaveBattle() {
+  if (online.active) online.leave();
+  else returnToMenu();
+}
+returnButton.addEventListener('click', leaveBattle);
 
-// Only one main-menu panel can be open at a time.
+const pauseMenu = document.getElementById('pause-menu');
+const pauseButton = document.getElementById('pause-toggle');
+const resume = document.getElementById('resume');
+const videoToggle = document.getElementById('video-toggle');
+const videoWait = document.getElementById('video-wait');
+const note = document.getElementById('pause-note');
+const footer = document.querySelector('.footer');
+const menu = document.getElementById('main-menu');
+game.videosEnabled = true;
+try { game.videosEnabled = localStorage.getItem('quanshang.videos') !== 'off'; } catch {}
+
+function displayVideoSetting() {
+  videoToggle.setAttribute('aria-pressed', String(game.videosEnabled));
+  videoToggle.querySelector('strong').textContent = game.videosEnabled ? '開' : '關';
+}
+displayVideoSetting();
+videoToggle.onclick = () => {
+  game.videosEnabled = !game.videosEnabled;
+  displayVideoSetting();
+  try { localStorage.setItem('quanshang.videos', game.videosEnabled ? 'on' : 'off'); } catch {}
+  if (online.active) online.pauseAction('videos');
+};
+
+function togglePause() {
+  const paused = game.state === 'paused';
+  if (!paused && (game.state !== 'playing' || game.pendingResult)) return;
+  game.keys.clear();
+  if (online.active) online.pauseAction(paused ? 'resume' : 'pause');
+  else game.state = paused ? 'playing' : 'paused';
+}
+pauseButton.onclick = resume.onclick = togglePause;
+document.getElementById('pause-home').onclick = leaveBattle;
+document.getElementById('pause-restart').onclick = restartPausedMatch;
+function restartPausedMatch() {
+  if (online.active) online.pauseAction('restart');
+  else reset({ opponent: game.cpu.characterId, mapIndex: game.mapIndex });
+}
+
+function syncPauseMenu() {
+  const paused = game.state === 'paused';
+  pauseButton.hidden = game.state !== 'playing' || !!game.pendingResult;
+  videoWait.hidden = game.state !== 'cutscene' || game.videosEnabled;
+  if (paused && online.active) {
+    const message = !game.restartVote ? '重新開始需雙方同意' :
+      game.restartVote === game.onlineSide ? '等待對手同意重新開始' : '對手想重新開始，按「重新開始」同意';
+    if (note.textContent !== message) note.textContent = message;
+  }
+  const menuOpen = !pauseMenu.hidden;
+  if (menuOpen === paused) return;
+  closeTool();
+  pauseMenu.hidden = !paused;
+  footer.inert = paused;
+  (paused ? pauseMenu : menu).append(tools);
+  if (paused) {
+    if (online.active) online.release();
+    else note.textContent = '';
+    resume.focus();
+  } else if (game.state === 'playing') game.canvas.focus();
+}
+
+// Reuse the same keyboard and volume panels in both menus.
 const tools = document.querySelector('.menu-tools');
 let activeTool = null;
 function closeTool(restoreFocus = false) {
@@ -218,7 +286,7 @@ function closeTool(restoreFocus = false) {
   toggle.setAttribute('aria-expanded', 'false');
   if (restoreFocus) toggle.focus();
 }
-for (const toggle of tools.querySelectorAll('button[aria-controls]')) {
+for (const toggle of document.querySelectorAll('.menu-tools button[aria-controls], .pause-grid button[aria-controls]')) {
   const panel = document.getElementById(toggle.getAttribute('aria-controls'));
   toggle.addEventListener('click', () => {
     const opening = panel.hidden;
@@ -228,15 +296,16 @@ for (const toggle of tools.querySelectorAll('button[aria-controls]')) {
     toggle.setAttribute('aria-expanded', 'true');
     panel.hidden = false;
     panel.scrollTop = 0;
+    panel.querySelector('button').focus();
   });
-  panel.querySelector('button').addEventListener('click', () => closeTool(true));
+  panel.querySelector('button').onclick = () => closeTool(true);
 }
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') closeTool(true);
 });
 for (const event of ['click', 'focusin']) {
   document.addEventListener(event, e => {
-    if (!tools.contains(e.target)) closeTool();
+    if (e.target === tools || (!tools.contains(e.target) && !activeTool?.toggle.contains(e.target))) closeTool();
   });
 }
 requestAnimationFrame(loop);

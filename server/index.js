@@ -17,6 +17,8 @@ function broadcast(room) {
   const { player, cpu, clock, state, openingRemaining, shake, itemSpawns, items, cutlets, soundWaves, particles, effectQueue } = room.match;
   const { mode, mapIndex, kills, koElapsed } = room.match;
   const data = { mode, mapIndex, kills, koElapsed, type: 'frame', cutscene: room.match.cutscene, player, cpu, clock, state, openingRemaining, shake, itemSpawns, items, cutlets, soundWaves, now: performance.now() };
+  if (room.match.pendingResult) data.pendingResult = room.match.pendingResult;
+  if (room.restartVote) data.restartVote = room.restartVote;
   // Drain once per broadcast, including hits between consecutive snapshots.
   if (room.match.ironImpact) data.ironImpact = room.match.ironImpact;
   if (effectQueue) data.effects = effectQueue.splice(0);
@@ -30,6 +32,7 @@ function handle(client, msg) {
   if (!room) {
     if (!['create', 'join'].includes(msg.type)) return;
     const mode = msg.mode === 'knockout' ? 'knockout' : 'practice';
+    client.videosEnabled = msg.videosEnabled !== false;
     client.localEffects = msg.localEffects === true;
     client.waitForImages = msg.waitForImages === true;
     client.character = Object.hasOwn(characters, msg.character) ? msg.character : 'stickman';
@@ -57,6 +60,7 @@ function handle(client, msg) {
     client.room = target;
     send(client, { type: 'seat', code: target.code, side: client.side });
     target.match = createMatch(target.mode, target.clients[0].character, client.character);
+    target.match.videosEnabled = target.clients.some(peer => peer.videosEnabled);
     if (target.clients.every(peer => peer.localEffects)) target.match.effectQueue = [];
     // Older clients still expect frames immediately after joining.
     if (target.clients.every(peer => peer.waitForImages)) {
@@ -79,11 +83,37 @@ function handle(client, msg) {
     }
     return;
   }
+  if (match?.state === 'paused') {
+    if (msg.type === 'videos') {
+      client.videosEnabled = msg.videosEnabled !== false;
+      match.videosEnabled = room.clients.some(peer => peer.videosEnabled);
+      return;
+    }
+    if (msg.type === 'resume') {
+      match.state = 'playing';
+      room.restartVote = null;
+    } else if (msg.type === 'restart') {
+      if (room.restartVote && room.restartVote !== client.side) {
+        room.match = createMatch(room.mode, match.player.characterId, match.cpu.characterId, match.mapIndex);
+        if (match.effectQueue) room.match.effectQueue = [];
+        room.match.videosEnabled = match.videosEnabled;
+        room.restartVote = null;
+      } else room.restartVote = client.side;
+    } else return;
+    broadcast(room);
+    return;
+  }
   if (match?.state === 'cutscene' && msg.type === 'move' && [-1, 0, 1].includes(msg.axis)) {
     client.axis = msg.axis;
     return;
   }
   if (match?.state !== 'playing' || match.pendingResult) return;
+  if (msg.type === 'pause') {
+    match.state = 'paused';
+    for (const peer of room.clients) peer.axis = peer.pendingAxis = 0;
+    broadcast(room);
+    return;
+  }
   const fighter = match[client.side];
   if (msg.type === 'move' && [-1, 0, 1].includes(msg.axis)) {
     client.axis = msg.axis;
@@ -119,7 +149,7 @@ sockets.on('connection', client => {
     rooms.delete(room.code);
     for (const other of room.clients) {
       if (other === client) continue;
-      if (['countdown', 'playing', 'cutscene'].includes(room.match?.state)) send(other, { type: 'left' });
+      if (['countdown', 'playing', 'cutscene', 'paused'].includes(room.match?.state)) send(other, { type: 'left' });
       other.close();
     }
   });

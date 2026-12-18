@@ -154,6 +154,10 @@ function start(game, online, focus) {
 }
 
 export function syncCutscene(game, online, focus) {
+  if (game.videosEnabled === false) {
+    if (active) stop();
+    return game.state === 'cutscene';
+  }
   if (game.state === 'cutscene') {
     if (!active) start(game, online, focus);
     if (active.comic) {

@@ -73,7 +73,7 @@ export function attack(game,f,type) {
     f.energy-=50;
     f.normalHitStreak = 0;
     const video = characters[f.characterId]?.specialVideo;
-    if (video) {
+    if (video && game.videosEnabled !== false) {
       game.state = 'cutscene';
       game.cutscene = { side: f === game.player ? 'player' : 'cpu', duration: video.duration };
       return true;

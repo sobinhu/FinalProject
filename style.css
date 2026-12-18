@@ -391,3 +391,67 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; backgr
   font: inherit;
   cursor: pointer;
 }
+
+#pause-toggle {
+  position: absolute;
+  top: 17%;
+  right: 2.2%;
+  width: 4.35cqw;
+  aspect-ratio: 1;
+  padding: .65cqw;
+  border: .2cqw solid #ffc36c;
+  border-radius: 23%;
+  background: #211108df;
+  color: #ffe6af;
+  box-shadow: 0 .2cqw .6cqw #10060088;
+  cursor: pointer;
+}
+#pause-toggle svg { display: block; width: 100%; }
+#pause-toggle:is(:hover,:focus-visible) { color: #2c1308; background: #ffbf57; }
+#pause-menu:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background: radial-gradient(ellipse, #1b0d09ad, #080611eb);
+  color: #fff0cd;
+}
+#pause-title {
+  font-size: 4.4cqw;
+  font-style: italic;
+  letter-spacing: .45cqw;
+  margin: 0 0 2.2cqw;
+  text-shadow: .2cqw .3cqw #b34512, 0 .4cqw 1cqw #150800;
+}
+.pause-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 25cqw);
+  gap: 1.5cqw 2.6cqw;
+}
+.pause-grid button { --accent: #ffd48a; font-size: 2.15cqw; }
+.pause-grid button:nth-child(even) { --accent: #ff883e; }
+.pause-grid button:is(:hover,:focus-visible) { background: #763313; outline-color: white; }
+#video-toggle strong {
+  font-size: .76em;
+  background: #ffca70;
+  color: #321607;
+  padding: .1em .4em;
+  border-radius: .3em;
+}
+#video-toggle[aria-pressed=false] strong { background: #ccc3b9; }
+#pause-note { margin-top: 1.7cqw; font-size: 1.5cqw; }
+#pause-menu .menu-tools { inset: 0; background: #090504ad; }
+#pause-menu .menu-tools > button, #pause-menu .menu-tools:not(:has(section:not([hidden]))) { display: none; }
+#pause-menu .menu-tools > section { inset: 50% auto auto 50%; transform: translate(-50%, -50%); max-height: 51cqw; }
+#video-wait {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: #170d07e6;
+  padding: 1cqw 2cqw;
+  font-size: 2cqw;
+  border-radius: .6cqw;
+}

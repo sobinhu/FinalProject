@@ -53,9 +53,11 @@
         <dt>施放大招</dt><dd><kbd>U</kbd></dd>
       </dl>
       <p>在空中再按一次跳躍鍵即可二段跳。</p>
-      <h3>單人模式限定</h3>
       <dl>
         <dt>暫停／繼續</dt><dd><kbd>P</kbd></dd>
+      </dl>
+      <h3>單人模式限定</h3>
+      <dl>
         <dt>重新開始</dt><dd><kbd>R</kbd></dd>
         <dt>顯示／隱藏電腦目標</dt><dd><kbd>T</kbd></dd>
       </dl>
@@ -92,7 +94,24 @@
       <button type="button" id="back-to-modes">← 返回上一層</button>
     </div>
   </div>
-</section></div></div><div class="footer">
+</section>
+<button id="pause-toggle" type="button" aria-label="暫停遊戲" title="暫停遊戲 (P)" hidden>
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg>
+</button>
+<section id="pause-menu" role="dialog" aria-labelledby="pause-title" hidden>
+  <h2 id="pause-title">遊戲暫停</h2>
+  <div class="pause-grid">
+    <button class="practice-button" id="resume"><span>繼續遊戲</span></button>
+    <button class="practice-button" id="pause-restart"><span>重新開始</span></button>
+    <button class="practice-button" aria-controls="keyboard-panel" aria-expanded="false"><span>操作說明</span></button>
+    <button class="practice-button" aria-controls="volume-panel" aria-expanded="false"><span>音量調整</span></button>
+    <button class="practice-button" id="video-toggle" aria-pressed="true"><span>大招影片 <strong>開</strong></span></button>
+    <button class="practice-button" id="pause-home"><span>返回主畫面</span></button>
+  </div>
+  <div id="pause-note" role="status"></div>
+</section>
+<div id="video-wait" hidden>對手正在播放大招影片</div>
+</div></div><div class="footer">
   <span id="online-seat"></span>
   <label id="target-control" hidden><input id="target-toggle" type="checkbox"> 顯示電腦目標</label>
   <button id="restart">重新開始 ↻</button>

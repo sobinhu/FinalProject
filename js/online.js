@@ -85,7 +85,7 @@ export function setupOnline(returnToMenu) {
     showPage(type === 'create' ? 'host' : 'joining', '正在連線，伺服器首次啟動可能需要一分鐘…');
     current.onopen = () => {
       if (socket === current) current.send(JSON.stringify({
-        type, mode, localEffects: true, waitForImages: true, code: type === 'join' ? code.value.trim() : '', character: game.selectedCharacter
+        type, mode, videosEnabled: game.videosEnabled, localEffects: true, waitForImages: true, code: type === 'join' ? code.value.trim() : '', character: game.selectedCharacter
       }));
     };
     const trails = {};
@@ -144,9 +144,13 @@ export function setupOnline(returnToMenu) {
         if (game.onlineSide === 'cpu' && ['win','lose'].includes(result)) {
           result = result === 'win' ? 'lose' : 'win';
         }
+        // Reassert both movement and release on the first resumed server frame.
+        if (game.state === 'cutscene' && result === 'playing') sendDirection();
         Object.assign(game, { mode: data.mode, mapIndex: data.mapIndex, kills: data.kills,
           ironImpact: data.ironImpact ?? null, koElapsed: data.koElapsed, player: data.player, cpu: data.cpu,
+          restartVote: data.restartVote, pendingResult: data.pendingResult ?? null,
           state: result, cutscene: data.cutscene ?? null, openingRemaining: data.openingRemaining, clock: data.clock, itemSpawns: data.itemSpawns ?? {}, items: data.items ?? [], cutlets: data.cutlets ?? [], soundWaves: data.soundWaves ?? [], shake: data.shake });
+        if (result === 'countdown' && game.particles.length) game.particles = [];
         localEffects = Array.isArray(data.effects);
         if (localEffects) receiveEffects(game, data.effects, trails);
         else game.particles = data.particles ?? [];
@@ -164,6 +168,9 @@ export function setupOnline(returnToMenu) {
   function send(data) {
     if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(data));
   }
+  function sendDirection() {
+    send({ type: 'move', axis: Number(held.has('KeyD')) - Number(held.has('KeyA')) });
+  }
   function release() {
     held.clear();
     send({ type: 'move', axis: 0 });
@@ -177,12 +184,14 @@ export function setupOnline(returnToMenu) {
     openLobby(selectedMode) { mode = selectedMode; code.value = ''; showPage('home'); },
     get localEffects() { return localEffects; },
     get active() { return socket !== null; }, leave, release,
+    pauseAction(type) { send({ type, videosEnabled: game.videosEnabled }); },
     key(code, down) {
       const direction = code === 'KeyA' || code === 'KeyD';
       if (game.state !== 'playing' && !(game.state === 'cutscene' && direction)) return;
       if (direction) {
+        if (held.has(code) === down) return;
         if (down) held.add(code); else held.delete(code);
-        send({ type: 'move', axis: Number(held.has('KeyD')) - Number(held.has('KeyA')) });
+        sendDirection();
       } else if (down) {
         const action = { KeyW: 'jump', Space: 'jump', KeyK: 'kick', KeyU: 'special' }[code];
         if (action) send({ type: 'action', action });
