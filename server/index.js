@@ -4,7 +4,7 @@ import { WebSocketServer, WebSocket } from 'ws';
 import { characters, cutsceneTiming } from '../js/characters.js';
 import { createMatch, moveFighter, updateMatch } from '../js/match.js';
 import { jump } from '../js/player.js';
-import { attack, finishCutscene } from '../js/combat.js';
+import { isHitStopped, attack, finishCutscene } from '../js/combat.js';
 
 const http = createServer((_req, res) => res.end('NEON CLASH online'));
 const sockets = new WebSocketServer({ server: http, maxPayload: 1024 });
@@ -20,6 +20,7 @@ function broadcast(room) {
   if (room.match.pendingResult) data.pendingResult = room.match.pendingResult;
   if (room.restartVote) data.restartVote = room.restartVote;
   // Drain once per broadcast, including hits between consecutive snapshots.
+  if (room.match.stickImpacts.length) data.stickImpacts = room.match.stickImpacts;
   if (room.match.ironImpact) data.ironImpact = room.match.ironImpact;
   if (effectQueue) data.effects = effectQueue.splice(0);
   else data.particles = particles;
@@ -130,7 +131,7 @@ function handle(client, msg) {
     // A quick tap can arrive together with its release between simulation ticks.
     if (msg.axis) client.pendingAxis = msg.axis;
   }
-  if (msg.type === 'action' && !(match.ironImpact?.age < 0)) {
+  if (msg.type === 'action' && !isHitStopped(match)) {
     if (msg.action === 'jump') jump(fighter);
     if (msg.action === 'kick' || msg.action === 'special') attack(match, fighter, msg.action);
     if (match.cutscene) {

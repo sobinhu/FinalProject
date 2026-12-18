@@ -26,10 +26,13 @@ const cardTitles = {
 function fighterCard(id) {
   const { name: fighterName, stats } = characters[id];
   const folder = id === 'stickman' ? id : fighterName;
+  const { reach, finisherReach, hitFrames, finisherDamage } = moveData('special', id);
   const specialReach = characters[id].specialEffect === 'dodge'
-    ? '自身（無攻擊）' : `${moveData('special', id).reach} px`;
-  const hits = id === 'guanzhang' ? moveData('special', id).hitFrames.length : 1;
-  const damage = hits > 1 ? `${stats.specialDamage} × ${hits}` : String(stats.specialDamage);
+    ? '自身（無攻擊）' : finisherReach ? `前兩段 ${reach} px，最後一段 ${finisherReach} px` : `${reach} px`;
+  const hits = hitFrames?.length ?? 1;
+  const totalDamage = stats.specialDamage * (hits - 1) + (finisherDamage ?? stats.specialDamage);
+  const damage = finisherDamage != null ? `${stats.specialDamage}×${hits - 1}+${finisherDamage}`
+    : hits > 1 ? `${stats.specialDamage} × ${hits}` : String(stats.specialDamage);
   const card = document.createElement('article');
   card.className = 'fighter-card ' + id;
   card.setAttribute('role', 'img');
@@ -100,7 +103,7 @@ function fighterCard(id) {
   const rows = [
     [stats.attack, 15, stats.attack],
     [stats.defense, 15, stats.defense],
-    [stats.specialDamage * hits, 35, damage]
+    [totalDamage, 35, damage]
   ];
   rows.forEach(([amount, scale, label], i) => {
     const row = document.createElement('div');

@@ -1,6 +1,6 @@
 import { syncBattleAudio } from './battle-audio.js';
 import { syncCutscene } from './cutscene.js';
-import { updateCutlets } from './combat.js';
+import { isHitStopped, updateCutlets } from './combat.js';
 import { advanceParticles } from './hit-effects.js';
 import { releaseIntroArt } from './versus.js';
 import { loadBattleImages, preloadSoloMatch, cancelBattleImages } from './battle-images.js';
@@ -142,7 +142,7 @@ export function loop(t){
     advanceParticles(game, dt);
     game.shake = Math.max(0, game.shake - 30 * dt);
   } else if (online.active) {
-    if (online.localEffects && game.state === 'playing' && !(game.ironImpact?.age < 0)) advanceParticles(game, dt);
+    if (online.localEffects && game.state === 'playing' && !isHitStopped(game)) advanceParticles(game, dt);
   } else updateMatch(game, dt, (p, c, step) => {
     moveFighter(p, Number(game.keys.has('KeyD')) - Number(game.keys.has('KeyA')));
     updateEnemyAI(game, step);

@@ -20,8 +20,9 @@ const chaoRoot = './assets/images/characters/超哥';
 
 export const characters = {
   stickman: {
-    specialMoveScale: 0.8,
-    name: '火柴人', menuBackground: './assets/images/characters/stickman/stickman_背景.png', stats: { ...defaultStats } },
+    specialMoveScale: 1,
+    specialEffect: 'stickmanCombo', specialAnchorX: 200 / 480,
+    name: '火柴人', menuBackground: './assets/images/characters/stickman/stickman_背景.png', stats: { ...defaultStats, specialDamage: 11 } },
   niulai: {
     specialMoveScale: 0.6,
     specialVideo: { title: '媽媽', src: './assets/videos/牛來大招影片.mp4', duration: 3.901, framing: 'inset' },
@@ -36,7 +37,7 @@ export const characters = {
   naiwa: {
     specialMoveScale: 0.5,
     specialVideo: { title: '超音波咆哮', style: 'burst', timing: { enter: 900, exit: 440 }, src: './assets/videos/奶蛙大招影片.mp4', duration: 4.668 },
-    name: '奶蛙', menuBackground: './assets/images/characters/奶蛙/奶蛙背景.png', ...niulaiStyle, stats: { ...defaultStats, attack: 12, defense: 7, specialDamage: 35 }, specialEffect: 'soundWave', specialReach: 219.5
+    name: '奶蛙', menuBackground: './assets/images/characters/奶蛙/奶蛙背景.png', ...niulaiStyle, stats: { ...defaultStats, attack: 12, defense: 7, specialDamage: 40 }, specialEffect: 'soundWave', specialReach: 300
   },
   shanshenbu: {
     specialMoveScale: 0,
@@ -109,7 +110,12 @@ export const spritePaths={
     kick: maKickFrames.map(i => maRoot + '/馬保國_atk' + i + '.png'),
     special: [1, 2, 3, 4, 5, 6].map(i => maRoot + '/馬保國大招/馬保國_大招' + i + '.png')
   },
-  stickman:{idle:'./assets/images/characters/stickman/stickman_idle_01.png',jump:'./assets/images/characters/stickman/stickman_jump_01.png',kick:'./assets/images/characters/stickman/stickman_kick_01.png'},
+  stickman:{
+    idle:'./assets/images/characters/stickman/stickman_idle_01.png',
+    jump:'./assets/images/characters/stickman/stickman_jump_01.png',
+    kick:'./assets/images/characters/stickman/stickman_kick_01.png',
+    special: [1, 2, 3, 4, 5, 6, 7].map(i => './assets/images/characters/stickman/stickman_ult_0' + i + '.png')
+  },
   naiwa:{
     idle:'./assets/images/characters/奶蛙/sprites/idle.png',
     jump:'./assets/images/characters/奶蛙/sprites/jump.png',

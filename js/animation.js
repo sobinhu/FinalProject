@@ -1,3 +1,4 @@
+import { drawComboBackdrop, drawComboWind, drawComboImpact, flashCombo } from './stickman-fx.js';
 import { drawResults } from './results.js';
 import { drawVersus } from './versus.js';
 import { countdownSeconds, introSeconds } from './match.js';
@@ -12,7 +13,7 @@ import { drawJumpLock } from './jump-lock.js';
 import { drawLightningWhip, drawParalysis } from './lightning-whip.js';
 import { drawIronFist, drawIronImpact, flashIronImpact } from './iron-fist.js';
 import { drawNiulaiSpecial } from './niulai-effects.js';
-import { actionFrame, comboCount, isEvading, moveData, pixelationDuration, soundWaveRadius } from './combat.js';
+import { isHitStopped, actionFrame, comboCount, isEvading, moveData, pixelationDuration, soundWaveRadius } from './combat.js';
 import { characters } from './characters.js';
 
 function drawSoundWaves(c) {
@@ -368,9 +369,12 @@ export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(
       c.shadowColor = '#76fff3';
       c.shadowBlur = 9 * strength;
     }
-    c.drawImage(sprite, -width / 2, 5 - height, width, height);
+    const anchorX = specialPose ? character?.specialAnchorX ?? 0.5 : 0.5;
+    c.drawImage(sprite, -width * anchorX, 5 - height, width, height);
     c.restore();
-    if (!f.ghost && specialPose && character?.specialEffect === 'niulai') {
+    if (!f.ghost && specialPose && character?.specialEffect === 'stickmanCombo') {
+      drawComboWind(c, frame, f);
+    } else if (!f.ghost && specialPose && character?.specialEffect === 'niulai') {
       drawNiulaiSpecial(c, frame, elapsed, f.actionDuration, specialMove, character.chargeCenter);
     } else if (!f.ghost && specialPose && character?.specialEffect === 'ironFist') {
       drawIronFist(c, frame, elapsed / f.actionDuration, width, height);
@@ -603,7 +607,7 @@ export function cutsceneFocus(f) {
 
 export function draw(dt, resultsProgress = 0) {
   const c = game.ctx;
-  const frozen = game.ironImpact?.age < 0;
+  const frozen = isHitStopped(game);
   if (!frozen) updateCamera(camera, game, dt);
   c.clearRect(0, 0, game.W, game.H);
   if (!game.player || !game.cpu) return;
@@ -613,16 +617,28 @@ export function draw(dt, resultsProgress = 0) {
   }
   c.save();
   c.translate(game.W / 2, game.H / 2);
-  c.scale(camera.zoom, camera.zoom);
+  const finisher = game.stickImpacts.findLast(hit => hit.strike === 3);
+  const zoom = finisher ? 1 + 0.08 * Math.max(0, 1 - Math.max(0, finisher.age) / 0.32) ** 2 : 1;
+  c.scale(camera.zoom * zoom, camera.zoom * zoom);
   c.translate(-camera.x, -camera.y);
   drawArena(c);
+  if (finisher?.age < 0) {
+    c.save();
+    c.fillStyle = '#fff';
+    c.globalAlpha = Math.min(0.91, -finisher.age * 14);
+    c.fillRect(camera.x - 750, camera.y - 420, 1500, 840);
+    c.restore();
+  }
+  drawComboBackdrop(c, game, camera, drawF);
   if (!frozen) c.translate((Math.random() - .5) * game.shake, (Math.random() - .5) * game.shake);
   drawItems(c);
   for (const p of game.particles) if (p.ghost) drawF(p);
   drawF(game.player);drawF(game.cpu);drawCutlets(c);drawSoundWaves(c);drawEnemyGoal(c);drawHitParticles(c, game.particles);
+  for (const impact of game.stickImpacts) drawComboImpact(c, impact, game[impact.side]);
   if (game.ironImpact) drawIronImpact(c, game.ironImpact, game[game.ironImpact.side], camera);
   c.restore();
-  if (frozen) flashIronImpact(c, game.W, game.H);
+  if (finisher?.age < 0) flashCombo(c, game.W, game.H, finisher.age);
+  if (game.ironImpact?.age < 0) flashIronImpact(c, game.W, game.H);
   const now = performance.now();
   drawFighterHud(c, game.player, now);
   drawFighterHud(c, game.cpu, now, true);

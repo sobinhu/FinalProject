@@ -156,7 +156,7 @@ export function setupOnline(returnToMenu) {
         // Reassert both movement and release on the first resumed server frame.
         if (game.state === 'cutscene' && result === 'playing') sendDirection();
         Object.assign(game, { mode: data.mode, mapIndex: data.mapIndex, kills: data.kills,
-          ironImpact: data.ironImpact ?? null, koElapsed: data.koElapsed, player: data.player, cpu: data.cpu,
+          stickImpacts: data.stickImpacts ?? [], ironImpact: data.ironImpact ?? null, koElapsed: data.koElapsed, player: data.player, cpu: data.cpu,
           restartVote: data.restartVote, pendingResult: data.pendingResult ?? null,
           state: result, cutscene: data.cutscene ?? null, openingRemaining: data.openingRemaining, clock: data.clock, itemSpawns: data.itemSpawns ?? {}, items: data.items ?? [], cutlets: data.cutlets ?? [], soundWaves: data.soundWaves ?? [], shake: data.shake });
         network.show(result === 'playing' && !game.pendingResult);

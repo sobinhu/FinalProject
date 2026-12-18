@@ -1,5 +1,5 @@
 import { game } from './state.js';
-import { attack } from './combat.js';
+import { isHitStopped, attack } from './combat.js';
 
 import { jump } from './player.js';
 
@@ -34,7 +34,7 @@ export function setupInput(reset, online, togglePause) {
       return;
     }
     if (game.state === 'countdown' && e.code !== 'KeyR') return;
-    if (game.ironImpact?.age < 0 && ['Space','KeyW','KeyK','KeyU'].includes(e.code)) return;
+    if (isHitStopped(game) && ['Space','KeyW','KeyK','KeyU'].includes(e.code)) return;
     game.keys.add(e.code);
     if((e.code==='Space' || e.code==='KeyW') && game.state==='playing' && !game.pendingResult && game.player) jump(game.player);
     if(e.code==='KeyR')reset();

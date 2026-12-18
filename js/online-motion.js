@@ -1,3 +1,4 @@
+import { isHitStopped } from './combat.js';
 import { fighterGap, moveFighter } from './match.js';
 import { dampHorizontal } from './player.js';
 
@@ -47,7 +48,7 @@ export function createMotion() {
     }
     pending = pending.filter(input => input.seq > frame.moveAck);
     if (f.hp <= 0 || f.falling || f.hitStun > 0 || f.action === 'down' ||
-        game.ironImpact?.age < 0 || (f.actionTime > 0 && (f.action !== 'special' || f.comboWhip))) {
+        isHitStopped(game) || (f.actionTime > 0 && (f.action !== 'special' || f.comboWhip))) {
       predicted = null;
       offset = 0;
       return;

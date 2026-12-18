@@ -2,6 +2,10 @@ import { impactEffects, knockoutBurst } from './hit-effects.js';
 import { characters } from './characters.js';
 
 
+export function isHitStopped(game) {
+  return game.ironImpact?.age < 0 || !!game.stickImpacts?.some(hit => hit.age < 0);
+}
+
 export const pixelationDuration = 4;
 const weakenedAttackScale = 0.6;
 const potHalfWidth = 39;
@@ -20,7 +24,15 @@ for (const [index, image] of sequence.entries()) {
   frameStarts.push(strikeDuration);
   strikeDuration += frameTime;
 }
+const stickmanCombo = {
+  ...MOVES.special,
+  reach: 190, finisherReach: 240, finisherDamage: 15,
+  sequence: [1, 2, 3, 4, 5, 6, 7],
+  frameIndex(fighter) { return actionFrame(fighter, this.sequence.length); },
+  hitFrames: [1, 4, 6] // Zero-based: straight punch, uppercut, side kick.
+};
 const tripleStrike = {
+  knockdownDuration: 1.3,
   ...MOVES.special, sequence, duration: strikeDuration, cooldown: Math.max(MOVES.special.cooldown, strikeDuration),
   frameIndex(fighter) {
     const elapsed = fighter.actionDuration - fighter.actionTime;
@@ -39,6 +51,7 @@ export function moveData(type, characterId) {
   if (type === 'special' && characters[characterId]?.specialEffect === 'dodge') return dodgeMove;
   const move = MOVES[type];
   const character = characters[characterId];
+  if (type === 'special' && character?.specialEffect === 'stickmanCombo') return stickmanCombo;
   if (type === 'special' && character?.specialEffect === 'tripleStrike') return { ...tripleStrike, reach: character.specialReach };
   if (type === 'kick' && character?.kickReach != null) return { ...move, reach: character.kickReach };
   if (type === 'special' && character?.specialEffect === 'roar') {
@@ -173,14 +186,15 @@ export function hit(game,a,b) {
     return;
   }
   const distance=(b.x-a.x)*a.face;
-  if(isEvading(b)||distance<0||distance>move.reach||Math.abs(a.y-b.y)>90){
+  const reach = a.attackDone ? move.finisherReach ?? move.reach : move.reach;
+  if(isEvading(b)||distance<0||distance>reach||Math.abs(a.y-b.y)>90){
     a.normalHitStreak = 0;
     return;
   }
   if (move.hitFrames) a.strikeHits++;
   applyHit(game, a, b, a.action, a.face, 1, a.attackDone);
-  if (move.hitFrames && a.strikeHits === move.hitFrames.length && b.hp > 0) {
-    knockDown(b, 1.3);
+  if (move.knockdownDuration && a.strikeHits === move.hitFrames.length && b.hp > 0) {
+    knockDown(b, move.knockdownDuration);
   }
 }
 
@@ -195,13 +209,15 @@ function applyHit(game, a, b, action, face, damageScale = 1, knockback = true) {
   if (game.pendingResult || a.hp <= 0 || b.hp <= 0) return;
   const move = MOVES[action];
   const attackPower = a.stats.attack * (a.pixelationTime > 0 ? weakenedAttackScale : 1);
-  const baseDamage = action === 'special' ? a.stats.specialDamage : attackPower;
+  const special = action === 'special' ? moveData(action, a.characterId) : null;
+  const finisher = a.attackDone ? special?.finisherDamage : undefined;
+  const baseDamage = finisher ?? (special ? a.stats.specialDamage : attackPower);
   const damage = Math.max(1, Math.round(baseDamage * damageScale) - b.stats.defense);
   if (action === 'special' && a.characterId === 'niulai') b.pixelationTime = pixelationDuration;
   const stats = a.matchStats;
   stats.damage += Math.min(b.hp, damage);
   // Projectiles already resolve once per volley. Count a multi-strike move only once too.
-  if (!moveData(action, a.characterId).hitFrames || a.strikeHits === 1) stats.hits++;
+  if (!special?.hitFrames || a.strikeHits === 1) stats.hits++;
   b.hp = Math.max(0, b.hp - damage);
   a.combo = comboCount(a) + 1;
   stats.bestCombo = Math.max(stats.bestCombo, a.combo);
@@ -254,8 +270,18 @@ function applyHit(game, a, b, action, face, damageScale = 1, knockback = true) {
     game.ironImpact = { age: -0.08, x: b.x - face * b.w / 2, y: b.y - 124,
       face, side: b === game.player ? 'player' : 'cpu' };
   }
-  game.shake=action==='special'?12:7;
-  impactEffects(game, { ...a, face }, b, MOVES.kick.knockback * (game.mode === 'knockout' ? knockoutMultiplier : 1));
+  if (special === stickmanCombo) {
+    const strike = a.nextStrike;
+    game.stickImpacts.push({
+      strike, age: strike === 3 ? -0.1 : 0, face,
+      x: b.x - face * b.w / 2, y: b.y - (strike === 2 ? 114 : 92),
+      side: b === game.player ? 'player' : 'cpu'
+    });
+    game.shake = Math.max(game.shake, [0, 4, 8, 17][strike]);
+  } else {
+    game.shake = action === 'special' ? 12 : 7;
+    impactEffects(game, { ...a, face }, b, MOVES.kick.knockback * (game.mode === 'knockout' ? knockoutMultiplier : 1));
+  }
   if (b.hp <= 0) {
     knockDown(b);
     if (game.mode !== 'knockout') {

@@ -19,7 +19,7 @@ export function randomMapIndex(mode) {
 export function createMatch(mode, playerCharacter, opponentCharacter = randomCpuCharacter(), mapIndex = randomMapIndex(mode)) {
   const game = {
     mapIndex,
-    ironImpact: null, cutscene: null, W: 960, H: 540, GROUND: 447, mode, koElapsed: null, kills: {player: 0, cpu: 0},
+    ironImpact: null, stickImpacts: [], cutscene: null, W: 960, H: 540, GROUND: 447, mode, koElapsed: null, kills: {player: 0, cpu: 0},
     cutlets: [], soundWaves: [], items: [], itemSpawns: {}, itemTimers: { ...itemIntervals },
     clock: 90, state: 'countdown', fightAt: performance.now() + openingSeconds * 1000, openingRemaining: openingSeconds, pendingResult: null, aiTimer: 0, shake: 0, particles: []
   };
@@ -58,13 +58,21 @@ export function updateMatch(game, dt, controlFighters){
     }
   }
   if(game.state!=='playing')return;
+  // Overlapping impacts share one pause. Resume physics only for the unused time.
+  const step = dt;
   if (game.ironImpact) {
-    const impact = game.ironImpact;
-    impact.age += dt;
-    if (impact.age < 0) return;
-    dt = Math.min(dt, impact.age);
-    if (impact.age >= 0.65) game.ironImpact = null;
+    game.ironImpact.age += step;
+    dt = Math.min(dt, game.ironImpact.age);
+    if (game.ironImpact.age >= 0.65) game.ironImpact = null;
   }
+  for (let i = game.stickImpacts.length - 1; i >= 0; i--) {
+    const impact = game.stickImpacts[i];
+    impact.age += step;
+    if (Math.abs(impact.age) < 1e-9) impact.age = 0;
+    dt = Math.min(dt, impact.age);
+    if (impact.age >= (impact.strike === 3 ? 0.65 : 0.28)) game.stickImpacts.splice(i, 1);
+  }
+  if (dt <= 1e-9) return;
   game.clock=Math.max(0,game.clock-dt);
   if(game.clock===0&&!game.pendingResult){
     const killLead = game.mode === 'knockout' ? game.kills.player - game.kills.cpu : 0;
