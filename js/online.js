@@ -145,7 +145,7 @@ export function setupOnline(returnToMenu) {
           result = result === 'win' ? 'lose' : 'win';
         }
         Object.assign(game, { mode: data.mode, mapIndex: data.mapIndex, kills: data.kills,
-          koElapsed: data.koElapsed, player: data.player, cpu: data.cpu,
+          ironImpact: data.ironImpact ?? null, koElapsed: data.koElapsed, player: data.player, cpu: data.cpu,
           state: result, cutscene: data.cutscene ?? null, openingRemaining: data.openingRemaining, clock: data.clock, itemSpawns: data.itemSpawns ?? {}, items: data.items ?? [], cutlets: data.cutlets ?? [], soundWaves: data.soundWaves ?? [], shake: data.shake });
         localEffects = Array.isArray(data.effects);
         if (localEffects) receiveEffects(game, data.effects, trails);

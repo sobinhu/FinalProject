@@ -18,6 +18,7 @@ function broadcast(room) {
   const { mode, mapIndex, kills, koElapsed } = room.match;
   const data = { mode, mapIndex, kills, koElapsed, type: 'frame', cutscene: room.match.cutscene, player, cpu, clock, state, openingRemaining, shake, itemSpawns, items, cutlets, soundWaves, now: performance.now() };
   // Drain once per broadcast, including hits between consecutive snapshots.
+  if (room.match.ironImpact) data.ironImpact = room.match.ironImpact;
   if (effectQueue) data.effects = effectQueue.splice(0);
   else data.particles = particles;
   for (const client of room.clients) send(client, data);
@@ -89,7 +90,7 @@ function handle(client, msg) {
     // A quick tap can arrive together with its release between simulation ticks.
     if (msg.axis) client.pendingAxis = msg.axis;
   }
-  if (msg.type === 'action') {
+  if (msg.type === 'action' && !(match.ironImpact?.age < 0)) {
     if (msg.action === 'jump') jump(fighter);
     if (msg.action === 'kick' || msg.action === 'special') attack(match, fighter, msg.action);
     if (match.cutscene) {

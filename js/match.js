@@ -19,7 +19,7 @@ export function randomMapIndex(mode) {
 export function createMatch(mode, playerCharacter, opponentCharacter = randomCpuCharacter(), mapIndex = randomMapIndex(mode)) {
   const game = {
     mapIndex,
-    cutscene: null, W: 960, H: 540, GROUND: 447, mode, koElapsed: null, kills: {player: 0, cpu: 0},
+    ironImpact: null, cutscene: null, W: 960, H: 540, GROUND: 447, mode, koElapsed: null, kills: {player: 0, cpu: 0},
     cutlets: [], soundWaves: [], items: [], itemSpawns: {}, itemTimers: { ...itemIntervals },
     clock: 90, state: 'countdown', fightAt: performance.now() + openingSeconds * 1000, openingRemaining: openingSeconds, pendingResult: null, aiTimer: 0, shake: 0, particles: []
   };
@@ -51,6 +51,13 @@ export function updateMatch(game, dt, controlFighters){
     }
   }
   if(game.state!=='playing')return;
+  if (game.ironImpact) {
+    const impact = game.ironImpact;
+    impact.age += dt;
+    if (impact.age < 0) return;
+    dt = Math.min(dt, impact.age);
+    if (impact.age >= 0.65) game.ironImpact = null;
+  }
   game.clock=Math.max(0,game.clock-dt);
   if(game.clock===0&&!game.pendingResult){
     const killLead = game.mode === 'knockout' ? game.kills.player - game.kills.cpu : 0;

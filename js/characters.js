@@ -31,7 +31,7 @@ export const characters = {
     specialMoveScale: 0.65,
     specialVideo: { title: '館長的反擊', src: './assets/videos/館長大招影片.mp4', duration: 3.321, framing: 'portrait' },
     name: '館長', menuBackground: './assets/images/characters/館長/館長_背景.jpg',
-    stats: { ...defaultStats, attack: 11, defense: 8, specialDamage: 10 }, specialEffect: 'tripleStrike', specialReach: 250
+    stats: { ...defaultStats, attack: 11, defense: 8, specialDamage: 12 }, specialEffect: 'tripleStrike', specialReach: 250
   },
   naiwa: {
     specialMoveScale: 0.5,
@@ -53,7 +53,7 @@ export const characters = {
   chaoge: {
     specialMoveScale: 0.8,
     specialVideo: { title: '超派鐵拳', src: './assets/videos/超哥大招影片.mp4', sound: './assets/sounds/超哥大招音效.mp3', duration: 2.867, square: true },
-    name: '超哥', menuBackground: chaoRoot + '/超哥背景.png', ...niulaiStyle, stats: { ...defaultStats, attack: 9, defense: 5 },
+    name: '超哥', menuBackground: chaoRoot + '/超哥背景.png', size: niulaiStyle.size, specialEffect: 'ironFist', specialReach: 250, stats: { ...defaultStats, attack: 9, defense: 5 },
     sourceHeight: 1536, animateKick: true, throwsCutlet: true, kickReach: throwReach
   },
   nikexing: {

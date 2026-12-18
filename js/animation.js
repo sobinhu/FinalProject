@@ -10,6 +10,7 @@ import { game } from './state.js';
 import { drawJumpLock } from './jump-lock.js';
 
 import { drawLightningWhip, drawParalysis } from './lightning-whip.js';
+import { drawIronFist, drawIronImpact, flashIronImpact } from './iron-fist.js';
 import { drawNiulaiSpecial } from './niulai-effects.js';
 import { actionFrame, comboCount, isEvading, moveData, pixelationDuration, soundWaveRadius } from './combat.js';
 import { characters } from './characters.js';
@@ -371,6 +372,8 @@ export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(
     c.restore();
     if (!f.ghost && specialPose && character?.specialEffect === 'niulai') {
       drawNiulaiSpecial(c, frame, elapsed, f.actionDuration, specialMove, character.chargeCenter);
+    } else if (!f.ghost && specialPose && character?.specialEffect === 'ironFist') {
+      drawIronFist(c, frame, elapsed / f.actionDuration, width, height);
     } else if (!f.ghost && specialPose && character?.specialEffect === 'lightningWhip') {
       drawLightningWhip(c, frame, elapsed, specialMove);
     }
@@ -600,7 +603,8 @@ export function cutsceneFocus(f) {
 
 export function draw(dt, resultsProgress = 0) {
   const c = game.ctx;
-  updateCamera(camera, game, dt);
+  const frozen = game.ironImpact?.age < 0;
+  if (!frozen) updateCamera(camera, game, dt);
   c.clearRect(0, 0, game.W, game.H);
   if (!game.player || !game.cpu) return;
   if (resultsProgress === 1) {
@@ -612,11 +616,13 @@ export function draw(dt, resultsProgress = 0) {
   c.scale(camera.zoom, camera.zoom);
   c.translate(-camera.x, -camera.y);
   drawArena(c);
-  c.translate((Math.random() - .5) * game.shake, (Math.random() - .5) * game.shake);
+  if (!frozen) c.translate((Math.random() - .5) * game.shake, (Math.random() - .5) * game.shake);
   drawItems(c);
   for (const p of game.particles) if (p.ghost) drawF(p);
   drawF(game.player);drawF(game.cpu);drawCutlets(c);drawSoundWaves(c);drawEnemyGoal(c);drawHitParticles(c, game.particles);
+  if (game.ironImpact) drawIronImpact(c, game.ironImpact, game[game.ironImpact.side], camera);
   c.restore();
+  if (frozen) flashIronImpact(c, game.W, game.H);
   const now = performance.now();
   drawFighterHud(c, game.player, now);
   drawFighterHud(c, game.cpu, now, true);
