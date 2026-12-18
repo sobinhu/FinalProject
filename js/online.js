@@ -1,3 +1,4 @@
+import { receiveEffects } from './hit-effects.js';
 import { characters, spritePaths } from './characters.js';
 import { loadBattleImages, cancelBattleImages } from './battle-images.js';
 import { game } from './state.js';
@@ -18,6 +19,7 @@ export function setupOnline(returnToMenu) {
   let socket = null;
   let pendingImages;
   let finished = false;
+  let localEffects = false;
   const seatLabel = document.getElementById('online-seat');
 
   function leave() {
@@ -61,6 +63,7 @@ export function setupOnline(returnToMenu) {
   function disconnect() {
     const previous = socket;
     socket = null;
+    localEffects = false;
     previous?.close();
     if (pendingImages) cancelBattleImages(pendingImages);
     pendingImages = null;
@@ -82,9 +85,10 @@ export function setupOnline(returnToMenu) {
     showPage(type === 'create' ? 'host' : 'joining', '正在連線，伺服器首次啟動可能需要一分鐘…');
     current.onopen = () => {
       if (socket === current) current.send(JSON.stringify({
-        type, mode, waitForImages: true, code: type === 'join' ? code.value.trim() : '', character: game.selectedCharacter
+        type, mode, localEffects: true, waitForImages: true, code: type === 'join' ? code.value.trim() : '', character: game.selectedCharacter
       }));
     };
+    const trails = {};
     let preparing = false;
     current.onmessage = async event => {
       if (socket !== current) return;
@@ -142,7 +146,10 @@ export function setupOnline(returnToMenu) {
         }
         Object.assign(game, { mode: data.mode, mapIndex: data.mapIndex, kills: data.kills,
           koElapsed: data.koElapsed, player: data.player, cpu: data.cpu,
-          state: result, cutscene: data.cutscene ?? null, openingRemaining: data.openingRemaining, clock: data.clock, itemSpawns: data.itemSpawns ?? {}, items: data.items ?? [], cutlets: data.cutlets ?? [], soundWaves: data.soundWaves ?? [], particles: data.particles, shake: data.shake });
+          state: result, cutscene: data.cutscene ?? null, openingRemaining: data.openingRemaining, clock: data.clock, itemSpawns: data.itemSpawns ?? {}, items: data.items ?? [], cutlets: data.cutlets ?? [], soundWaves: data.soundWaves ?? [], shake: data.shake });
+        localEffects = Array.isArray(data.effects);
+        if (localEffects) receiveEffects(game, data.effects, trails);
+        else game.particles = data.particles ?? [];
         finished = ['win', 'lose', 'draw'].includes(result);
       }
     };
@@ -168,6 +175,7 @@ export function setupOnline(returnToMenu) {
   lobby.oncancel = event => { event.preventDefault(); goBack(); };
   return {
     openLobby(selectedMode) { mode = selectedMode; code.value = ''; showPage('home'); },
+    get localEffects() { return localEffects; },
     get active() { return socket !== null; }, leave, release,
     key(code, down) {
       if (game.state !== 'playing' && !(game.state === 'cutscene' && !down)) return;

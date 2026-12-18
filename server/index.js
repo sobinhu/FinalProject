@@ -14,9 +14,12 @@ const send = (client, data) => {
 };
 
 function broadcast(room) {
-  const { player, cpu, clock, state, openingRemaining, shake, itemSpawns, items, cutlets, soundWaves, particles } = room.match;
+  const { player, cpu, clock, state, openingRemaining, shake, itemSpawns, items, cutlets, soundWaves, particles, effectQueue } = room.match;
   const { mode, mapIndex, kills, koElapsed } = room.match;
-  const data = { mode, mapIndex, kills, koElapsed, type: 'frame', cutscene: room.match.cutscene, player, cpu, clock, state, openingRemaining, shake, itemSpawns, items, cutlets, soundWaves, particles, now: performance.now() };
+  const data = { mode, mapIndex, kills, koElapsed, type: 'frame', cutscene: room.match.cutscene, player, cpu, clock, state, openingRemaining, shake, itemSpawns, items, cutlets, soundWaves, now: performance.now() };
+  // Drain once per broadcast, including hits between consecutive snapshots.
+  if (effectQueue) data.effects = effectQueue.splice(0);
+  else data.particles = particles;
   for (const client of room.clients) send(client, data);
 }
 
@@ -26,6 +29,7 @@ function handle(client, msg) {
   if (!room) {
     if (!['create', 'join'].includes(msg.type)) return;
     const mode = msg.mode === 'knockout' ? 'knockout' : 'practice';
+    client.localEffects = msg.localEffects === true;
     client.waitForImages = msg.waitForImages === true;
     client.character = Object.hasOwn(characters, msg.character) ? msg.character : 'stickman';
     if (msg.type === 'create') {
@@ -52,6 +56,7 @@ function handle(client, msg) {
     client.room = target;
     send(client, { type: 'seat', code: target.code, side: client.side });
     target.match = createMatch(target.mode, target.clients[0].character, client.character);
+    if (target.clients.every(peer => peer.localEffects)) target.match.effectQueue = [];
     // Older clients still expect frames immediately after joining.
     if (target.clients.every(peer => peer.waitForImages)) {
       target.waiting = true;

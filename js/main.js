@@ -141,7 +141,9 @@ export function loop(t){
     updateCutlets(game, dt);
     advanceParticles(game, dt);
     game.shake = Math.max(0, game.shake - 30 * dt);
-  } else if (!online.active) updateMatch(game, dt, (p, c, step) => {
+  } else if (online.active) {
+    if (online.localEffects && game.state === 'playing') advanceParticles(game, dt);
+  } else updateMatch(game, dt, (p, c, step) => {
     moveFighter(p, Number(game.keys.has('KeyD')) - Number(game.keys.has('KeyA')));
     updateEnemyAI(game, step);
   });
