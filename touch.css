@@ -27,6 +27,8 @@
   touch-action: manipulation;
 }
 .touch canvas, .touch .picker-window, #touch-pad button { touch-action: none; }
+/* The letterbox margins and safe-area padding are outside the canvas. */
+.touch:has(> #touch-pad:not([hidden])) .panel { touch-action: none; }
 .touch .mode-options { inset: auto 20% 4%; }
 .touch .mode-page button, .touch .pause-grid button {
   min-height: 46px;
