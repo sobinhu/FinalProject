@@ -364,7 +364,7 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; backgr
   color: #ffbf57;
 }
 
-#return-to-menu { left: 50%; top: 62%; padding: 13px 23px; font-size: 16px; }
+#return-to-menu { transform: translateX(-50%); left: 50%; top: 62%; padding: 13px 23px; font-size: 16px; }
 #return-to-menu.result-button {
   left: 55%;
   top: 89%;

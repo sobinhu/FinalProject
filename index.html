@@ -1,10 +1,11 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>拳上 — 2D 格鬥競技場</title>
 <link rel="stylesheet" href="./style.css">
 <link rel="stylesheet" href="./character-picker.css">
+<link rel="stylesheet" href="./touch.css">
 </head>
 <body>
 <div class="wrap"><div class="panel"><div class="stage-space"><div class="game-stage"><canvas id="game" width="960" height="540" tabindex="0" aria-label="2D 格鬥遊戲"></canvas><section id="main-menu" class="main-menu" aria-label="拳上">
@@ -15,6 +16,7 @@
     <div class="picker-window"><div class="picker-track"></div></div>
     <button type="button" id="next-fighter" aria-label="下一位角色">→</button>
   </div>
+  <aside class="touch-stats" aria-hidden="true"></aside>
   <div class="picker-footer">
     <span class="picker-position" aria-live="polite" aria-atomic="true"></span>
     <button id="confirm-fighter" class="picker-confirm">確認選擇</button>
@@ -28,7 +30,7 @@
   </div>
   <form id="room-form" hidden>
     <label for="room-code">請輸入六位數房號</label>
-    <input id="room-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required>
+    <input id="room-code" inputmode="numeric" enterkeyhint="go" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required>
     <button type="submit" class="practice-button"><span>確認加入</span></button>
   </form>
   <div id="room-number" hidden>房號<strong aria-live="polite"></strong></div>
@@ -45,6 +47,16 @@
     </button>
     <section id="keyboard-panel" aria-label="按鍵說明" hidden>
       <div class="tool-heading">按鍵說明<button type="button" aria-label="關閉按鍵說明">×</button></div>
+      <div class="touch-guide">
+        <dl>
+          <dt>移動</dt><dd>按住 ◀ 或 ▶，可滑動換向</dd>
+          <dt>跳躍</dt><dd>點「跳」，空中再點可二段跳</dd>
+          <dt>普通攻擊</dt><dd>點「攻」</dd>
+          <dt>施放大招</dt><dd>集滿一格能量後點「大」</dd>
+        </dl>
+        <p>左手移動時，右手可以同時跳躍或攻擊。點右上角暫停可重新開始或返回主畫面。</p>
+      </div>
+      <div class="keyboard-guide">
       <dl>
         <dt>向左移動</dt><dd><kbd>A</kbd></dd>
         <dt>向右移動</dt><dd><kbd>D</kbd></dd>
@@ -61,6 +73,7 @@
         <dt>重新開始</dt><dd><kbd>R</kbd></dd>
         <dt>顯示／隱藏電腦目標</dt><dd><kbd>T</kbd></dd>
       </dl>
+      </div>
     </section>
     <button type="button" id="volume-toggle" aria-label="音量設定" aria-controls="volume-panel" aria-expanded="false">
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
@@ -122,6 +135,23 @@
   <label id="target-control" hidden><input id="target-toggle" type="checkbox"> 顯示電腦目標</label>
   <button id="restart">重新開始 ↻</button>
 </div></div></div>
+<div id="touch-pad" role="group" aria-label="戰鬥操作" hidden>
+  <div class="directions">
+    <button type="button" data-key="KeyA" aria-label="向左">◀</button>
+    <button type="button" data-key="KeyD" aria-label="向右">▶</button>
+  </div>
+  <div class="actions">
+    <button type="button" data-key="Space" aria-label="跳躍">跳</button>
+    <button type="button" data-key="KeyK" aria-label="普通攻擊">攻</button>
+    <button type="button" data-key="KeyU" aria-label="施放大招">大</button>
+  </div>
+</div>
+<dialog id="rotate-device" aria-label="請橫向遊玩">
+  <div aria-hidden="true">↻</div>
+  <strong>請將手機轉成橫向</strong>
+  <p>橫向可看清整個擂台，並使用雙手操作。</p>
+  <form method="dialog"><button>繼續直向使用</button></form>
+</dialog>
 <dialog id="battle-loading" aria-labelledby="loading-status">
   <p id="loading-status" role="status">正在載入對戰圖片…</p>
   <form method="dialog"><button>回到主畫面</button></form>

@@ -1,0 +1,180 @@
+.touch-stats, .touch-guide, .touch .keyboard-guide { display: none; }
+.touch .touch-guide { display: block; }
+.touch {
+  --safe-x: max(6px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --safe-y: max(4px, env(safe-area-inset-bottom));
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+.touch .panel {
+  padding: env(safe-area-inset-top) var(--safe-x) var(--safe-y);
+  grid-template-rows: minmax(0, 1fr);
+}
+.touch .footer, .touch #restart, .touch .footer #target-control { display: none; }
+.touch .footer.show-seat:has(#online-seat:not(:empty)) {
+  display: flex;
+  position: fixed;
+  bottom: var(--safe-y);
+  left: var(--safe-x);
+  z-index: 5;
+  padding: 4px;
+  font-size: 12px;
+}
+.touch button, .touch .picker-window, .touch canvas {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+.touch canvas, .touch .picker-window, #touch-pad button { touch-action: none; }
+.touch .mode-options { inset: auto 20% 4%; }
+.touch .mode-page button, .touch .pause-grid button {
+  min-height: 46px;
+  font-size: clamp(16px, 3cqw, 28px);
+}
+.touch .mode-page small { font-size: max(10px, 1.4cqw); letter-spacing: 0; }
+.touch .mode-page b { font-size: max(10px, 1.4cqw); }
+.touch #back-to-modes { font-size: max(14px, 1.6cqw); min-height: 44px; }
+.touch .menu-tools > button { width: clamp(44px, 5cqw, 64px); }
+.touch .tool-heading button { width: 44px; height: 44px; }
+.touch #volume-panel input { height: 36px; }
+.touch #keyboard-panel { width: min(92cqw, 380px); }
+.touch #keyboard-panel .touch-guide dl { row-gap: 8px; }
+.touch #keyboard-panel p { font-size: 14px; line-height: 1.5; }
+.touch #pause-toggle { min-width: 44px; padding: 9px; }
+.touch .pause-grid { grid-template-columns: repeat(2, 32cqw); }
+.touch .pause-grid button { font-size: clamp(15px, 2.65cqw, 24px); }
+.touch #pause-menu #target-control:not([hidden]) {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.touch #target-control input { width: 20px; height: 20px; accent-color: #ffad49; }
+.touch #pause-note { font-size: max(13px, 1.5cqw); }
+.touch #pause-note:empty { display: none; }
+.touch #pause-menu:not([hidden]) { overflow: auto; align-content: safe center; }
+.touch #network-status {
+  bottom: 1%;
+  right: 50%;
+  transform: translateX(50%);
+  padding: 5px 8px;
+  white-space: nowrap;
+}
+.touch #return-to-menu.result-button {
+  top: 88%;
+  left: 53%;
+  transform: translate(-50%, -35%);
+  padding: 4px 12px;
+  min-height: 44px;
+  font-size: max(14px, 1.9cqw);
+}
+.touch .selection-picker {
+  --rail: clamp(48px, 6vw, 64px);
+  --available: calc(100dvh - var(--safe-y) - env(safe-area-inset-top) - 60px);
+  width: min(100vw - 2 * var(--safe-x), var(--available) * 4 / 3 + 2 * var(--rail), 1280px);
+  inset-block: env(safe-area-inset-top) var(--safe-y);
+  margin: auto;
+}
+.touch .picker-footer { margin-top: 6px; }
+.touch .picker-confirm { min-width: 180px; }
+@media (min-aspect-ratio: 8/5) and (min-width: 560px) {
+  .touch .selection-picker {
+    --stats: clamp(150px, 24vw, 230px);
+    width: min(100vw - 2 * var(--safe-x), var(--available) * 4 / 3 + 2 * var(--rail) + var(--stats), 1480px);
+    padding-right: var(--stats);
+  }
+  .touch .selection-picker header { right: var(--stats); }
+  .touch .touch-stats {
+    display: block;
+    position: absolute;
+    right: 0;
+    top: 45%;
+    transform: translateY(-50%);
+    width: var(--stats);
+    border-left: 3px solid #ffdf42;
+    padding: .55em .75em;
+    white-space: pre-line;
+    font-size: clamp(13px, 3.8dvh, 20px);
+    font-weight: 700;
+    line-height: 1.65;
+    background: linear-gradient(90deg,#342034,transparent);
+  }
+  .touch-stats::first-line { color: #ffe600; font-size: 1.3em; }
+}
+.touch #lobby {
+  padding: 14px 25px;
+  width: min(440px, 100vw - 2 * var(--safe-x));
+  max-height: calc(var(--visible-height, 100dvh) - 10px);
+  overflow: auto;
+}
+.touch #lobby[data-page="host"] { width: min(760px, 100vw - 2 * var(--safe-x)); }
+.touch #lobby h2 { margin-bottom: 10px; font-size: 21px; }
+.touch #lobby .practice-button, .touch #close-lobby { min-height: 44px; font-size: 16px; padding-block: 6px; }
+.touch #close-lobby, .touch #room-status { margin-top: 8px; }
+.touch #lobby[data-page="join"] {
+  position: fixed;
+  top: calc(var(--visible-top, 0px) + 5px);
+  bottom: auto;
+  margin-block: 0;
+}
+.touch #room-form:not([hidden]) { grid-template-columns: minmax(0, 1fr) 120px; gap: 6px 12px; }
+.touch #room-form label { grid-column: 1 / -1; }
+.touch #room-code { min-width: 0; font-size: 20px; letter-spacing: .12em; }
+@media (max-height: 460px) {
+  .touch #lobby[data-page="join"] { padding-block: 6px; }
+  .touch #lobby[data-page="join"] h2 { display: none; }
+  .touch .mode-page small { display: none; }
+}
+@container (max-width: 560px) {
+  .touch .main-menu .menu-tools { flex-direction: column; right: 1%; }
+  .touch .main-menu .menu-tools section { bottom: 0; right: 50px; max-height: 52cqw; width: min(80cqw, 350px); }
+  .touch .mode-options { inset-inline: 17%; }
+  .touch .mode-page small { display: none; }
+}
+#rotate-device {
+  text-align: center;
+  color: #fff3da;
+  background: #211209;
+  border: 2px solid #ffb553;
+  border-radius: 18px;
+  padding: 24px;
+}
+#rotate-device::backdrop { background: #0a0812f5; }
+#rotate-device div { font: bold 54px/1.3 system-ui; color: #ffbb58; }
+#rotate-device strong { font-size: 21px; }
+#rotate-device p { font-size: 14px; }
+#rotate-device button { padding: 12px 20px; background: #ffd48a; font-weight: bold; border: 0; border-radius: 6px; }
+
+/* Anchor controls to the usable screen so ultrawide phones can use the side margins. */
+#touch-pad:not([hidden]) {
+  --key: clamp(46px, min(16dvh, 10vw), 86px);
+  position: fixed;
+  inset: auto calc(var(--safe-x) + 1vw) calc(var(--safe-y) + 3dvh);
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 6;
+}
+#touch-pad > div { display: flex; gap: 6px; position: relative; }
+#touch-pad button {
+  pointer-events: auto;
+  width: var(--key);
+  height: var(--key);
+  border-radius: 50%;
+  padding: 0;
+  border: 2px solid var(--edge, #ffe9b9);
+  background: linear-gradient(145deg, #453326bc, #0d0b16c9);
+  box-shadow: inset 0 -4px 0 #0003, 0 3px 7px #0006;
+  color: white;
+  font: 900 calc(var(--key) * .4)/1 system-ui;
+  text-shadow: 1px 2px 2px #160900;
+  -webkit-tap-highlight-color: transparent;
+}
+#touch-pad [data-key="Space"] { position: absolute; right: 0; bottom: calc(100% + 7px); --edge: #89e7ff; }
+#touch-pad [data-key="KeyK"] { --edge: #ffde73; }
+#touch-pad [data-key="KeyU"] { --edge: #ff9256; background: linear-gradient(145deg,#c54015c9,#521025da); }
+#touch-pad button.held { transform: scale(.91); background: #e16b21dc; box-shadow: 0 0 14px #ffba5e; }
+#touch-pad.playback .actions { visibility: hidden; }

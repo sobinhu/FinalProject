@@ -81,6 +81,7 @@ export function drawResults(c, game, progress = 1) {
   c.save();
   c.textBaseline = 'middle';
   function text(value, x, y, size, color, align = 'center', italic = false) {
+    if (game.touchLayout) size = Math.max(size, 23);
     c.textAlign = align;
     c.font = (italic ? 'italic ' : '') + '900 ' + size + 'px system-ui, "PingFang TC", sans-serif';
     c.fillStyle = color;

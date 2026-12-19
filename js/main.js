@@ -1,3 +1,4 @@
+import { touchLayout, renderDensity } from './touch.js';
 import { syncBattleAudio } from './battle-audio.js';
 import { syncCutscene } from './cutscene.js';
 import { isHitStopped, updateCutlets } from './combat.js';
@@ -18,7 +19,7 @@ new ResizeObserver(([entry]) => {
 
 function syncCanvasResolution() {
   const { canvas, ctx, W, H } = game;
-  const density = window.devicePixelRatio || 1;
+  const density = renderDensity(window.devicePixelRatio || 1);
   const width = Math.round(displaySize.width * density);
   const height = Math.round(displaySize.height * density);
   if (!width || !height || (canvas.width === width && canvas.height === height)) return;
@@ -161,11 +162,12 @@ export function loop(t){
   returnButton.classList.toggle('result-button', finished);
   returnButton.hidden = resultsProgress < 1;
   syncPauseMenu();
+  syncTouch();
   requestAnimationFrame(loop);
 }
 const returnButton=document.createElement('button');
 returnButton.id='return-to-menu';returnButton.type='button';returnButton.textContent='回到主畫面';returnButton.hidden=true;
-Object.assign(returnButton.style,{position:'absolute',zIndex:'2',transform:'translateX(-50%)',border:'1px solid #ffe099',borderRadius:'9px',background:'#f0b64c',color:'#152035',fontWeight:'900',cursor:'pointer',boxShadow:'0 8px 22px #0008'});
+Object.assign(returnButton.style,{position:'absolute',zIndex:'2',border:'1px solid #ffe099',borderRadius:'9px',background:'#f0b64c',color:'#152035',fontWeight:'900',cursor:'pointer',boxShadow:'0 8px 22px #0008'});
 game.canvas.after(returnButton);
 const targetControl = document.getElementById('target-control');
 const targetToggle = document.getElementById('target-toggle');
@@ -173,7 +175,7 @@ targetToggle.addEventListener('change', () => {
   game.showEnemyGoal = targetToggle.checked;
 });
 const online = setupOnline(returnToMenu);
-setupInput(() => {
+const syncTouch = setupInput(() => {
   if (game.state === 'paused') restartPausedMatch();
   else if (game.state !== 'menu') reset();
 }, online, togglePause);
@@ -270,10 +272,14 @@ function syncPauseMenu() {
   footer.inert = paused;
   (paused ? pauseMenu : menu).append(tools);
   if (paused) {
+    if (touchLayout()) note.before(targetControl);
     if (online.active) online.release();
     else note.textContent = '';
     resume.focus();
-  } else if (game.state === 'playing') game.canvas.focus();
+  } else {
+    if (targetControl.parentNode !== footer) footer.insertBefore(targetControl, document.getElementById('restart'));
+    if (game.state === 'playing') game.canvas.focus();
+  }
 }
 
 // Reuse the same keyboard and volume panels in both menus.

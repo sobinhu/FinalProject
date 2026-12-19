@@ -86,6 +86,7 @@ export function playFighterSwitch() {
 }
 
 document.addEventListener('click', event => {
+  if (event.target.closest('#touch-pad')) return;
   if (event.target.closest('button:enabled, input[type="checkbox"]:enabled')) {
     playEffect(buttonSound);
   }

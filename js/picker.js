@@ -1,3 +1,4 @@
+import { setupSwipe } from './touch.js';
 import { requestImage, releaseImage, priority } from './image-queue.js';
 import { cancelBattleImages } from './battle-images.js';
 import { playFighterSwitch } from './battle-audio.js';
@@ -36,6 +37,9 @@ function fighterCard(id) {
   const card = document.createElement('article');
   card.className = 'fighter-card ' + id;
   card.setAttribute('role', 'img');
+  card.dataset.summary = [fighterName, '攻擊 ' + stats.attack + '　防禦 ' + stats.defense,
+    '血量 ' + stats.maxHp, '普攻蓄能 ' + stats.normalAttackEnergy, '大招 ' + damage,
+    '距離 ' + specialReach].join('\n');
   const heading = [fighterName, cardTitles[id]].filter(Boolean).join('，');
   card.setAttribute('aria-label', `${heading}。攻擊 ${stats.attack}，防禦 ${stats.defense}，大招 ${damage}，血量 ${stats.maxHp}，普攻蓄能 ${stats.normalAttackEnergy}，大招距離 ${specialReach}`);
 
@@ -216,6 +220,7 @@ function setupCarousel(dialog, slides, names) {
       if (visible) visible.hidden = true;
       visible = slides[index];
       visible.hidden = false;
+      dialog.querySelector('.touch-stats').textContent = visible.dataset.summary;
       if (visible.classList.contains('art-ready')) {
         void visible.offsetWidth;
         visible.classList.add('revealing');
@@ -233,6 +238,7 @@ function setupCarousel(dialog, slides, names) {
     showSlide(index + direction);
     playFighterSwitch();
   }
+  setupSwipe(dialog.querySelector('.picker-window'), shift);
   previous.addEventListener('click', () => shift(-1));
   next.addEventListener('click', () => shift(1));
   dialog.addEventListener('keydown', event => {
