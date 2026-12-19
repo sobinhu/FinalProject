@@ -150,6 +150,7 @@
 /* Anchor controls to the usable screen so ultrawide phones can use the side margins. */
 #touch-pad:not([hidden]) {
   --key: clamp(46px, min(16dvh, 10vw), 86px);
+  --large-key: min(var(--key) * 1.36, 19vw);
   position: fixed;
   inset: auto calc(var(--safe-x) + 1vw) calc(var(--safe-y) + 3dvh);
   display: flex;
@@ -158,23 +159,37 @@
   pointer-events: none;
   z-index: 6;
 }
-#touch-pad > div { display: flex; gap: 6px; position: relative; }
+#touch-pad > div { display: flex; align-items: end; gap: 6px; position: relative; }
 #touch-pad button {
   pointer-events: auto;
-  width: var(--key);
-  height: var(--key);
+  display: grid;
+  place-items: center;
+  width: var(--diameter, var(--key));
+  height: var(--diameter, var(--key));
   border-radius: 50%;
   padding: 0;
   border: 2px solid var(--edge, #ffe9b9);
   background: linear-gradient(145deg, #453326bc, #0d0b16c9);
   box-shadow: inset 0 -4px 0 #0003, 0 3px 7px #0006;
   color: white;
-  font: 900 calc(var(--key) * .4)/1 system-ui;
+  font: 900 calc(var(--diameter, var(--key)) * .4)/1 system-ui;
   text-shadow: 1px 2px 2px #160900;
   -webkit-tap-highlight-color: transparent;
 }
-#touch-pad [data-key="Space"] { position: absolute; right: 0; bottom: calc(100% + 7px); --edge: #89e7ff; }
+#touch-pad .directions button, #touch-pad [data-key="KeyK"] {
+  --diameter: var(--large-key);
+  background: linear-gradient(145deg, #49301e70, #0d0b1694);
+  border-color: color-mix(in srgb, var(--edge, #ffe9b9) 77%, transparent);
+}
+#touch-pad svg {
+  width: 56%;
+  height: 56%;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px #140800b3);
+}
+.touch-guide svg { width: 1.4em; height: 1.4em; vertical-align: middle; margin-right: .45em; color: #ffd48a; }
+#touch-pad [data-key="Space"] { position: absolute; right: 0; bottom: calc(var(--key) + 7px); --edge: #89e7ff; }
 #touch-pad [data-key="KeyK"] { --edge: #ffde73; }
 #touch-pad [data-key="KeyU"] { --edge: #ff9256; background: linear-gradient(145deg,#c54015c9,#521025da); }
-#touch-pad button.held { transform: scale(.91); background: #e16b21dc; box-shadow: 0 0 14px #ffba5e; }
+#touch-pad button.held { transform: scale(.93); background: #e16b21b8; box-shadow: 0 0 14px #ffba5e; }
 #touch-pad.playback .actions { visibility: hidden; }

@@ -8,6 +8,21 @@
 <link rel="stylesheet" href="./touch.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="icon-jump" viewBox="0 0 32 32">
+    <path fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" d="m5 15 11-10 11 10M5 26l11-10 11 10"/>
+  </symbol>
+  <symbol id="icon-punch" viewBox="0 0 32 32" fill="currentColor">
+    <rect x="4" y="6" width="5" height="9" rx="2.3"/>
+    <rect x="10.5" y="3" width="5" height="12" rx="2.3"/>
+    <rect x="17" y="4" width="5" height="11" rx="2.3"/>
+    <rect x="23.5" y="7" width="4.5" height="8" rx="2.2"/>
+    <path d="M4 15.8Q6 17 10 16.3H11a4.6 4.6 0 0 0 4.3 6.4H19v-1.8h-3.7a2.25 2.25 0 0 1 0-4.5H28v2.2q0 3-2.5 5.5L23 26.5V30H9v-4l-3-3q-2-2-2-5Z"/>
+  </symbol>
+  <symbol id="icon-special" viewBox="0 0 32 32">
+    <path fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="M16 2 5 18h10l-4 12 16-18H17l6-10Z"/>
+  </symbol>
+</svg>
 <div class="wrap"><div class="panel"><div class="stage-space"><div class="game-stage"><canvas id="game" width="960" height="540" tabindex="0" aria-label="2D 格鬥遊戲"></canvas><section id="main-menu" class="main-menu" aria-label="拳上">
 <dialog id="fighter-picker" class="selection-picker" aria-labelledby="picker-title">
   <header><h2 id="picker-title">選擇角色</h2><form method="dialog"><button aria-label="關閉選角介面">✕</button></form></header>
@@ -50,9 +65,9 @@
       <div class="touch-guide">
         <dl>
           <dt>移動</dt><dd>按住 ◀ 或 ▶，可滑動換向</dd>
-          <dt>跳躍</dt><dd>點「跳」，空中再點可二段跳</dd>
-          <dt>普通攻擊</dt><dd>點「攻」</dd>
-          <dt>施放大招</dt><dd>集滿一格能量後點「大」</dd>
+          <dt>跳躍</dt><dd><svg aria-hidden="true"><use href="#icon-jump"/></svg>空中再點可二段跳</dd></dd>
+          <dt>普通攻擊</dt><dd><svg aria-hidden="true"><use href="#icon-punch"/></svg>點拳頭攻擊</dd></dd>
+          <dt>施放大招</dt><dd><svg aria-hidden="true"><use href="#icon-special"/></svg>集滿一格能量後點閃電</dd></dd>
         </dl>
         <p>左手移動時，右手可以同時跳躍或攻擊。點右上角暫停可重新開始或返回主畫面。</p>
       </div>
@@ -141,9 +156,9 @@
     <button type="button" data-key="KeyD" aria-label="向右">▶</button>
   </div>
   <div class="actions">
-    <button type="button" data-key="Space" aria-label="跳躍">跳</button>
-    <button type="button" data-key="KeyK" aria-label="普通攻擊">攻</button>
-    <button type="button" data-key="KeyU" aria-label="施放大招">大</button>
+    <button type="button" data-key="Space" aria-label="跳躍"><svg aria-hidden="true"><use href="#icon-jump"/></svg></button>
+    <button type="button" data-key="KeyK" aria-label="普通攻擊"><svg aria-hidden="true"><use href="#icon-punch"/></svg></button>
+    <button type="button" data-key="KeyU" aria-label="施放大招"><svg aria-hidden="true"><use href="#icon-special"/></svg></button>
   </div>
 </div>
 <dialog id="rotate-device" aria-label="請橫向遊玩">
