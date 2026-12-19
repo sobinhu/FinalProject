@@ -48,6 +48,7 @@ let context;
 const buffers = new Map();
 const voices = new Map();
 const attacking = new Set();
+const heardImpacts = new Set();
 let previousState;
 let lastNumber = 0;
 let primed = false;
@@ -105,6 +106,10 @@ function syncAttack(side, fighter) {
   // The server and local simulation both mark the frame that releases the projectile.
   if (attacking.has(side) || (name === throwing && !fighter.attackDone)) return;
   attacking.add(side);
+  playAttack(side, name);
+}
+
+function playAttack(side, name) {
   const buffer = buffers.get(name);
   if (!buffer) return;
   voices.get(side)?.stop();
@@ -116,6 +121,20 @@ function syncAttack(side, fighter) {
   gain.connect(context.destination);
   source.start();
   voices.set(side, source);
+}
+
+function syncStickImpacts(impacts) {
+  // Online snapshots recreate each impact, but its target and strike stay the same.
+  for (const key of heardImpacts) {
+    if (!impacts.some(hit => hit.side + hit.strike === key)) heardImpacts.delete(key);
+  }
+  for (const { side, strike } of impacts) {
+    const key = side + strike;
+    if (heardImpacts.has(key)) continue;
+    heardImpacts.add(key);
+    const attacker = side === 'player' ? 'cpu' : 'player';
+    playAttack(attacker, attacks.stickman);
+  }
 }
 
 export function syncBattleAudio(game) {
@@ -151,10 +170,12 @@ export function syncBattleAudio(game) {
       if (game.state !== 'paused' && game.state !== 'cutscene') {
         music.currentTime = 0;
         attacking.clear();
+        heardImpacts.clear();
       }
     }
   }
   if (game.state !== 'playing') return;
   syncAttack('player', game.player);
   syncAttack('cpu', game.cpu);
+  syncStickImpacts(game.stickImpacts ?? []);
 }
