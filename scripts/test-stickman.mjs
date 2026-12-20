@@ -3,6 +3,13 @@ import { createMatch, updateMatch } from '../js/match.js';
 import { attack, isHitStopped } from '../js/combat.js';
 
 for (const mode of ['practice', 'knockout']) {
+  const normal = createMatch(mode, 'stickman', 'stickman', 0);
+  normal.state = 'playing';
+  normal.cpu.x = normal.player.x + 90;
+  assert(attack(normal, normal.player, 'kick'));
+  for (let i = 0; i < 24; i++) updateMatch(normal, 1 / 60, () => {});
+  assert.equal(normal.cpu.hp, 100 - (12 - 5));
+
   for (const scenario of ['full', 'miss', 'kick', 'trade']) {
     const match = createMatch(mode, 'stickman', 'stickman', 0);
     match.state = 'playing';
@@ -33,7 +40,7 @@ for (const mode of ['practice', 'knockout']) {
         if (scenario === 'trade') assert.equal(impacts.length, 2);
       }
     }
-    assert.deepEqual(hits, scenario === 'miss' ? [] : scenario === 'kick' ? [[3,10]] : [[1,6],[2,6],[3,10]]);
+    assert.deepEqual(hits, scenario === 'miss' ? [] : scenario === 'kick' ? [[3,13]] : [[1,8],[2,8],[3,13]]);
     assert.equal(stopped, scenario === 'miss' ? 0 : 6);
     assert.equal(match.stickImpacts.length, 0);
     assert.equal(match.effectQueue.length, 0);

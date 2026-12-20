@@ -3,7 +3,7 @@ import { practiceArena } from './practice-arena.js';
 import { knockoutArena } from './knockout-arena.js';
 import { moveFighter } from './match.js';
 import { jump, GRAVITY } from './player.js';
-import { attack, moveData, isEvading, weakenedAttackScale } from './combat.js';
+import { attack, moveData, isEvading, currentAttack } from './combat.js';
 import { itemSize } from './items.js';
 
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
@@ -181,7 +181,7 @@ function hardAttack(game) {
   const atContact = f => f.grounded ? f.y : Math.min(game.GROUND, f.y + f.vy * .15 + GRAVITY * .15 ** 2 / 2);
   const canKick = gap <= kick.reach + clamp(closing * .12, 0, 32) &&
     (kick.reach > 120 || Math.abs(atContact(p) - atContact(cpu)) <= 90);
-  const power = cpu.stats.attack * (cpu.pixelationTime > 0 ? weakenedAttackScale : 1);
+  const power = currentAttack(cpu);
   const finish = canKick && p.hp <= Math.max(1, Math.round(power) - p.stats.defense);
   const opening = p.hitStun > 0 || p.paralysisTime > 0 || p.action === 'down' ||
     (p.cooldown > .15 && (p.attackDone || p.action === 'idle'));

@@ -22,7 +22,7 @@ export const characters = {
   stickman: {
     specialMoveScale: 1,
     specialEffect: 'stickmanCombo', specialAnchorX: 200 / 480,
-    name: '火柴人', menuBackground: './assets/images/characters/stickman/stickman_背景.png', stats: { ...defaultStats, specialDamage: 11 } },
+    name: '火柴人', menuBackground: './assets/images/characters/stickman/stickman_背景.png', stats: { ...defaultStats, attack: 12, specialDamage: 13 } },
   niulai: {
     specialMoveScale: 0.6,
     specialVideo: { title: '媽媽', src: './assets/videos/牛來大招影片.mp4', duration: 3.901, framing: 'inset' },

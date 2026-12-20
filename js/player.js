@@ -51,7 +51,7 @@ export function updateF(game, f, dt) {
     }
   }
   f.cooldown=Math.max(0,f.cooldown-dt);
-  f.pixelationTime = Math.max(0, f.pixelationTime - dt);
+  f.pixelationTime = f.pixelationTime > dt + 1e-9 ? f.pixelationTime - dt : 0;
   f.paralysisTime = Math.max(0, f.paralysisTime - dt);
   f.hitStun=Math.max(0,f.hitStun-dt);
   f.dodgeProtection = Math.max(0, f.dodgeProtection - dt);

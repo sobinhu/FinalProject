@@ -6,8 +6,12 @@ export function isHitStopped(game) {
   return game.ironImpact?.age < 0 || !!game.stickImpacts?.some(hit => hit.age < 0);
 }
 
-export const pixelationDuration = 4;
-export const weakenedAttackScale = 0.6;
+export const pixelationDuration = 3;
+const weakenedAttackScale = 0.6;
+
+export function currentAttack(fighter) {
+  return fighter.stats.attack * (fighter.pixelationTime > 0 ? weakenedAttackScale : 1);
+}
 const potHalfWidth = 39;
 const knockoutMultiplier = 2.7;
 const MOVES={
@@ -26,7 +30,7 @@ for (const [index, image] of sequence.entries()) {
 }
 const stickmanCombo = {
   ...MOVES.special,
-  reach: 190, finisherReach: 240, finisherDamage: 15,
+  reach: 190, finisherReach: 240, finisherDamage: 18,
   sequence: [1, 2, 3, 4, 5, 6, 7],
   frameIndex(fighter) { return actionFrame(fighter, this.sequence.length); },
   hitFrames: [1, 4, 6] // Zero-based: straight punch, uppercut, side kick.
@@ -210,10 +214,9 @@ export function knockDown(f, duration = 0) {
 function applyHit(game, a, b, action, face, damageScale = 1, knockback = true) {
   if (game.pendingResult || a.hp <= 0 || b.hp <= 0) return;
   const move = MOVES[action];
-  const attackPower = a.stats.attack * (a.pixelationTime > 0 ? weakenedAttackScale : 1);
   const special = action === 'special' ? moveData(action, a.characterId) : null;
   const finisher = a.attackDone ? special?.finisherDamage : undefined;
-  const baseDamage = finisher ?? (special ? a.stats.specialDamage : attackPower);
+  const baseDamage = finisher ?? (special ? a.stats.specialDamage : currentAttack(a));
   const damage = Math.max(1, Math.round(baseDamage * damageScale) - b.stats.defense);
   if (action === 'special' && a.characterId === 'niulai') b.pixelationTime = pixelationDuration;
   if (a === game.player && action === 'kick') game.ai?.record('hit');
