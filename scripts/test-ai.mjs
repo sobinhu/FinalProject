@@ -39,15 +39,22 @@ assert.equal(ai.specials.length, 2);
 assert(ai.specials.every(t => t < 1));
 p.action = 'idle';
 p.actionTime = 0;
-p.vx = 270;
-for (let i = 0; i < 2; i++) {
-  g.itemSpawns.hp = { x: 420, y: 400, type: 'hp', spawnClock: 89 };
-  g.clock = 90;
-  tick(1);
-  g.clock = 88;
-  tick(1);
+assert(!('item' in ai.scores));
+
+// Only missing health or energy makes a pickup worth pursuing.
+for (const difficulty of Object.keys(levels)) {
+  const game = match(difficulty);
+  const bot = game.cpu;
+  bot.energy = 100;
+  game.items.push({ type: 'hp', x: bot.x, y: bot.y - 50 });
+  game.itemSpawns.energy = { type: 'energy', x: bot.x, y: bot.y - 50, spawnClock: 88 };
+  assert.equal(chooseGoal(game).drop, undefined);
+  bot.hp = 40;
+  assert.equal(chooseGoal(game).label, '爭取補血');
+  bot.hp = bot.stats.maxHp;
+  bot.energy = 0;
+  assert.equal(chooseGoal(game).label, '爭取能量');
 }
-assert.deepEqual(ai.contests, [true, true]);
 
 const original = Math.random;
 try {
@@ -72,10 +79,6 @@ try {
   p.grounded = false;
   ai.scores.jump = 1;
   assert.equal(chooseGoal(g).label, '預判落地');
-  ai.scores.item = 1;
-  cpu.hp = 40;
-  g.items.push(g.itemSpawns.hp);
-  assert.equal(chooseGoal(g).label, '道具卡位');
 } finally { Math.random = original; }
 
 // A reaction can mature between tactic updates, even while moving to an item.

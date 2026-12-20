@@ -32,7 +32,7 @@ export const characters = {
     specialMoveScale: 0.65,
     specialVideo: { title: '館長的反擊', src: './assets/videos/館長大招影片.mp4', duration: 3.321, framing: 'portrait' },
     name: '館長', menuBackground: './assets/images/characters/館長/館長_背景.jpg',
-    stats: { ...defaultStats, attack: 11, defense: 8, specialDamage: 12 }, specialEffect: 'tripleStrike', specialReach: 250
+    stats: { ...defaultStats, attack: 11, defense: 8, specialDamage: 10 }, specialEffect: 'tripleStrike', specialReach: 250
   },
   naiwa: {
     specialMoveScale: 0.5,

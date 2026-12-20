@@ -6,7 +6,7 @@ export const levels = {
 
 export const traits = {
   jump: '頻繁跳躍', attack: '連續普攻', far: '保持距離', close: '貼身進攻',
-  special: '立即開大', item: '搶奪道具', escape: '受擊起跳', retaliate: '受擊反打'
+  special: '立即開大', escape: '受擊起跳', retaliate: '受擊反打'
 };
 
 function remember(list, value, limit = 3) {
@@ -19,7 +19,7 @@ export function createAnalysis(difficulty) {
   return {
     level: levels[difficulty] ?? levels.normal, time: 0, nextSample: 0, nextUpdate: 1,
     scores: Object.fromEntries(Object.keys(traits).map(key => [key, 0])),
-    events: [], samples: [], reactions: [], specials: [], contests: [], drops: new Map(), seen: new WeakSet(),
+    events: [], samples: [], reactions: [], specials: [],
     readyAt: null, recovering: false, reactionUntil: null,
     record(type) {
       this.events.push({ type, time: this.time });
@@ -36,7 +36,7 @@ export function createAnalysis(difficulty) {
 }
 
 function summarize(ai) {
-  const { events, samples, reactions, specials, contests, scores, time, level } = ai;
+  const { events, samples, reactions, specials, scores, time, level } = ai;
   const jumps = events.filter(e => e.type === 'jump' || e.type === 'double').length;
   const kicks = events.filter(e => e.type === 'kick' && time - e.time <= 5).length;
   const count = samples.length || 1;
@@ -50,7 +50,6 @@ function summarize(ai) {
     far: ratio(s => s.gap > 280) / .6 * Math.min(1, ratio(s => s.direction < 0) / .15),
     close: ratio(s => s.gap < 130) / .6 * Math.min(1, ratio(s => s.direction > 0) / .15),
     special: specials.filter(t => t <= 1).length / 2,
-    item: contests.filter(Boolean).length / 2,
     escape: reactions.filter(t => t === 'jump' || t === 'double').length / 3,
     retaliate: reactions.filter(t => t === 'kick').length / 3
   };
@@ -84,18 +83,6 @@ export function observe(game, dt) {
   if (p.hp > 0 && cpu.hp > 0 && !p.falling && !cpu.falling) {
     ai.samples.push({ time: now, gap: Math.abs(cpu.x - p.x),
       direction: moving ? Math.sign((cpu.x - p.x) * p.vx) : 0 });
-  }
-  // Each visible spawn counts once, even when pickup happens on the first frame.
-  for (const drop of [...Object.values(game.itemSpawns), ...game.items]) {
-    if (ai.seen.has(drop)) continue;
-    ai.seen.add(drop);
-    ai.drops.set(drop, { progress: 0 });
-  }
-  for (const [drop, attempt] of ai.drops) {
-    if (game.clock < drop.spawnClock - 2 || !game.items.includes(drop) && game.clock <= drop.spawnClock) {
-      remember(ai.contests, attempt.progress >= .3);
-      ai.drops.delete(drop);
-    } else if (moving && (drop.x - p.x) * p.vx > 0) attempt.progress += .1;
   }
   for (const list of [ai.samples, ai.events]) {
     while (list.length && list[0].time < now - ai.level.memory) list.shift();

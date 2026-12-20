@@ -91,12 +91,11 @@ export function chooseGoal(game) {
   for (const drop of drops) {
     const health = drop.type === 'hp';
     const missing = health ? cpu.stats.maxHp - cpu.hp : 100 - cpu.energy;
-    const contest = adapt && scores.item > .3;
-    if (missing < 12 && !contest) continue;
+    if (missing < 12) continue;
     const distance = Math.abs(drop.x - cpu.x) + 0.5 * Math.abs(drop.y - (cpu.y - cpu.h / 2));
-    const score = 35 + Math.min(missing, 70) * (health ? 1.1 : 0.65) - distance / 15 + (contest ? bonus(scores.item, 55) : 0);
+    const score = 35 + Math.min(missing, 70) * (health ? 1.1 : 0.65) - distance / 15;
     if (best.label !== '拉開距離' && score > best.score) {
-      best = { label: contest ? '道具卡位' : health ? '爭取補血' : '爭取能量', x: drop.x, y: drop.y, drop: missing >= 12 ? drop : null, score };
+      best = { label: health ? '爭取補血' : '爭取能量', x: drop.x, y: drop.y, drop, score };
     }
   }
   return best;
