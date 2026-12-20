@@ -1,4 +1,4 @@
-import { moveData, isDodgeSpecial } from './combat.js';
+import { moveData, isDodgeSpecial, isEvading, soundWaveRadius } from './combat.js';
 import { jump } from './player.js';
 import { knockoutArena } from './knockout-arena.js';
 
@@ -49,6 +49,25 @@ export function fightingGoal(game, side, label) {
   return { label, x: p.x - side * distance, y: p.y };
 }
 
+// A defensive special uses the opponent's remaining reach, not our own.
+export function shouldDodgeSpecial(game) {
+  const { cpu, player: p } = game;
+  if (cpu.characterId !== 'shanshenbu' || cpu.energy < 50 || cpu.cooldown > 0 ||
+      isEvading(cpu) || p.hp <= 0 || p.falling || p.action !== 'special' ||
+      p.attackDone || p.actionTime <= 0 || isDodgeSpecial(p)) return false;
+  const side = Math.sign(p.x - cpu.x) || cpu.face;
+  if (game.mode === 'knockout' && edgeRoom(game, cpu, -side) <= cpu.w * 2 + 15) return false;
+  const move = moveData('special', p.characterId);
+  const gap = Math.abs(p.x - cpu.x);
+  if (gap > (move.finisherReach ?? move.reach)) return false;
+  if (p.characterId === 'naiwa') {
+    const waveY = p.y - 95;
+    const height = Math.max(0, cpu.y - cpu.h - waveY, waveY - cpu.y);
+    return height <= soundWaveRadius(Math.min(1, (gap + cpu.w / 2 - 26) / move.reach));
+  }
+  return Math.abs(p.y - cpu.y) <= 90;
+}
+
 // Called only after energy, range and lethal normal attacks have been checked.
 export function preferSpecial(game, gap, canKick, opening, committed) {
   const { cpu, player: p, ai } = game;
@@ -61,9 +80,7 @@ export function preferSpecial(game, gap, canKick, opening, committed) {
     case 'stickman': return opportunity || gap <= 100;
     case 'niulai': return (p.pixelationTime <= .9 || lethal) && (opportunity || canKick);
     case 'naiwa': return gap <= 155 || (gap <= 220 && opportunity) || (corner && opening);
-    case 'shanshenbu':
-      return p.action === 'special' && !p.attackDone && !isDodgeSpecial(p) &&
-        (game.mode !== 'knockout' || edgeRoom(game, cpu, -side) > cpu.w * 2 + 15);
+    case 'shanshenbu': return false; // Handled before jumps and offensive moves.
     case 'guanzhang': return corner || opening || pressure || committed || gap <= 115;
     case 'mabaoguo':
       if (canKick && (cpu.normalHitStreak === 4 || p.paralysisTime > .9)) return false;

@@ -1,7 +1,7 @@
 export const levels = {
   easy:   { label: '簡單', memory: 8,  min: .35, max: .50, chance: .30, error: 100, weight: .5 },
-  normal: { label: '普通', memory: 15, min: .18, max: .28, chance: .60, error: 55, pressureSeconds: .8, jumpEvade: true, weight: 1 },
-  hard:   { label: '困難', memory: 25, min: .08, max: .13, chance: .90, error: 12, pressureSeconds: 1.5, jumpEvade: true, advancedCombat: true, weight: 1.3 }
+  normal: { label: '普通', memory: 15, min: .18, max: .28, chance: .60, error: 55, pressureSeconds: .8, jumpEvade: true, dodgeSpecial: 'decision', weight: 1 },
+  hard:   { label: '困難', memory: 25, min: .08, max: .13, chance: .90, error: 12, pressureSeconds: 1.5, jumpEvade: true, dodgeSpecial: 'frame', advancedCombat: true, weight: 1.3 }
 };
 
 export const traits = {

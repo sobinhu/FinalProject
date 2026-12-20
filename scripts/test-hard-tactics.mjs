@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createMatch, updateMatch } from '../js/match.js';
 import { createAnalysis, observe } from '../js/ai-behavior.js';
-import { combatJump, fightingGoal, preferSpecial } from '../js/hard-tactics.js';
+import { combatJump, fightingGoal, preferSpecial, shouldDodgeSpecial } from '../js/hard-tactics.js';
 import { updateEnemyAI, chooseGoal } from '../js/enemy.js';
 import { knockoutArena, knockoutMaps } from '../js/knockout-arena.js';
 import { attack, hit } from '../js/combat.js';
@@ -108,7 +108,8 @@ for (const [map] of knockoutMaps.entries()) {
     game.cpu.x = edge - side * 20;
     game.player.x = edge - side * 105;
     windup(game);
-    assert(!preferSpecial(game, 85, true, false, false));
+    game.cpu.energy = 50;
+    assert(!shouldDodgeSpecial(game));
     assert(combatJump(game));
     assert.equal(game.cpu.flankUntil, undefined);
     const lost = duel('stickman', 'knockout', 'hard', map);

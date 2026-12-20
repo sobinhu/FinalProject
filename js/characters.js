@@ -68,7 +68,7 @@ export const characters = {
   tongshen: {
     specialMoveScale: 0.4,
     specialVideo: { title: '豆腐鴨血', src: './assets/videos/統神大招影片.mp4', duration: 1.036 },
-    name: '統神', stats: { ...defaultStats, attack: 10, defense: 8 }, size: niulaiStyle.size, sourceHeight: 1536,
+    name: '統神', stats: { ...defaultStats, attack: 10, defense: 7 }, size: niulaiStyle.size, sourceHeight: 1536,
     animateKick: true, kickReach: throwReach, specialEffect: 'hotpot', specialReach: 250
   }
 };

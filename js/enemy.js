@@ -1,4 +1,4 @@
-import { fightingGoal, preferSpecial, combatJump } from './hard-tactics.js';
+import { fightingGoal, preferSpecial, combatJump, shouldDodgeSpecial } from './hard-tactics.js';
 import { practiceArena } from './practice-arena.js';
 import { knockoutArena } from './knockout-arena.js';
 import { moveFighter } from './match.js';
@@ -185,7 +185,6 @@ function hardAttack(game) {
   const finish = canKick && p.hp <= Math.max(1, Math.round(power) - p.stats.defense);
   const opening = p.hitStun > 0 || p.paralysisTime > 0 || p.action === 'down' ||
     (p.cooldown > .15 && (p.attackDone || p.action === 'idle'));
-  const dodge = cpu.stats.specialDamage === 0;
   const committed = landing || (!p.grounded && !p.airJumpAvailable) || closing > 100;
   const useSpecial = charged && !finish && gap <= special.reach &&
     preferSpecial(game, gap, canKick, opening, committed);
@@ -193,7 +192,7 @@ function hardAttack(game) {
   if (!attack(game, cpu, useSpecial ? 'special' : 'kick')) return false;
   cpu.reactAt = null;
   if (useSpecial && game.state === 'playing') chaseDuringSpecial(game);
-  const label = finish ? '收尾追擊' : useSpecial ? (dodge ? '閃身後撤' : '大招追擊') :
+  const label = finish ? '收尾追擊' : useSpecial ? '大招追擊' :
     opening ? '趁隙反擊' : landing ? '落地攔截' : '普攻壓制';
   cpu.aiGoal = { label, x: p.x, y: p.y, attacking: true };
   return true;
@@ -222,11 +221,19 @@ export function updateEnemyAI(game, dt) {
     return;
   }
   const hard = game.ai.level.advancedCombat;
+  const decide = game.aiTimer <= 0;
+  const dodgeCheck = cpu.characterId === 'shanshenbu' && game.ai.level.dodgeSpecial;
+  // Start the 0.3s dodge windup at the first eligible check, before combatJump.
+  if (dodgeCheck && (dodgeCheck === 'frame' || decide) && shouldDodgeSpecial(game) && attack(game, cpu, 'special')) {
+    cpu.reactAt = null;
+    cpu.vx = 0;
+    cpu.aiGoal = { label: '閃身避招', x: cpu.x - cpu.face * cpu.w, y: cpu.y, attacking: true };
+    return;
+  }
   if (hard) {
     if (combatJump(game)) return;
     if (hardAttack(game)) return;
   }
-  const decide = game.aiTimer <= 0;
   if (!decide && (!cpu.aiGoal || cpu.aiGoal.attacking)) {
     cpu.vx = 0;
     return;
@@ -244,7 +251,7 @@ export function updateEnemyAI(game, dt) {
   if (hard || !decide || goal.drop || player.falling || cpu.cooldown > 0 ||
       goal.hold || goal.label === '拉開距離' || Math.abs(cpu.y - player.y) > 80) return;
   const gap = Math.abs(cpu.x - player.x);
-  const special = cpu.energy >= 50 && (goal.label === '場邊追擊' || gap > moveData('kick', cpu.characterId).reach || cpu.energy >= 90);
+  const special = !dodgeCheck && cpu.energy >= 50 && (goal.label === '場邊追擊' || gap > moveData('kick', cpu.characterId).reach || cpu.energy >= 90);
   const move = special ? 'special' : 'kick';
   if (gap <= moveData(move, cpu.characterId).reach && attack(game, cpu, move)) {
     if (special && game.state === 'playing') chaseDuringSpecial(game);

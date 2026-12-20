@@ -270,7 +270,7 @@ function applyHit(game, a, b, action, face, damageScale = 1, knockback = true) {
   if (action === 'kick') {
     a.energy = Math.max(0, Math.min(100, a.energy + a.stats.normalAttackEnergy));
   }
-  b.energy=Math.min(100,b.energy+7);
+  b.energy = Math.min(100, b.energy + 6);
   if (action === 'special' && a.characterId === 'chaoge') {
     // Negative time holds both fighters at contact before the burst expands.
     game.ironImpact = { age: -0.08, x: b.x - face * b.w / 2, y: b.y - 124,
