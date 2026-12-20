@@ -5,7 +5,7 @@ import { isDodgeSpecial, moveData } from './combat.js';
 import { characters, defaultStats } from './characters.js';
 
 const JUMP_SPEED = 615;
-const GRAVITY = 1060;
+export const GRAVITY = 1060;
 const JUMP_HEIGHT = JUMP_SPEED ** 2 / (2 * GRAVITY);
 
 export function fighter(game, x, color, accent, isCPU, characterId) {
@@ -27,9 +27,11 @@ export function jump(f) {
   if (f.grounded) {
     f.grounded = false;
     f.vy = -JUMP_SPEED;
+    return 'jump';
   } else if (f.airJumpAvailable) {
     f.vy = -JUMP_SPEED;
     f.airJumpAvailable = false;
+    return 'double';
   }
 }
 

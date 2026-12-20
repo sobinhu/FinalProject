@@ -28,7 +28,10 @@ export function setupInput(reset, online, togglePause) {
     if (game.state === 'countdown' && code !== 'KeyR') return;
     if (isHitStopped(game) && ['Space','KeyW','KeyK','KeyU'].includes(code)) return;
     game.keys.add(code);
-    if((code==='Space' || code==='KeyW') && game.state==='playing' && !game.pendingResult && game.player) jump(game.player);
+    if((code==='Space' || code==='KeyW') && game.state==='playing' && !game.pendingResult && game.player) {
+      const action = jump(game.player);
+      if (action) game.ai?.record(action);
+    }
     if(code==='KeyR')reset();
     if(code==='KeyK'&&game.player)attack(game,game.player,'kick');
     if(code==='KeyU'&&game.player)attack(game,game.player,'special');

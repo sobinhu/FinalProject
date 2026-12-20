@@ -7,7 +7,7 @@ export function isHitStopped(game) {
 }
 
 export const pixelationDuration = 4;
-const weakenedAttackScale = 0.6;
+export const weakenedAttackScale = 0.6;
 const potHalfWidth = 39;
 const knockoutMultiplier = 2.7;
 const MOVES={
@@ -83,6 +83,7 @@ export function attack(game,f,type) {
   if(!move)return false;
   if(type==='special') {
     if(f.energy<50)return false;
+    if (f === game.player) game.ai?.record(type);
     f.energy-=50;
     f.normalHitStreak = 0;
     const video = characters[f.characterId]?.specialVideo;
@@ -92,6 +93,7 @@ export function attack(game,f,type) {
       return true;
     }
   }
+  if (type === 'kick' && f === game.player) game.ai?.record(type);
   return startMove(f, type, move);
 }
 
@@ -214,6 +216,10 @@ function applyHit(game, a, b, action, face, damageScale = 1, knockback = true) {
   const baseDamage = finisher ?? (special ? a.stats.specialDamage : attackPower);
   const damage = Math.max(1, Math.round(baseDamage * damageScale) - b.stats.defense);
   if (action === 'special' && a.characterId === 'niulai') b.pixelationTime = pixelationDuration;
+  if (a === game.player && action === 'kick') game.ai?.record('hit');
+  if (a === game.cpu && game.ai?.level.pressureSeconds) {
+    a.pressUntil = game.ai.time + game.ai.level.pressureSeconds;
+  }
   const stats = a.matchStats;
   stats.damage += Math.min(b.hp, damage);
   // Projectiles already resolve once per volley. Count a multi-strike move only once too.

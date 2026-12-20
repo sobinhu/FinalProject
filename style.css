@@ -103,7 +103,7 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; backgr
   gap: 2.6cqw;
 }
 #solo-modes { row-gap: .7cqw; }
-#back-to-modes {
+:is(#back-to-modes, #back-to-battle) {
   grid-column: 1 / -1;
   justify-self: center;
   padding: .3em 1em;
@@ -113,7 +113,7 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; backgr
   font: bold 1.55cqw system-ui, sans-serif;
   cursor: pointer;
 }
-#back-to-modes:hover { color: #ffb454; }
+:is(#back-to-modes, #back-to-battle):hover { color: #ffb454; }
 #start-online, #start-practice, #join-room, #room-form .practice-button { --accent: #ff803d; }
 #open-solo, #start-knockout, #create-room { --accent: #ffd48a; }
 .practice-button {
@@ -473,3 +473,30 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; backgr
 #network-status:not([hidden]) { display: flex; align-items: center; gap: 8px; }
 #network-status svg { color: var(--signal, #b4bdd1); }
 #network-status:is(:hover, :focus-visible) { border-color: #ffe393; }
+
+#ai-levels:not([hidden]) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8cqw 1.5cqw; }
+#ai-levels h2 {
+  grid-column: 1 / -1; justify-self: center; margin: 0; padding: .25em 1.3em;
+  font: 900 max(16px, 2cqw) system-ui; letter-spacing: .15em;
+  color: #fff1d6; background: #180b06ed; transform: skewX(-8deg);
+}
+[data-level="easy"] { --accent: #89ebc1; }
+[data-level="normal"] { --accent: #ffd48a; }
+[data-level="hard"] { --accent: #ff774e; }
+#ai-analysis {
+  position: absolute; top: 18%; right: 1.4%; width: 21cqw; pointer-events: none;
+  background: linear-gradient(115deg, #061322ee, #081325cd); color: white;
+  border: 1px solid #64e7ff77; border-left: .28cqw solid #64e7ff;
+  padding: .8cqw 1cqw; font: 700 1.18cqw/1.5 system-ui; font-variant-numeric: tabular-nums;
+}
+#ai-analysis strong { display: block; color: #83edff; margin-bottom: .45cqw; }
+#ai-analysis div div { display: grid; grid-template-columns: 5.4em 1fr 3.2em; align-items: center; }
+#ai-analysis i { background: #ffffff24; height: .48cqw; overflow: hidden; }
+#ai-analysis i::before {
+  content: ''; display: block; height: 100%; background: var(--tone);
+  transform-origin: left; transform: scaleX(var(--value)); transition: transform .4s, background .4s;
+}
+#ai-analysis span { text-align: right; }
+#ai-analysis p { border-top: 1px solid #ffffff40; margin: .45cqw 0 0; padding-top: .4cqw; }
+#ai-analysis b { color: #ffcd78; }
+.touch #ai-analysis { font-size: 1.5cqw; width: 25cqw; }

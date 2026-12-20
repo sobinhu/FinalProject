@@ -1,3 +1,5 @@
+import { createAnalysis, observe } from './ai-behavior.js';
+import { renderAnalysis } from './ai-overlay.js';
 import { touchLayout, renderDensity } from './touch.js';
 import { syncBattleAudio } from './battle-audio.js';
 import { syncCutscene } from './cutscene.js';
@@ -55,7 +57,7 @@ export async function reset(plan) {
     if (!loading.open || pendingImages !== pending) return;
     pendingImages = null;
     const now = performance.now();
-    Object.assign(game, match, { images, last: now, fightAt: now + match.openingRemaining * 1000 });
+    Object.assign(game, match, { ai: createAnalysis(difficulty), images, last: now, fightAt: now + match.openingRemaining * 1000 });
     loading.close();
     document.getElementById('main-menu').classList.add('is-hidden');
     game.canvas.focus();
@@ -71,9 +73,12 @@ const battleModes = document.getElementById('solo-modes');
 const openSolo = document.getElementById('open-solo');
 const modeOptions = document.querySelector('.mode-options');
 
-function showModePage(choosing) {
-  mainModes.hidden = choosing;
-  battleModes.hidden = !choosing;
+const aiLevels = document.getElementById('ai-levels');
+let difficulty = 'normal';
+let selectedMode;
+
+function showModePage(page) {
+  for (const group of [mainModes, battleModes, aiLevels]) group.hidden = group !== page;
 }
 
 function flyButtons(page, outgoing, clicked) {
@@ -91,21 +96,20 @@ function flyButtons(page, outgoing, clicked) {
   return Promise.all(animations.map(animation => animation.finished));
 }
 
-async function switchModePage(choosing, clicked) {
-  if (modeOptions.inert || choosing === mainModes.hidden) return;
+async function switchModePage(incoming, clicked) {
+  const outgoing = clicked.closest('.mode-page');
+  if (modeOptions.inert || outgoing.hidden) return;
   modeOptions.inert = true;
-  const outgoing = choosing ? mainModes : battleModes;
-  const incoming = choosing ? battleModes : mainModes;
   try {
     const leaving = await flyButtons(outgoing, true, clicked);
-    showModePage(choosing);
+    showModePage(incoming);
     leaving.forEach(animation => animation.cancel());
     const arriving = await flyButtons(incoming, false);
     arriving.forEach(animation => animation.cancel());
   } finally {
     modeOptions.inert = false;
     if (document.activeElement === document.body) {
-      (choosing ? document.getElementById('start-knockout') : (multiplayer ? openOnline : openSolo)).focus({ preventScroll: true });
+      (incoming === mainModes ? (multiplayer ? openOnline : openSolo) : incoming.querySelector('button')).focus({ preventScroll: true });
     }
   }
 }
@@ -116,13 +120,14 @@ for (const button of [openSolo, openOnline]) {
   button.addEventListener('click', () => {
     multiplayer = button === openOnline;
     preparePicker();
-    switchModePage(true, button);
+    switchModePage(battleModes, button);
   });
 }
-document.getElementById('back-to-modes').addEventListener('click', event => switchModePage(false, event.currentTarget));
+document.getElementById('back-to-modes').addEventListener('click', event => switchModePage(mainModes, event.currentTarget));
 
 function returnToMenu(){
-  showModePage(false);
+  showModePage(mainModes);
+  game.ai = null;
   game.keys.clear();
   game.cutscene=null;
   releaseIntroArt();
@@ -146,12 +151,14 @@ export function loop(t){
     if (online.localEffects && game.state === 'playing' && !isHitStopped(game)) advanceParticles(game, dt);
   } else updateMatch(game, dt, (p, c, step) => {
     moveFighter(p, Number(game.keys.has('KeyD')) - Number(game.keys.has('KeyA')));
+    observe(game, step);
     updateEnemyAI(game, step);
   });
   const finished = ['win', 'lose', 'draw'].includes(game.state);
   resultsStartedAt = finished ? (resultsStartedAt ?? t) : null;
   const resultsProgress = finished ? Math.min(1, (t - resultsStartedAt) / resultsSlideMs) : 0;
   syncBattleAudio(game);
+  renderAnalysis(game, online.active);
   targetControl.hidden = online.active || !game.cpu;
   // Freeze the canvas during playback, but keep scheduling frames for resume and reset.
   if (!syncCutscene(game, online.active, cutsceneFocus) && game.state !== 'paused') {
@@ -199,18 +206,29 @@ function onSelected(mode, plan) {
   game.mode = mode;
   reset(plan);
 }
-for(const mode of ['knockout','practice']){
-  document.getElementById('start-'+mode).addEventListener('click',async () => {
-    const openPicker = await preparePicker();
-    if (battleModes.hidden) return;
-    if (document.getElementById('fighter-picker').open) return;
-    if (openPicker) openPicker(mode, multiplayer ? null : preloadSoloMatch(mode));
-    else {
-      loadingStatus.textContent = '選角介面載入失敗，請重新整理網頁。';
-      loading.showModal();
-      showModePage(false);
-    }
+async function selectFighter(mode, page) {
+  const openPicker = await preparePicker();
+  if (page.hidden || modeOptions.inert || document.getElementById('fighter-picker').open) return;
+  if (openPicker) openPicker(mode, multiplayer ? null : preloadSoloMatch(mode));
+  else {
+    loadingStatus.textContent = '選角介面載入失敗，請重新整理網頁。';
+    loading.showModal();
+    showModePage(mainModes);
+  }
+}
+for (const mode of ['knockout', 'practice']) {
+  document.getElementById('start-' + mode).addEventListener('click', event => {
+    if (multiplayer) return selectFighter(mode, battleModes);
+    selectedMode = mode;
+    switchModePage(aiLevels, event.currentTarget);
   });
+}
+document.getElementById('back-to-battle').onclick = event => switchModePage(battleModes, event.currentTarget);
+for (const button of aiLevels.querySelectorAll('[data-level]')) {
+  button.onclick = () => {
+    difficulty = button.dataset.level;
+    selectFighter(selectedMode, aiLevels);
+  };
 }
 function leaveBattle() {
   if (online.active) online.leave();

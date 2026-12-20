@@ -36,7 +36,7 @@
 }
 .touch .mode-page small { font-size: max(10px, 1.4cqw); letter-spacing: 0; }
 .touch .mode-page b { font-size: max(10px, 1.4cqw); }
-.touch #back-to-modes { font-size: max(14px, 1.6cqw); min-height: 44px; }
+.touch :is(#back-to-modes, #back-to-battle) { font-size: max(14px, 1.6cqw); min-height: 44px; }
 .touch .menu-tools > button { width: clamp(44px, 5cqw, 64px); }
 .touch .tool-heading button { width: 44px; height: 44px; }
 .touch #volume-panel input { height: 36px; }
