@@ -315,7 +315,7 @@ export function drawF(f){const c=game.ctx;c.save();c.translate(f.x,f.y);c.scale(
   const specialFrames = characterSprites?.special;
   const specialPose = f.action === 'special';
   const kicks = characterSprites?.kick;
-  const kickPose = f.action === 'kick' && (f.grounded || Array.isArray(kicks));
+  const kickPose = f.action === 'kick';
   const pose = kickPose ? 'kick' : f.grounded ? 'idle' : 'jump';
   const elapsed = f.actionDuration - f.actionTime;
   const timedFrame = frames => actionFrame(f, frames.length);
