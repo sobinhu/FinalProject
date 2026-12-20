@@ -7,10 +7,7 @@ export const knockoutMaps = [
     name: '夜城雙台', sky: ['#0d1839', '#25325a'], light: '#8defff',
     platforms: [{ left: 220, right: 390, y: 343 }, { left: 570, right: 740, y: 343 }, knockoutFloor]
   },
-  {
-    name: '落日天橋', sky: ['#392658', '#ff9657'], light: '#ffdc80',
-    platforms: [{ left: 310, right: 650, y: 302 }, knockoutFloor]
-  },
+  fountainMap(),
   {
     name: '極光階梯', sky: ['#071531', '#207783'], light: '#66ffe0',
     platforms: [
@@ -20,6 +17,25 @@ export const knockoutMaps = [
   },
   ...practiceMaps.filter(map => map.knockout).map(islandMap)
 ];
+
+// Measure both rims in the 1672 × 941 artwork and anchor the lower rim at ground level.
+function fountainMap() {
+  const width = 960 * 1.5;
+  const scale = width / 1672;
+  const left = (960 - width) / 2;
+  const top = knockoutFloor.y - 695 * scale;
+  const rim = (x1, x2, y) => ({
+    left: Math.round(left + x1 * scale),
+    right: Math.round(left + x2 * scale),
+    y: Math.round(top + y * scale)
+  });
+  return {
+    name: '噴水池廣場',
+    artwork: { src: '噴水池廣場.webp' },
+    layout: { left, top, width, height: 941 * scale },
+    platforms: [rim(692, 980, 509), rim(404, 1268, 695)]
+  };
+}
 
 // Preserve the full island width so fighters can fall off either edge.
 function islandMap(map) {
@@ -39,14 +55,7 @@ export function drawCity(c, map = knockoutMaps[0]) {
   sky.addColorStop(1, map.sky[1]);
   c.fillStyle = sky;
   c.fillRect(-960, -540, 2880, 1620);
-  if (map === knockoutMaps[1]) {
-    c.fillStyle = '#ffcd89';
-    c.beginPath();
-    c.arc(680, 216, 82, 0, Math.PI * 2);
-    c.fill();
-    c.fillStyle = map.sky[0] + '77';
-    for (let i = 0; i < 6; i++) c.fillRect(595, 215 + i * 12, 170, 2 + i);
-  } else if (map === knockoutMaps[2]) {
+  if (map === knockoutMaps[2]) {
     const glow = c.createLinearGradient(0, 25, 0, 260);
     glow.addColorStop(0, '#64ffd500');
     glow.addColorStop(1, '#64ffd589');

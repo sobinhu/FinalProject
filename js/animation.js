@@ -543,8 +543,8 @@ function drawArena(c) {
   }
   if (game.mode === 'knockout' && game.state !== 'menu') {
     const map = knockoutArena(game);
-    const image = background;
-    if (image?.complete && image.naturalWidth) {
+    const image = background?.complete && background.naturalWidth ? background : null;
+    if (image && map.layout) {
       drawArenaImage(c, game, camera, image, map.layout);
     } else {
       drawKnockoutArena(c, map);
