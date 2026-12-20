@@ -12,7 +12,9 @@ const buttonSound = new Audio('./assets/sounds/按鈕.mp3');
 const switchSound = new Audio('./assets/sounds/切換選角.mp3');
 const countdownSound = new Audio('./assets/sounds/countdown.mp3');
 const fightSound = new Audio('./assets/sounds/startfight.mp3');
-const music = new Audio('./assets/sounds/battle.mp3');
+const defeatSound = new Audio('./assets/sounds/菜就多練.mp3');
+const battleTracks = ['./assets/sounds/battle.mp3', './assets/sounds/battle2.mp3'];
+const music = new Audio(battleTracks[0]);
 const menuMusic = new Audio('./assets/sounds/character-select.mp3');
 const lobby = document.getElementById('lobby');
 music.loop = menuMusic.loop = true;
@@ -31,7 +33,7 @@ for (const slider of panel.querySelectorAll('input')) {
     else {
       effectsVolume = level;
       buttonSound.volume = switchSound.volume = level;
-      countdownSound.volume = fightSound.volume = level;
+      countdownSound.volume = fightSound.volume = defeatSound.volume = level;
     }
     slider.previousElementSibling.querySelector('output').value = slider.value + '%';
     slider.setAttribute('aria-valuetext', slider.value + '%');
@@ -149,6 +151,11 @@ export function syncBattleAudio(game) {
     lastNumber = number;
   }
   if (state !== previousState) {
+    // Select once during the VS intro so pauses and specials resume the same track.
+    if (state === 'countdown') {
+      music.src = battleTracks[Math.floor(Math.random() * battleTracks.length)];
+    }
+    if (previousState === 'lose') defeatSound.pause();
     if (previousState === 'countdown') {
       lastNumber = 0;
       countdownSound.pause();
@@ -165,6 +172,8 @@ export function syncBattleAudio(game) {
       music.play().catch(() => {});
     } else {
       music.pause();
+      // Online results are already relative to the local player.
+      if (state === 'lose') playEffect(defeatSound);
       for (const source of voices.values()) source.stop();
       voices.clear();
       if (game.state !== 'paused' && game.state !== 'cutscene') {
