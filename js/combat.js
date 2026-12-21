@@ -15,8 +15,8 @@ export function currentAttack(fighter) {
 const potHalfWidth = 39;
 const knockoutMultiplier = 2.7;
 const MOVES={
-  kick:{duration:.36,cooldown:.68,reach:120,active:.21,knockback:310},
-  special:{duration:1.35,cooldown:1.5,reach:155,active:.45,knockback:440}
+  kick:{duration:.36,cooldown:.68,reach:120,active:.21,knockback:320},
+  special:{duration:1.35,cooldown:1.5,reach:155,active:.45,knockback:460}
 };
 const dodgeMove = { ...MOVES.special, duration: 0.30 + MOVES.special.active };
 const sequence = [1, 2, 3, 4, 5, 3, 4, 5, 3, 4, 5];
