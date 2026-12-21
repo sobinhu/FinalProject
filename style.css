@@ -484,7 +484,8 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; backgr
 [data-level="normal"] { --accent: #ffd48a; }
 [data-level="hard"] { --accent: #ff774e; }
 #ai-analysis {
-  position: absolute; top: 18%; right: 1.4%; width: 21cqw; pointer-events: none;
+  position: absolute; right: 1.4%; width: 21cqw; pointer-events: none;
+  top: calc(17% + 4.35cqw + 8px);
   background: linear-gradient(115deg, #061322ee, #081325cd); color: white;
   border: 1px solid #64e7ff77; border-left: .28cqw solid #64e7ff;
   padding: .8cqw 1cqw; font: 700 1.18cqw/1.5 system-ui; font-variant-numeric: tabular-nums;
@@ -499,4 +500,7 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; backgr
 #ai-analysis span { text-align: right; }
 #ai-analysis p { border-top: 1px solid #ffffff40; margin: .45cqw 0 0; padding-top: .4cqw; }
 #ai-analysis b { color: #ffcd78; }
-.touch #ai-analysis { font-size: 1.5cqw; width: 25cqw; }
+.touch #ai-analysis {
+  top: calc(17% + max(44px, 4.35cqw) + 8px);
+  font-size: 1.5cqw; width: 25cqw;
+}
